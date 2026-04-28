@@ -28,12 +28,10 @@
                 ];
             @endphp
 
-            <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-5 py-4" wire:navigate>
-                <span class="flex size-12 items-center justify-center rounded-none bg-white/15 text-lg font-black tracking-tight ring-1 ring-white/15">
-                    L3
-                </span>
+            <a href="{{ route('dashboard') }}" class="flex items-start gap-3 px-5 py-4" wire:navigate>
+                <img src="/asset/bl.png" alt="Logo Akademi Balatkop" class="mt-0.5 h-12 w-12 shrink-0 object-contain">
 
-                <span class="grid min-w-0 leading-tight">
+                <span class="grid min-w-0 pt-0.5 leading-tight">
                     <span class="text-xl font-black tracking-tight sm:text-2xl">Akademi <br>
                         <sup class="text-sky-200">Balatkop</sup></span>
                     <span class="text-[0.62rem] uppercase tracking-[0.18em] text-blue-200/80 sm:text-[0.7rem] sm:tracking-[0.24em]">{{ $roleMeta['subtitle'] }}</span>
