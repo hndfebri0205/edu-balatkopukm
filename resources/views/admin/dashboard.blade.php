@@ -62,6 +62,31 @@
                 </article>
             </section>
 
+            <section>
+                <div class="mb-3 flex items-center justify-between">
+                    <h2 class="text-2xl font-semibold text-slate-800">Akses Cepat Admin</h2>
+                </div>
+
+                <div class="grid gap-4 lg:grid-cols-4">
+                    <a href="{{ route('admin.users.index') }}" class="flex items-center rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-blue-50">
+                        <flux:icon name="users" class="mr-2 size-4 text-blue-600" />
+                        Kelola Pengguna
+                    </a>
+                    <a href="{{ route('admin.kelas.index') }}" class="flex items-center rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-blue-50">
+                        <flux:icon name="academic-cap" class="mr-2 size-4 text-indigo-600" />
+                        Kelola Kelas
+                    </a>
+                    <a href="{{ route('admin.programs.index') }}" class="flex items-center rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-blue-50">
+                        <flux:icon name="book-open" class="mr-2 size-4 text-emerald-600" />
+                        Kelola Program
+                    </a>
+                    <a href="{{ route('admin.reports.index') }}" class="flex items-center rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-blue-50">
+                        <flux:icon name="chart-bar" class="mr-2 size-4 text-amber-600" />
+                        Lihat Laporan
+                    </a>
+                </div>
+            </section>
+
             <section class="rounded-none border border-slate-200 bg-white p-5 shadow-sm sm:p-6" id="timeline">
                 <div class="mb-5 flex items-center justify-between">
                     <h2 class="text-2xl font-semibold text-slate-800">Timeline</h2>

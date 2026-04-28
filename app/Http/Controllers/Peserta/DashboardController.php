@@ -9,6 +9,7 @@ use App\Models\Kelas;
 use App\Models\KelasEnrollment;
 use App\Models\Tugas;
 use App\Models\TugasSubmission;
+use App\Services\MaterialAccessService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -126,7 +127,7 @@ class DashboardController extends Controller
         return view('peserta.kelas.index', compact('enrolledClasses'));
     }
 
-    public function showKelas(Kelas $kelas): View
+    public function showKelas(Kelas $kelas, MaterialAccessService $materialAccessService): View
     {
         $enrollment = KelasEnrollment::where('peserta_id', auth()->id())
             ->where('kelas_id', $kelas->id)
@@ -152,11 +153,19 @@ class DashboardController extends Controller
             return str_starts_with(strtolower($materi->judul), 'diskusi:');
         })->values();
 
+        $materialAccess = $materialAccessService->getMaterialAccessStatus(auth()->user(), $kelas);
+
+        if (! $materialAccess['can_access']) {
+            $materiPembelajaran = collect();
+            $diskusiKelas = collect();
+        }
+
         return view('peserta.kelas.show', [
             'kelas' => $kelas,
             'materiPembelajaran' => $materiPembelajaran,
             'diskusiKelas' => $diskusiKelas,
             'enrollment' => $enrollment,
+            'materialAccess' => $materialAccess,
         ]);
     }
 
