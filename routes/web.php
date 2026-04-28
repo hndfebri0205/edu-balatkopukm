@@ -7,10 +7,12 @@ use App\Http\Controllers\Admin\ProgramController as AdminProgramController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\TestimonialController as AdminTestimonialController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\Mentor\AbsensiController as MentorAbsensiController;
 use App\Http\Controllers\Mentor\AnnouncementController as MentorAnnouncementController;
 use App\Http\Controllers\Mentor\DashboardController as MentorDashboardController;
 use App\Http\Controllers\Mentor\KelasController as MentorKelasController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\Peserta\AbsensiController as PesertaAbsensiController;
 use App\Http\Controllers\Peserta\AnnouncementController as PesertaAnnouncementController;
 use App\Http\Controllers\Peserta\DashboardController as PesertaDashboardController;
 use App\Http\Controllers\Peserta\PresensiController;
@@ -92,6 +94,18 @@ Route::middleware(['auth', 'verified', 'role:mentor'])->prefix('mentor')->name('
     Route::post('kelas/{kelas}/quiz', [MentorKelasController::class, 'storeQuiz'])->name('kelas.quiz.store');
     Route::post('kelas/{kelas}/diskusi', [MentorKelasController::class, 'storeDiskusi'])->name('kelas.diskusi.store');
 
+    // Attendance routes
+    Route::get('absensi', [MentorAbsensiController::class, 'index'])->name('absensi.index');
+    Route::get('absensi/create', [MentorAbsensiController::class, 'create'])->name('absensi.create');
+    Route::post('absensi', [MentorAbsensiController::class, 'store'])->name('absensi.store');
+    Route::get('absensi/{absensi}', [MentorAbsensiController::class, 'show'])->name('absensi.show');
+    Route::get('absensi/{absensi}/edit', [MentorAbsensiController::class, 'edit'])->name('absensi.edit');
+    Route::put('absensi/{absensi}', [MentorAbsensiController::class, 'update'])->name('absensi.update');
+    Route::delete('absensi/{absensi}', [MentorAbsensiController::class, 'destroy'])->name('absensi.destroy');
+    Route::post('absensi/{absensi}/approve/{detail}', [MentorAbsensiController::class, 'approveAttendance'])->name('absensi.approve');
+    Route::post('absensi/{absensi}/reject/{detail}', [MentorAbsensiController::class, 'rejectAttendance'])->name('absensi.reject');
+    Route::post('absensi/{absensi}/mark-present/{detail}', [MentorAbsensiController::class, 'markPresent'])->name('absensi.mark-present');
+
     Route::get('announcements', [MentorAnnouncementController::class, 'index'])->name('announcements.index');
     Route::post('announcements', [MentorAnnouncementController::class, 'store'])->name('announcements.store');
     Route::put('announcements/{announcement}', [MentorAnnouncementController::class, 'update'])->name('announcements.update');
@@ -115,4 +129,8 @@ Route::middleware(['auth', 'verified', 'role:peserta'])->prefix('peserta')->name
     Route::post('presensi', [PresensiController::class, 'store'])->name('presensi.store');
     Route::post('kelas/presensi', [PesertaDashboardController::class, 'confirmAttendance'])->name('kelas.presensi');
 
+    // New attendance routes
+    Route::get('absensi', [PesertaAbsensiController::class, 'index'])->name('absensi.index');
+    Route::get('absensi/{absensi}/submit', [PesertaAbsensiController::class, 'create'])->name('absensi.create');
+    Route::post('absensi', [PesertaAbsensiController::class, 'store'])->name('absensi.store');
 });

@@ -87,18 +87,25 @@
             </section>
 
             <!-- Akses Cepat -->
+            <div>
+                <h2 class="text-2xl ml-5 font-semibold text-slate-800">Akses Cepat</h2>
+            </div>
             <section class="grid gap-4 lg:grid-cols-4">
-                <a href="{{ route('peserta.presensi.index') }}" class="rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
-                    Konfirmasi Kehadiran
+                <a href="{{ route('peserta.absensi.index') }}" class="flex rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-blue-50">
+                    <flux:icon name="check" class="size-4 mr-2 text-green-600" />
+                    Presensi Peserta
                 </a>
-                <a href="{{ route('peserta.kelas.index') }}" class="rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+                <a href="{{ route('peserta.kelas.index') }}" class="flex rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-blue-50">
+                    <flux:icon name="book-open" class="size-4 mr-2 text-blue-600" />
                     Cari Kelas Baru
                 </a>
-                <a href="{{ route('peserta.progress') }}" class="rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+                <a href="{{ route('peserta.progress') }}" class="flex rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-blue-50">
+                    <flux:icon name="chart-bar" class="size-4 mr-2 text-purple-600" />
                     Progress Belajar
                 </a>
-                <a href="{{ route('peserta.announcements.index') }}" class="rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
-                    Semua Pengumuman
+                <a href="{{ route('peserta.announcements.index') }}" class="flex rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-blue-50">
+                    <flux:icon name="bell" class="size-4 mr-2 text-yellow-600" />
+                    Pengumuman
                 </a>
             </section>
 

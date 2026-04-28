@@ -53,8 +53,8 @@
 
                 <article class="rounded-none border border-slate-200 bg-white p-5 shadow-sm">
                     <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Aksi Cepat</p>
-                    <p class="mt-2 text-3xl font-black tracking-tight text-slate-900">3</p>
-                    <p class="mt-2 text-sm text-slate-500">Kelas, pengumuman, dan evaluasi</p>
+                    <p class="mt-2 text-3xl font-black tracking-tight text-slate-900">4</p>
+                    <p class="mt-2 text-sm text-slate-500">Kelas, presensi, pengumuman, evaluasi</p>
                 </article>
             </section>
 
@@ -219,13 +219,21 @@
                 </div>
 
                 <div class="space-y-4" id="akses-cepat">
-                    <a href="{{ route('mentor.kelas.index') }}" class="block rounded-none border border-slate-200 bg-white px-4 py-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+                    <h3 class="text-sm font-semibold uppercase tracking-[0.16em] text-slate-500">Akses Cepat Mentor</h3>
+                    <a href="{{ route('mentor.kelas.index') }}" class="flex items-center rounded-none border border-slate-200 bg-white px-4 py-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-blue-50">
+                        <flux:icon name="academic-cap" class="mr-2 size-4 text-blue-600" />
                         Manajemen Kelas
                     </a>
-                    <a href="{{ route('mentor.announcements.index') }}" class="block rounded-none border border-slate-200 bg-white px-4 py-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+                    <a href="{{ route('mentor.absensi.index') }}" class="flex items-center rounded-none border border-slate-200 bg-white px-4 py-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-blue-50">
+                        <flux:icon name="check-badge" class="mr-2 size-4 text-emerald-600" />
+                        Manajemen Presensi
+                    </a>
+                    <a href="{{ route('mentor.announcements.index') }}" class="flex items-center rounded-none border border-slate-200 bg-white px-4 py-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-blue-50">
+                        <flux:icon name="bell" class="mr-2 size-4 text-amber-600" />
                         Pengumuman
                     </a>
-                    <a href="{{ route('mentor.dashboard') }}" class="block rounded-none border border-slate-200 bg-white px-4 py-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+                    <a href="{{ route('mentor.dashboard') }}" class="flex items-center rounded-none border border-slate-200 bg-white px-4 py-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-blue-50">
+                        <flux:icon name="document-text" class="mr-2 size-4 text-violet-600" />
                         Materi, Tugas, Nilai
                     </a>
                 </div>
