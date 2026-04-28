@@ -32,7 +32,6 @@ class StoreAbsensiDetailRequest extends FormRequest
     {
         return [
             'absensi_id' => ['required', 'exists:absensis,id'],
-            'image' => ['required', 'image', 'mimes:jpeg,png,jpg', 'max:2048'],
         ];
     }
 
@@ -41,10 +40,6 @@ class StoreAbsensiDetailRequest extends FormRequest
         return [
             'absensi_id.required' => 'Sesi presensi harus dipilih',
             'absensi_id.exists' => 'Sesi presensi tidak ditemukan',
-            'image.required' => 'Foto bukti presensi harus diunggah',
-            'image.image' => 'File harus berupa gambar',
-            'image.mimes' => 'Format gambar harus jpeg, png, atau jpg',
-            'image.max' => 'Ukuran gambar maksimal 2MB',
         ];
     }
 

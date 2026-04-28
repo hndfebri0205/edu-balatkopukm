@@ -9,11 +9,11 @@
                     <div>
                         <p class="text-sm font-semibold text-blue-200">Presensi Peserta</p>
                         <h1 class="mt-1 text-3xl font-extrabold tracking-tight">Presensi Harian</h1>
-                        <p class="mt-2 text-sm text-blue-100">Lakukan presensi sebelum deadline agar materi kelas langsung terbuka.</p>
+                        <p class="mt-2 text-sm text-blue-100">Klik tombol hadir pada tanggal pertemuan untuk mencatat presensi Anda.</p>
                     </div>
                     <div class="rounded-none bg-white/10 px-4 py-3 text-right backdrop-blur-sm">
-                        <p class="text-xs uppercase tracking-[0.2em] text-blue-100">Sesi Hari Ini</p>
-                        <p class="mt-1 text-2xl font-bold">{{ $todayAttendance->count() }}</p>
+                        <p class="text-xs uppercase tracking-[0.2em] text-blue-100">Sesi</p>
+                        <p class="mt-1 text-2xl font-bold">{{ $attendanceSessions->count() }}</p>
                     </div>
                 </div>
             </section>
@@ -21,24 +21,27 @@
             <section class="rounded-none border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                 <h2 class="text-base font-semibold text-slate-900">Daftar Sesi Presensi</h2>
                 <div class="mt-4 space-y-3">
-                    @forelse ($todayAttendance as $session)
+                    @forelse ($attendanceSessions as $session)
                         @php
-                            $record = $myAttendance[$session->id] ?? null;
+                            $record = $session->details->first();
                         @endphp
                         <article class="rounded-none border border-slate-200 bg-slate-50 p-4">
                             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                 <div>
                                     <p class="text-sm font-semibold text-slate-900">{{ $session->kelas->nama ?? '-' }}</p>
-                                    <p class="mt-1 text-xs text-slate-500">Pertemuan {{ $session->pertemuan }} · Deadline {{ $session->deadline }}</p>
+                                    <p class="mt-1 text-xs text-slate-500">Pertemuan {{ $session->pertemuan }} · {{ $session->mulai?->format('d M Y') ?? '-' }}</p>
                                 </div>
 
                                 @if ($record && $record->submitted_at)
                                     <span class="inline-flex rounded-none bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">Sudah Presensi</span>
                                 @else
-                                    <a href="{{ route('peserta.absensi.create', $session) }}" class="inline-flex items-center rounded-none bg-slate-900 px-3 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-white hover:bg-slate-800">
-                                        <flux:icon name="camera" class="mr-2 size-4" />
-                                        Isi Presensi
-                                    </a>
+                                    <form method="POST" action="{{ route('peserta.absensi.store') }}">
+                                        @csrf
+                                        <input type="hidden" name="absensi_id" value="{{ $session->id }}">
+                                        <button type="submit" class="inline-flex items-center rounded-none bg-slate-900 px-3 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-white hover:bg-slate-800">
+                                            Hadir
+                                        </button>
+                                    </form>
                                 @endif
                             </div>
                         </article>

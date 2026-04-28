@@ -8,7 +8,6 @@ use App\Models\Absensi;
 use App\Models\AbsensiDetail;
 use App\Models\KelasEnrollment;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class AbsensiController extends Controller
@@ -22,27 +21,18 @@ class AbsensiController extends Controller
 
         // Get all enrolled classes
         $enrolledClasses = KelasEnrollment::where('peserta_id', $pesertaId)
-            ->with('kelas')
+            ->with(['kelas.absensis' => fn ($query) => $query->latest('mulai')->with(['details' => fn ($detailQuery) => $detailQuery->where('peserta_id', $pesertaId)])])
             ->get();
 
-        $kelasIds = $enrolledClasses->pluck('kelas_id');
-
-        // Get today's attendance sessions
-        $todayAttendance = Absensi::whereIn('kelas_id', $kelasIds)
-            ->whereDate('mulai', today())
-            ->with(['kelas', 'details'])
-            ->latest()
-            ->get();
-
-        // Get student's attendance records for today
-        $myAttendance = AbsensiDetail::whereIn('absensi_id', $todayAttendance->pluck('id'))
-            ->where('peserta_id', $pesertaId)
-            ->get()
-            ->keyBy('absensi_id');
+        $attendanceSessions = $enrolledClasses
+            ->pluck('kelas')
+            ->flatMap(fn ($kelas) => $kelas->absensis)
+            ->unique('id')
+            ->sortByDesc('mulai')
+            ->values();
 
         return view('peserta.absensi.index', [
-            'todayAttendance' => $todayAttendance,
-            'myAttendance' => $myAttendance,
+            'attendanceSessions' => $attendanceSessions,
         ]);
     }
 
@@ -117,17 +107,9 @@ class AbsensiController extends Controller
                 ->with('error', 'Jendela presensi telah ditutup');
         }
 
-        // Store image
-        if ($request->hasFile('image')) {
-            $filename = 'absensi/'.$absensi->id.'/'.$pesertaId.'_'.time().'.'.$request->file('image')->getClientOriginalExtension();
-            Storage::disk('public')->putFileAs('', $request->file('image'), $filename);
-        }
-
-        // Update attendance detail
         $detail->fill([
             'submitted_at' => now(),
-            'image_proof' => true,
-            'status' => 'approved', // Auto-approve
+            'status' => 'approved',
         ])->save();
 
         return redirect()->route('peserta.absensi.index')

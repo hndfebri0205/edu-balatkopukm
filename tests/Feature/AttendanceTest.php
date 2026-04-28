@@ -10,7 +10,6 @@ use App\Models\Program;
 use App\Models\User;
 use App\Services\MaterialAccessService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
@@ -144,10 +143,8 @@ class AttendanceTest extends TestCase
 
         $this->actingAs($this->peserta1);
 
-        // Upload image
         $response = $this->post(route('peserta.absensi.store'), [
             'absensi_id' => $this->absensi->id,
-            'image' => $this->createTestImage(),
         ]);
 
         $response->assertRedirect(route('peserta.absensi.index'));
@@ -158,7 +155,6 @@ class AttendanceTest extends TestCase
             ->first();
 
         $this->assertNotNull($detail->submitted_at);
-        $this->assertTrue($detail->image_proof);
         $this->assertEquals('approved', $detail->status);
     }
 
@@ -302,17 +298,8 @@ class AttendanceTest extends TestCase
 
         $response = $this->post(route('peserta.absensi.store'), [
             'absensi_id' => $this->absensi->id,
-            'image' => $this->createTestImage(),
         ]);
 
         $response->assertStatus(403);
-    }
-
-    /**
-     * Helper to create a test image file
-     */
-    private function createTestImage()
-    {
-        return UploadedFile::fake()->create('test.jpg', 100, 'image/jpeg');
     }
 }

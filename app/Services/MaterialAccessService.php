@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Models\Absensi;
 use App\Models\AbsensiDetail;
 use App\Models\Kelas;
-use App\Models\MaterialAccessLog;
 use App\Models\User;
 
 class MaterialAccessService
@@ -104,22 +103,5 @@ class MaterialAccessService
             'reason' => 'Jendela presensi telah ditutup. Materi tersedia untuk semua peserta.',
             'status' => 'deadline_passed',
         ];
-    }
-
-    /**
-     * Log material access for audit trail
-     */
-    public function logAccess(User $peserta, ?int $materiId, int $kelasId): void
-    {
-        if (! $materiId) {
-            return;
-        }
-
-        MaterialAccessLog::create([
-            'peserta_id' => $peserta->id,
-            'materi_id' => $materiId,
-            'kelas_id' => $kelasId,
-            'accessed_at' => now(),
-        ]);
     }
 }

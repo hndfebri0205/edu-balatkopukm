@@ -93,9 +93,4 @@ class User extends Authenticatable // implements MustVerifyEmail
     {
         return $this->hasMany(AbsensiDetail::class, 'peserta_id');
     }
-
-    public function materialAccessLogs(): HasMany
-    {
-        return $this->hasMany(MaterialAccessLog::class, 'peserta_id');
-    }
 }

@@ -143,6 +143,7 @@ class DashboardController extends Controller
             'materis' => fn ($query) => $query->latest(),
             'tugas' => fn ($query) => $query->latest()->with(['submissions' => fn ($submissionQuery) => $submissionQuery->where('peserta_id', auth()->id())->latest()]),
             'quizzes' => fn ($query) => $query->latest(),
+            'absensis' => fn ($query) => $query->latest('mulai')->with(['details' => fn ($detailQuery) => $detailQuery->where('peserta_id', auth()->id())]),
         ]);
 
         $materiPembelajaran = $kelas->materis->reject(function ($materi): bool {
@@ -166,6 +167,7 @@ class DashboardController extends Controller
             'diskusiKelas' => $diskusiKelas,
             'enrollment' => $enrollment,
             'materialAccess' => $materialAccess,
+            'attendanceSessions' => $kelas->absensis,
         ]);
     }
 
