@@ -94,6 +94,11 @@ Route::middleware(['auth', 'verified', 'role:mentor'])->prefix('mentor')->name('
     Route::post('kelas/{kelas}/quiz', [MentorKelasController::class, 'storeQuiz'])->name('kelas.quiz.store');
     Route::post('kelas/{kelas}/diskusi', [MentorKelasController::class, 'storeDiskusi'])->name('kelas.diskusi.store');
 
+    Route::put('kelas/{kelas}/materi/{materi}', [MentorKelasController::class, 'updateMateri'])->name('kelas.materi.update');
+    Route::delete('kelas/{kelas}/materi/{materi}', [MentorKelasController::class, 'destroyMateri'])->name('kelas.materi.destroy');
+    Route::put('kelas/{kelas}/tugas/{tugas}', [MentorKelasController::class, 'updateTugas'])->name('kelas.tugas.update');
+    Route::delete('kelas/{kelas}/tugas/{tugas}', [MentorKelasController::class, 'destroyTugas'])->name('kelas.tugas.destroy');
+
     // Attendance routes
     Route::get('absensi', [MentorAbsensiController::class, 'index'])->name('absensi.index');
     Route::get('absensi/create', [MentorAbsensiController::class, 'create'])->name('absensi.create');

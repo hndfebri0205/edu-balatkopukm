@@ -1,236 +1,266 @@
 <x-layouts.app>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+        <h2 class="font-semibold text-xl text-[#0b2158] dark:text-gray-200 leading-tight">
             {{ __('Detail Kelas') }}
         </h2>
     </x-slot>
 
-    <div class="h-full bg-slate-50 py-8 sm:py-10" x-data="{ refreshTimer: null }" x-init="refreshTimer = setInterval(() => window.location.reload(), 20000)">
-        <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
-            <section class="overflow-hidden rounded-none border border-sky-700 bg-linear-to-r from-sky-700 via-sky-700 to-sky-600 px-6 py-8 text-white shadow-lg shadow-sky-300/20 sm:px-8">
-                <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-                    <div class="max-w-3xl space-y-4">
-                        <p class="text-xs font-semibold uppercase tracking-[0.32em] text-sky-200/80">Kelas Aktif</p>
-                        <div class="space-y-2">
-                            <h3 class="text-3xl font-bold sm:text-4xl">{{ $kelas->nama }}</h3>
-                            <p class="max-w-2xl text-sm leading-6 text-sky-100/90">{{ $kelas->deskripsi }}</p>
-                        </div>
-                        <div class="flex flex-wrap gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-sky-100/90">
-                            <span class="rounded-none border border-sky-200/30 bg-white/10 px-3 py-1">Mentor: {{ $kelas->mentor->name }}</span>
-                            <span class="rounded-none border border-sky-200/30 bg-white/10 px-3 py-1">Program: {{ $kelas->program?->nama ?? '-' }}</span>
-                            <span class="rounded-none border border-sky-200/30 bg-white/10 px-3 py-1">Peserta: {{ $kelas->peserta_terdaftar }}</span>
-                            @if ($kelas->jadwal_hari_label || $kelas->jadwal_jam_label)
-                                <span class="rounded-none border border-sky-200/30 bg-white/10 px-3 py-1">Jadwal: {{ $kelas->jadwal_hari_label ?? '-' }}{{ $kelas->jadwal_jam_label ? ' · '.$kelas->jadwal_jam_label : '' }}</span>
-                            @endif
-                        </div>
-                    </div>
+    <!-- Header Profiling Banner (Moodle style dark blue) -->
+    <div class="bg-[#0b2158] px-4 py-8 sm:py-10 text-white sm:px-6 md:px-8 lg:px-12">
+        <div class="max-w-7xl mx-auto space-y-4">
+            <h1 class="flex items-center gap-3 text-2xl font-bold sm:text-3xl lg:text-4xl">
+                <span class="text-white/60">&raquo;</span> 
+                {{ $kelas->nama }} @if($kelas->program) ({{ $kelas->program->nama }}) @endif
+            </h1>
+            
+            <div class="flex items-center gap-2 text-sm text-white/80 font-medium">
+                <a href="{{ route('dashboard') }}" class="hover:underline flex items-center shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-4 shrink-0">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
+                    </svg>
+                </a>
+                <span class="text-white/60">&rsaquo;</span>
+                <a href="{{ route('peserta.kelas.index') }}" class="hover:underline shrink-0">My courses</a>
+                <span class="text-white/60">&rsaquo;</span>
+                <span class="shrink-0 line-clamp-1">{{ \Illuminate\Support\Str::limit($kelas->nama, 30) }}</span>
+            </div>
+        </div>
+    </div>
 
-                    <div class="grid w-full gap-3 sm:grid-cols-3 lg:w-auto lg:grid-cols-1 xl:grid-cols-3">
-                        <div class="rounded-none border border-white/15 bg-white/10 p-4 text-center backdrop-blur">
-                            <p class="text-2xl font-bold">{{ $materiPembelajaran->count() }}</p>
-                            <p class="mt-1 text-xs uppercase tracking-[0.18em] text-sky-100/80">Materi</p>
-                        </div>
-                        <div class="rounded-none border border-white/15 bg-white/10 p-4 text-center backdrop-blur">
-                            <p class="text-2xl font-bold">{{ $diskusiKelas->count() }}</p>
-                            <p class="mt-1 text-xs uppercase tracking-[0.18em] text-sky-100/80">Diskusi</p>
-                        </div>
-                        <div class="rounded-none border border-white/15 bg-white/10 p-4 text-center backdrop-blur">
-                            <p class="text-2xl font-bold">{{ $kelas->tugas->count() }}</p>
-                            <p class="mt-1 text-xs uppercase tracking-[0.18em] text-sky-100/80">Tugas</p>
-                        </div>
-                    </div>
-                </div>
-            </section>
+    <!-- Tabs Container -->
+    <div class="border-b border-slate-200 bg-white">
+        <div class="mx-auto flex max-w-7xl gap-4 px-4 sm:px-6 md:px-8 lg:px-12">
+            <a href="#" class="border-b-2 border-sky-600 px-4 py-4 text-sm font-semibold text-sky-700">Course</a>
+        </div>
+    </div>
+
+    <!-- Main Content Body -->
+    <div class="h-full bg-white py-8 sm:py-10 min-h-screen" x-data="{ refreshTimer: null }" x-init="refreshTimer = setInterval(() => window.location.reload(), 20000)">
+        <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
             @if (session('status'))
-                <div class="rounded-none border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+                <div class="rounded border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
                     {{ session('status') }}
                 </div>
             @endif
 
             @if (! ($materialAccess['can_access'] ?? true))
-                <div class="rounded-none border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-                    <p class="font-semibold">Akses materi masih terkunci</p>
-                    <p class="mt-1">{{ $materialAccess['reason'] ?? 'Silakan lakukan presensi terlebih dahulu.' }}</p>
-                    <a href="#presensi" class="mt-3 inline-flex items-center rounded-none bg-amber-600 px-3 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-white hover:bg-amber-700">Buka Presensi</a>
+                <div class="rounded border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                    <p class="font-semibold">Materi Pembelajaran Terkunci</p>
+                    <p class="mt-1">{{ $materialAccess['reason'] ?? 'Silakan lakukan presensi terlebih dahulu pada section General di bawah agar dapat membuka materi.' }}</p>
                 </div>
             @endif
 
-            <section class="space-y-4">
-                <details id="presensi" class="group overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm" open>
-                    <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 sm:px-6">
-                        <div class="space-y-1">
-                            <p class="text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-500">Presensi</p>
-                            <h2 class="text-lg font-semibold text-slate-900">Login Presensi / Meeting Date</h2>
-                            <p class="text-sm text-slate-500">Klik hadir pada tanggal pertemuan yang tersedia.</p>
-                        </div>
-                        <span class="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-100">{{ $attendanceSessions->count() }}</span>
-                    </summary>
-                    <div class="border-t border-slate-100 px-5 py-5 sm:px-6">
-                        @if ($attendanceSessions->isEmpty())
-                            <div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-sm text-slate-500">Belum ada sesi presensi untuk kelas ini.</div>
-                        @else
-                            <div class="space-y-3">
-                                @foreach ($attendanceSessions as $session)
+            <!-- General Section (Pengumuman/Diskusi dan Presensi) -->
+            <details class="group mb-5" open>
+                <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
+                    <div class="flex items-center gap-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5 transition-transform group-open:rotate-180 text-slate-500">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                        </svg>
+                        <h2 class="text-xl font-medium tracking-tight">General</h2>
+                    </div>
+                </summary>
+                
+                <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-5">
+                    
+                    <!-- Area Presensi -->
+                    @if ($attendanceSessions->isEmpty())
+                        <div class="text-sm text-slate-500 pl-11">Belum ada sesi presensi untuk kelas ini.</div>
+                    @else
+                        @foreach ($attendanceSessions as $session)
+                            @php
+                                $record = $session->details->first();
+                            @endphp
+                            <div class="flex items-start gap-4 p-2 transition hover:bg-slate-50 rounded-md">
+                                <div class="bg-emerald-100 text-emerald-600 p-2.5 rounded shadow-sm shrink-0">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-6h.008v.008H12v-.008ZM12 15h.008v.008H12V15Zm0 2.25h.008v.008H12v-.008ZM9.75 15h.008v.008H9.75V15Zm0 2.25h.008v.008H9.75v-.008ZM7.5 15h.008v.008H7.5V15Zm0 2.25h.008v.008H7.5v-.008Zm6.75-4.5h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V15Zm0 2.25h.008v.008h-.008v-.008Zm2.25-4.5h.008v.008H16.5v-.008Zm0 2.25h.008v.008H16.5V15Z" />
+                                    </svg>
+                                </div>
+                                <div class="flex-1 min-w-0 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between py-1">
+                                    <div>
+                                        <h3 class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">Pertemuan {{ $session->pertemuan }} · Daftar Hadir</h3>
+                                        <p class="text-sm font-semibold text-slate-600 mt-1">
+                                            Status: <span class="font-normal">{{ $record?->submitted_at ? 'Sudah Presensi' : 'Belum melakukan presensi pada sesi ini.' }}</span>
+                                        </p>
+                                        <p class="text-xs text-slate-500 mt-0.5">Waktu sesi: {{ $session->mulai?->format('d M Y H:i') ?? '-' }}</p>
+                                    </div>
+                                    
+                                    @if (!$record?->submitted_at)
+                                        <div class="mt-2 sm:mt-0">
+                                            <form method="POST" action="{{ route('peserta.absensi.store') }}">
+                                                @csrf
+                                                <input type="hidden" name="absensi_id" value="{{ $session->id }}">
+                                                <button type="submit" class="border border-slate-300 bg-white px-4 py-1.5 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 whitespace-nowrap">
+                                                    Saya Hadir
+                                                </button>
+                                            </form>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+                        @endforeach
+                    @endif
+
+                    <!-- Area Diskusi / Announcements -->
+                    @if ($diskusiKelas->isEmpty())
+                        <div class="text-sm text-slate-500 pl-11">Tidak ada diskusi general.</div>
+                    @else
+                        @foreach ($diskusiKelas as $diskusi)
+                            <div class="flex items-start gap-4 p-2 transition hover:bg-slate-50 rounded-md">
+                                <div class="bg-orange-100 text-orange-500 p-2.5 rounded shadow-sm shrink-0">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z" />
+                                    </svg>
+                                </div>
+                                <div class="flex-1 py-1">
+                                    <h3 class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">{{ str_replace('Diskusi: ', '', $diskusi->judul) }}</h3>
+                                    <p class="text-sm font-semibold text-slate-600 mt-1">Deskripsi: <span class="font-normal">{{ $diskusi->deskripsi }}</span></p>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">Dibuat: {{ $diskusi->created_at?->format('l, d F Y, h:i A') ?? '-' }}</p>
+                                </div>
+                            </div>
+                        @endforeach
+                    @endif
+
+                </div>
+            </details>
+
+            <!-- Pendahuluan Section (Materi) -->
+            <details class="group mb-5" open>
+                <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
+                    <div class="flex items-center gap-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5 transition-transform group-open:rotate-180 text-slate-500">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                        </svg>
+                        <h2 class="text-xl font-medium tracking-tight">Pendahuluan (Materi Modul)</h2>
+                    </div>
+                </summary>
+                
+                <div class="bg-white border-x border-[#f1f1f1] py-8 px-5 space-y-12">
+                    @if ($materiPembelajaran->isEmpty())
+                        <div class="text-sm text-slate-500 pl-11">Tidak ada referensi maupun materi yang diunggah.</div>
+                    @else
+                        @foreach ($materiPembelajaran->sortBy('pertemuan') as $materi)
+                            <div class="mb-10 text-center">
+                                <!-- Judul Materi -->
+                                <h3 class="mb-6 text-xl font-bold uppercase tracking-wide text-slate-800">
+                                    {{ $materi->judul }}
+                                </h3>
+
+                                <!-- Display Deskripsi Materi -->
+                                @if(trim($materi->isi))
+                                    <div class="mx-auto mb-6 max-w-4xl text-base leading-relaxed text-slate-600 bg-slate-50 rounded-md p-4 shadow-sm text-left">
+                                        {{ $materi->isi }}
+                                    </div>
+                                @endif
+
+                                <!-- Tampilan Embedded File -->
+                                @if ($materi->file)
                                     @php
-                                        $record = $session->details->first();
+                                        $fileUrl = asset('storage/' . $materi->file);
+                                        $extension = strtolower(pathinfo($materi->file, PATHINFO_EXTENSION));
                                     @endphp
-                                    <article class="rounded-2xl border border-slate-200 bg-slate-50/90 p-4 transition hover:border-slate-300 hover:bg-white">
-                                        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                                            <div class="space-y-2">
-                                                <div class="flex flex-wrap items-center gap-2">
-                                                    <span class="inline-flex items-center rounded-full bg-sky-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-sky-700 ring-1 ring-sky-100">Pertemuan {{ $session->pertemuan }}</span>
-                                                    <span class="text-sm text-slate-500">{{ $session->mulai?->format('d M Y H:i') ?? '-' }}</span>
-                                                </div>
-                                                <p class="text-sm text-slate-600">{{ $record?->submitted_at ? 'Presensi tersimpan untuk sesi ini.' : 'Belum melakukan presensi pada sesi ini.' }}</p>
+                                    <div class="mx-auto max-w-4xl overflow-hidden rounded-md border border-slate-200 bg-slate-100 shadow-sm relative">
+                                        @if(in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp']))
+                                            <!-- Menampilkan jika berupa Gambar -->
+                                            <img src="{{ $fileUrl }}" alt="{{ $materi->judul }}" class="w-full h-auto max-h-[600px] object-contain">
+                                        @elseif(in_array($extension, ['mp4', 'webm', 'ogg']))
+                                            <!-- Menampilkan jika berupa Video -->
+                                            <video controls class="w-full h-auto max-h-[600px] bg-black">
+                                                <source src="{{ $fileUrl }}" type="video/{{ $extension == 'mp4' ? 'mp4' : ($extension == 'webm' ? 'webm' : 'ogg') }}">
+                                                Browser Anda tidak mendukung video HTML5.
+                                            </video>
+                                        @elseif($extension == 'pdf')
+                                            <!-- Menampilkan PDF Iframe Viewer -->
+                                            <iframe src="{{ $fileUrl }}" class="w-full h-[500px] sm:h-[600px] border-0" title="{{ $materi->judul }}"></iframe>
+                                        @else
+                                            <!-- Fallback: Untuk Dokumen lain dsb via Iframe/Link Cepat -->
+                                            <div class="flex flex-col items-center justify-center p-12 text-slate-500 gap-4">
+                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-16 text-indigo-300">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+                                                </svg>
+                                                <p class="text-sm font-medium">Format file ini membutuhkan aplikasi eksternal (Unduh untuk melihat).</p>
+                                                <a href="{{ $fileUrl }}" target="_blank" class="inline-flex items-center justify-center rounded bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700">
+                                                    Unduh / Buka {{ strtoupper($extension) }}
+                                                </a>
                                             </div>
-                                            <div class="flex items-center gap-2">
-                                                @if ($record?->submitted_at)
-                                                    <span class="inline-flex items-center rounded-full bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-100">Sudah Hadir</span>
-                                                @else
-                                                    <form method="POST" action="{{ route('peserta.absensi.store') }}">
-                                                        @csrf
-                                                        <input type="hidden" name="absensi_id" value="{{ $session->id }}">
-                                                        <button type="submit" class="inline-flex items-center rounded-full bg-slate-950 px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-white shadow-sm transition hover:bg-slate-800">
-                                                            Saya Hadir
-                                                        </button>
-                                                    </form>
-                                                @endif
-                                            </div>
-                                        </div>
-                                    </article>
-                                @endforeach
+                                        @endif
+                                    </div>
+                                    
+                                    <div class="mt-4 text-center">
+                                        <a href="{{ $fileUrl }}" target="_blank" download class="text-sm font-medium text-blue-600 hover:text-blue-800 hover:underline">
+                                            Unduh file alternatif
+                                        </a>
+                                    </div>
+                                @endif
                             </div>
-                        @endif
-                    </div>
-                </details>
+                            
+                            @if(!$loop->last)
+                                <hr class="border-t border-slate-200 max-w-2xl mx-auto">
+                            @endif
+                        @endforeach
+                    @endif
+                </div>
+            </details>
 
-                <details class="group overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm" open>
-                    <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 sm:px-6">
-                        <div class="space-y-1">
-                            <p class="text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-500">Materi</p>
-                            <h2 class="text-lg font-semibold text-slate-900">Materi Pembelajaran</h2>
-                            <p class="text-sm text-slate-500">Ringkasan materi dibuat lebih singkat dan rapi.</p>
-                        </div>
-                        <span class="inline-flex items-center rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700 ring-1 ring-sky-100">{{ $materiPembelajaran->count() }}</span>
-                    </summary>
-                    <div class="border-t border-slate-100 px-5 py-5 sm:px-6">
-                        @if ($materiPembelajaran->isEmpty())
-                            <div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-sm text-slate-500">Belum ada materi yang dibagikan.</div>
-                        @else
-                            <div class="space-y-3">
-                                @foreach ($materiPembelajaran->sortBy('pertemuan') as $materi)
-                                    <article class="rounded-2xl border border-slate-200 bg-slate-50/90 p-4 transition hover:border-slate-300 hover:bg-white">
-                                        <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                                            <div class="space-y-2">
-                                                <div class="flex flex-wrap items-center gap-2">
-                                                    <span class="inline-flex items-center rounded-full bg-sky-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-sky-700 ring-1 ring-sky-100">Pertemuan {{ $materi->pertemuan }}</span>
-                                                    <span class="text-sm text-slate-500">{{ $materi->created_at?->format('d M Y H:i') ?? '-' }}</span>
-                                                </div>
-                                                <h3 class="text-base font-semibold text-slate-900">{{ $materi->judul }}</h3>
-                                                <p class="text-sm leading-6 text-slate-600">{{ $materi->isi }}</p>
-                                            </div>
-                                            @if ($materi->file)
-                                                <a href="{{ asset('storage/'.$materi->file) }}" target="_blank" class="inline-flex h-fit items-center rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-100">Buka File</a>
-                                            @endif
-                                        </div>
-                                    </article>
-                                @endforeach
-                            </div>
-                        @endif
+            <!-- Assignment Section -->
+            <details class="group mb-5" open>
+                <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
+                    <div class="flex items-center gap-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5 transition-transform group-open:rotate-180 text-slate-500">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                        </svg>
+                        <h2 class="text-xl font-medium tracking-tight">Tugas & Evaluasi (Assignment)</h2>
                     </div>
-                </details>
+                </summary>
+                
+                <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-4">
+                    @if ($kelas->tugas->isEmpty())
+                        <div class="text-sm text-slate-500 pl-11">Tidak ada tugas aktif di section ini.</div>
+                    @else
+                        @foreach ($kelas->tugas as $tugas)
+                            @php $submission = $tugas->submissions->first(); @endphp
+                            <div class="flex items-start gap-4 p-2 transition hover:bg-slate-50 rounded-md">
+                                <div class="bg-orange-100 text-orange-600 p-2.5 rounded shadow-sm shrink-0">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                                    </svg>
+                                </div>
+                                <div class="flex-1 py-1">
+                                    <h3 class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">{{ $tugas->judul }}</h3>
+                                    <p class="text-sm text-slate-600 mt-1 line-clamp-3">{{ $tugas->deskripsi }}</p>
+                                    
+                                    <div class="mt-2.5">
+                                        <p class="text-[11px] font-bold text-slate-700">Due: <span class="font-normal">{{ $tugas->deadline?->format('l, d F Y, h:i A') ?? '-' }}</span></p>
+                                        @if ($submission)
+                                            <p class="text-[11px] font-bold text-emerald-600 mt-1">Submitted: <span class="font-normal">Yes, File Terekam.</span></p>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    @endif
 
-                <details class="group overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm">
-                    <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 sm:px-6">
-                        <div class="space-y-1">
-                            <p class="text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-500">Diskusi</p>
-                            <h2 class="text-lg font-semibold text-slate-900">Diskusi Kelas</h2>
-                            <p class="text-sm text-slate-500">Percakapan kelas tetap tampil sederhana dan mudah dipindai.</p>
-                        </div>
-                        <span class="inline-flex items-center rounded-full bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700 ring-1 ring-slate-100">{{ $diskusiKelas->count() }}</span>
-                    </summary>
-                    <div class="border-t border-slate-100 px-5 py-5 sm:px-6">
-                        @if ($diskusiKelas->isEmpty())
-                            <div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-sm text-slate-500">Belum ada diskusi di kelas ini.</div>
-                        @else
-                            <div class="space-y-3">
-                                @foreach ($diskusiKelas as $diskusi)
-                                    <article class="rounded-2xl border border-slate-200 bg-slate-50/90 p-4 transition hover:border-slate-300 hover:bg-white">
-                                        <div class="flex items-start justify-between gap-3">
-                                            <div>
-                                                <h3 class="text-base font-semibold text-slate-900">{{ str_replace('Diskusi: ', '', $diskusi->judul) }}</h3>
-                                                <p class="mt-1 text-sm leading-6 text-slate-600">{{ $diskusi->deskripsi }}</p>
-                                            </div>
-                                            <span class="rounded-full bg-slate-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-600 ring-1 ring-slate-100">{{ $diskusi->created_at?->format('d M Y') ?? '-' }}</span>
-                                        </div>
-                                    </article>
-                                @endforeach
+                    @if ($kelas->quizzes->count() > 0)
+                        <div class="border-t border-slate-100 my-4"></div>
+                        @foreach ($kelas->quizzes as $quiz)
+                            <div class="flex items-start gap-4 p-2 transition hover:bg-slate-50 rounded-md">
+                                <div class="bg-violet-100 text-violet-600 p-2.5 rounded shadow-sm shrink-0">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                                      <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 5.25h.008v.008H12v-.008Z" />
+                                    </svg>
+                                </div>
+                                <div class="flex-1 py-1">
+                                    <h3 class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">{{ $quiz->judul }}</h3>
+                                    <p class="text-sm text-slate-600 mt-1">{{ $quiz->deskripsi }}</p>
+                                </div>
                             </div>
-                        @endif
-                    </div>
-                </details>
+                        @endforeach
+                    @endif
+                </div>
+            </details>
 
-                <details class="group overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm">
-                    <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 sm:px-6">
-                        <div class="space-y-1">
-                            <p class="text-[11px] font-semibold uppercase tracking-[0.24em] text-slate-500">Tugas</p>
-                            <h2 class="text-lg font-semibold text-slate-900">Pengumpulan Tugas</h2>
-                            <p class="text-sm text-slate-500">Status tugas dibuat lebih ringkas dan fokus.</p>
-                        </div>
-                        <span class="inline-flex items-center rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700 ring-1 ring-amber-100">{{ $kelas->tugas->count() }}</span>
-                    </summary>
-                    <div class="border-t border-slate-100 px-5 py-5 sm:px-6">
-                        @if ($kelas->tugas->isEmpty())
-                            <div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-sm text-slate-500">Belum ada tugas di kelas ini.</div>
-                        @else
-                            <div class="space-y-3">
-                                @foreach ($kelas->tugas as $tugas)
-                                    @php $submission = $tugas->submissions->first(); @endphp
-                                    <article class="rounded-2xl border border-slate-200 bg-slate-50/90 p-4 transition hover:border-slate-300 hover:bg-white">
-                                        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                                            <div>
-                                                <h3 class="text-base font-semibold text-slate-900">{{ $tugas->judul }}</h3>
-                                                <p class="mt-1 text-sm leading-6 text-slate-600">{{ $tugas->deskripsi }}</p>
-                                            </div>
-                                        </div>
-                                        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
-                                            <span class="inline-flex items-center rounded-full bg-white px-3 py-1 ring-1 ring-slate-100">Deadline: {{ $tugas->deadline?->format('d M Y H:i') ?? '-' }}</span>
-                                            @if ($submission)
-                                                <span class="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 font-semibold text-emerald-700 ring-1 ring-emerald-100">Sudah dikumpulkan</span>
-                                            @endif
-                                        </div>
-                                    </article>
-                                @endforeach
-                            </div>
-                        @endif
-                    </div>
-                </details>
-
-                <details class="group rounded-none border border-slate-200 bg-white shadow-sm">
-                    <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 sm:px-6">
-                        <div>
-                            <p class="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">Quiz</p>
-                            <h2 class="mt-1 text-lg font-semibold text-slate-900">Quiz Kelas</h2>
-                        </div>
-                        <span class="rounded-none bg-violet-100 px-2 py-1 text-xs font-semibold text-violet-700">{{ $kelas->quizzes->count() }}</span>
-                    </summary>
-                    <div class="border-t border-slate-100 px-5 py-5 sm:px-6">
-                        @if ($kelas->quizzes->isEmpty())
-                            <div class="rounded-none border border-dashed border-slate-300 bg-slate-50 p-5 text-sm text-slate-500">Belum ada quiz di kelas ini.</div>
-                        @else
-                            <div class="space-y-3">
-                                @foreach ($kelas->quizzes as $quiz)
-                                    <article class="rounded-none border border-slate-200 bg-slate-50 p-4">
-                                        <h3 class="text-base font-semibold text-slate-900">{{ $quiz->judul }}</h3>
-                                        <p class="mt-1 text-sm text-slate-600">{{ $quiz->deskripsi }}</p>
-                                    </article>
-                                @endforeach
-                            </div>
-                        @endif
-                    </div>
-                </details>
-            </section>
         </div>
     </div>
 </x-layouts.app>

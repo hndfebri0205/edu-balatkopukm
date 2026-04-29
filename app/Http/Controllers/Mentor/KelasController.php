@@ -14,6 +14,8 @@ use App\Models\Program;
 use App\Models\Quiz;
 use App\Models\Tugas;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -126,6 +128,67 @@ class KelasController extends Controller
         ]);
 
         return back()->with('status', 'Topik diskusi berhasil dipublikasikan dan langsung terlihat oleh peserta kelas.');
+    }
+
+    public function updateMateri(Request $request, Kelas $kelas, Materi $materi): RedirectResponse
+    {
+        abort_unless(auth()->id() === $kelas->mentor_id, 403);
+        abort_unless($materi->kelas_id === $kelas->id, 403);
+
+        $validated = $request->validate([
+            'judul' => ['required', 'string', 'max:255'],
+            'isi' => ['nullable', 'string'],
+            'pertemuan' => ['required', 'integer', 'min:1'],
+            'tipe' => ['required', 'in:pdf,ppt,video,link,artikel'],
+            'file' => ['nullable', 'file', 'mimes:pdf,ppt,pptx,mp4,mov,avi,wmv,mkv', 'max:51200'],
+            'url' => ['nullable', 'url', 'max:255'],
+        ]);
+
+        if ($request->hasFile('file')) {
+            if ($materi->file) {
+                Storage::disk('public')->delete($materi->file);
+            }
+            $validated['file'] = $request->file('file')->store('materi-files', 'public');
+        } else {
+            unset($validated['file']); // Keep old file
+        }
+
+        $materi->update($validated);
+
+        return back()->with('status', 'Materi/Topik diskusi berhasil diperbarui.');
+    }
+
+    public function destroyMateri(Kelas $kelas, Materi $materi): RedirectResponse
+    {
+        abort_unless(auth()->id() === $kelas->mentor_id, 403);
+        abort_unless($materi->kelas_id === $kelas->id, 403);
+
+        if ($materi->file) {
+            Storage::disk('public')->delete($materi->file);
+        }
+        $materi->delete();
+
+        return back()->with('status', 'Materi/Topik diskusi berhasil dihapus.');
+    }
+
+    public function updateTugas(StoreTugasRequest $request, Kelas $kelas, Tugas $tugas): RedirectResponse
+    {
+        abort_unless(auth()->id() === $kelas->mentor_id, 403);
+        abort_unless($tugas->kelas_id === $kelas->id, 403);
+
+        $tugas->update($request->validated());
+
+        return back()->with('status', 'Tugas berhasil diperbarui.');
+    }
+
+    public function destroyTugas(Kelas $kelas, Tugas $tugas): RedirectResponse
+    {
+        abort_unless(auth()->id() === $kelas->mentor_id, 403);
+        abort_unless($tugas->kelas_id === $kelas->id, 403);
+
+        $tugas->delete();
+
+        return back()->with('status', 'Tugas berhasil dihapus.');
     }
 
     public function store(StoreKelasRequest $request): RedirectResponse
