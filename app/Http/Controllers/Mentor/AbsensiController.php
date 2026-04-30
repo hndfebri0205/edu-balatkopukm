@@ -10,6 +10,7 @@ use App\Models\AbsensiDetail;
 use App\Models\Kelas;
 use App\Models\KelasEnrollment;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class AbsensiController extends Controller
@@ -56,22 +57,24 @@ class AbsensiController extends Controller
      */
     public function store(StoreAbsensiRequest $request): RedirectResponse
     {
-        $absensi = Absensi::create($request->validated());
+        DB::transaction(function () use ($request): void {
+            $absensi = Absensi::create($request->validated());
 
-        // Create attendance detail records for all enrolled students
-        $enrolled = KelasEnrollment::where('kelas_id', $request->kelas_id)
-            ->pluck('peserta_id');
+            // Create attendance detail records for all enrolled students
+            $enrolled = KelasEnrollment::where('kelas_id', $request->kelas_id)
+                ->pluck('peserta_id');
 
-        foreach ($enrolled as $pesertaId) {
-            AbsensiDetail::firstOrCreate([
-                'absensi_id' => $absensi->id,
-                'peserta_id' => $pesertaId,
-            ], [
-                'status' => 'pending',
-            ]);
-        }
+            foreach ($enrolled as $pesertaId) {
+                AbsensiDetail::firstOrCreate([
+                    'absensi_id' => $absensi->id,
+                    'peserta_id' => $pesertaId,
+                ], [
+                    'status' => 'pending',
+                ]);
+            }
+        });
 
-        return redirect()->route('mentor.absensi.show', $absensi)
+        return redirect()->route('mentor.absensi.index')
             ->with('success', 'Sesi presensi berhasil dibuat!');
     }
 

@@ -68,7 +68,15 @@
                                 @error('selesai')
                                     <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
                                 @enderror
-                            </div>  
+                            </div>
+
+                            <div>
+                                <label for="deadline" class="block text-sm font-semibold text-slate-900">Deadline Presensi <span class="text-red-500">*</span></label>
+                                <input type="time" id="deadline" name="deadline" value="{{ old('deadline', '07:30') }}" required class="mt-2 block w-full rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-900 @error('deadline') border-red-500 @enderror" />
+                                @error('deadline')
+                                    <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+                                @enderror
+                            </div>
                         </div>
 
                         <div>

@@ -41,6 +41,73 @@
                 <div class="mt-6">
                     <h2 class="text-base font-semibold text-slate-900">Rekap Kehadiran</h2>
                     <p class="mt-2 text-sm text-slate-600">Data yang ditampilkan pada halaman ini: {{ $details->total() }} baris.</p>
+
+                    <div class="mt-4 overflow-x-auto">
+                        <table class="w-full">
+                            <thead>
+                                <tr class="border-b border-slate-200 bg-slate-50">
+                                    <th class="px-4 py-3 text-left text-sm font-semibold text-slate-900">No.</th>
+                                    <th class="px-4 py-3 text-left text-sm font-semibold text-slate-900">Nama Peserta</th>
+                                    <th class="px-4 py-3 text-left text-sm font-semibold text-slate-900">Email</th>
+                                    <th class="px-4 py-3 text-center text-sm font-semibold text-slate-900">Status</th>
+                                    <th class="px-4 py-3 text-left text-sm font-semibold text-slate-900">Waktu Submit</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                @forelse ($details as $index => $detail)
+                                    <tr class="hover:bg-slate-50">
+                                        <td class="px-4 py-3 text-sm text-slate-700">{{ ($details->currentPage() - 1) * $details->perPage() + $loop->iteration }}</td>
+                                        <td class="px-4 py-3 text-sm text-slate-900 font-medium">{{ $detail->peserta->name }}</td>
+                                        <td class="px-4 py-3 text-sm text-slate-600">{{ $detail->peserta->email }}</td>
+                                        <td class="px-4 py-3 text-center">
+                                            @if ($detail->submitted_at)
+                                                @if ($detail->status === 'approved')
+                                                    <span class="inline-flex items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
+                                                        <span class="mr-1.5 h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                                                        Disetujui
+                                                    </span>
+                                                @elseif ($detail->status === 'pending')
+                                                    <span class="inline-flex items-center rounded-full bg-yellow-50 px-3 py-1 text-xs font-medium text-yellow-700">
+                                                        <span class="mr-1.5 h-1.5 w-1.5 rounded-full bg-yellow-500"></span>
+                                                        Menunggu Persetujuan
+                                                    </span>
+                                                @elseif ($detail->status === 'rejected')
+                                                    <span class="inline-flex items-center rounded-full bg-red-50 px-3 py-1 text-xs font-medium text-red-700">
+                                                        <span class="mr-1.5 h-1.5 w-1.5 rounded-full bg-red-500"></span>
+                                                        Ditolak
+                                                    </span>
+                                                @endif
+                                            @else
+                                                <span class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
+                                                    <span class="mr-1.5 h-1.5 w-1.5 rounded-full bg-slate-400"></span>
+                                                    Belum Absen
+                                                </span>
+                                            @endif
+                                        </td>
+                                        <td class="px-4 py-3 text-sm text-slate-600">
+                                            @if ($detail->submitted_at)
+                                                {{ $detail->submitted_at->format('d M Y H:i') }}
+                                            @else
+                                                <span class="text-slate-400">-</span>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="5" class="px-4 py-6 text-center text-sm text-slate-500">
+                                            Tidak ada data peserta
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+
+                    @if ($details->hasPages())
+                        <div class="mt-4">
+                            {{ $details->links() }}
+                        </div>
+                    @endif
                 </div>
             </section>
         </div>
