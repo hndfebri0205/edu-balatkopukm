@@ -74,6 +74,9 @@
                         <flux:navlist.item icon="megaphone" :href="route('mentor.announcements.index').'#pengumuman'" :current="request()->routeIs('mentor.announcements.index')" class="text-sm" wire:navigate>
                             Pengumuman
                         </flux:navlist.item>
+                        <flux:navlist.item icon="check-circle" :href="route('mentor.absensi.index')" :current="request()->routeIs('mentor.absensi.index')" class="text-sm" wire:navigate>
+                            Presensi
+                        </flux:navlist.item>
                     </flux:navlist.group>
 
                     <flux:navlist.group heading="Akses Cepat" class="mt-4 grid">
