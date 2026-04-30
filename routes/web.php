@@ -93,6 +93,8 @@ Route::middleware(['auth', 'verified', 'role:mentor'])->prefix('mentor')->name('
     Route::post('kelas/{kelas}/tugas', [MentorKelasController::class, 'storeTugas'])->name('kelas.tugas.store');
     Route::post('kelas/{kelas}/quiz', [MentorKelasController::class, 'storeQuiz'])->name('kelas.quiz.store');
     Route::post('kelas/{kelas}/diskusi', [MentorKelasController::class, 'storeDiskusi'])->name('kelas.diskusi.store');
+    Route::get('kelas/{kelas}/tugas/{tugas}', [MentorKelasController::class, 'showTugas'])->name('kelas.tugas.show');
+    Route::put('kelas/{kelas}/tugas/{tugas}/submissions/{submission}', [MentorKelasController::class, 'gradeTugasSubmission'])->name('kelas.tugas.submissions.grade');
 
     Route::put('kelas/{kelas}/materi/{materi}', [MentorKelasController::class, 'updateMateri'])->name('kelas.materi.update');
     Route::delete('kelas/{kelas}/materi/{materi}', [MentorKelasController::class, 'destroyMateri'])->name('kelas.materi.destroy');
@@ -123,6 +125,7 @@ Route::middleware(['auth', 'verified', 'role:peserta'])->prefix('peserta')->name
     Route::get('kelas', [PesertaDashboardController::class, 'indexKelas'])->name('kelas.index');
     Route::post('kelas/join', [PesertaDashboardController::class, 'joinByCode'])->name('kelas.join');
     Route::get('kelas/{kelas}', [PesertaDashboardController::class, 'showKelas'])->name('kelas.show');
+    Route::get('kelas/{kelas}/tugas/{tugas}', [PesertaDashboardController::class, 'showTugas'])->name('kelas.tugas.show');
     Route::post('kelas/{kelas}/tugas/{tugas}/submit', [PesertaDashboardController::class, 'submitTugas'])->name('kelas.tugas.submit');
     Route::get('jadwal', [PesertaDashboardController::class, 'jadwal'])->name('jadwal');
     Route::get('sertifikat', [PesertaDashboardController::class, 'sertifikat'])->name('sertifikat');

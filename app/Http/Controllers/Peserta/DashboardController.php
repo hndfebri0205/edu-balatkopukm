@@ -14,6 +14,7 @@ use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -22,14 +23,14 @@ class DashboardController extends Controller
 {
     public function __invoke(): View
     {
-        $pesertaId = auth()->id();
+        $pesertaId = Auth::id();
 
         $enrolledClasses = KelasEnrollment::where('peserta_id', $pesertaId)
             ->with('kelas.mentor', 'kelas.program')
             ->get();
 
         $recentAnnouncements = Announcement::with('creator')
-            ->visibleTo(auth()->user())
+            ->visibleTo(Auth::user())
             ->latest()
             ->limit(4)
             ->get();
@@ -120,7 +121,7 @@ class DashboardController extends Controller
 
     public function indexKelas(): View
     {
-        $enrolledClasses = KelasEnrollment::where('peserta_id', auth()->id())
+        $enrolledClasses = KelasEnrollment::where('peserta_id', Auth::id())
             ->with('kelas.mentor')
             ->get();
 
@@ -129,7 +130,7 @@ class DashboardController extends Controller
 
     public function showKelas(Kelas $kelas, MaterialAccessService $materialAccessService): View
     {
-        $enrollment = KelasEnrollment::where('peserta_id', auth()->id())
+        $enrollment = KelasEnrollment::where('peserta_id', Auth::id())
             ->where('kelas_id', $kelas->id)
             ->first();
 
@@ -141,9 +142,9 @@ class DashboardController extends Controller
             'mentor',
             'program',
             'materis' => fn ($query) => $query->latest(),
-            'tugas' => fn ($query) => $query->latest()->with(['submissions' => fn ($submissionQuery) => $submissionQuery->where('peserta_id', auth()->id())->latest()]),
+            'tugas' => fn ($query) => $query->latest()->with(['submissions' => fn ($submissionQuery) => $submissionQuery->where('peserta_id', Auth::id())->latest()]),
             'quizzes' => fn ($query) => $query->latest(),
-            'absensis' => fn ($query) => $query->latest('mulai')->with(['details' => fn ($detailQuery) => $detailQuery->where('peserta_id', auth()->id())]),
+            'absensis' => fn ($query) => $query->latest('mulai')->with(['details' => fn ($detailQuery) => $detailQuery->where('peserta_id', Auth::id())]),
         ]);
 
         $materiPembelajaran = $kelas->materis->reject(function ($materi): bool {
@@ -154,7 +155,7 @@ class DashboardController extends Controller
             return str_starts_with(strtolower($materi->judul), 'diskusi:');
         })->values();
 
-        $materialAccess = $materialAccessService->getMaterialAccessStatus(auth()->user(), $kelas);
+        $materialAccess = $materialAccessService->getMaterialAccessStatus(Auth::user(), $kelas);
 
         if (! $materialAccess['can_access']) {
             $materiPembelajaran = collect();
@@ -171,9 +172,36 @@ class DashboardController extends Controller
         ]);
     }
 
+    public function showTugas(Kelas $kelas, Tugas $tugas): View
+    {
+        $enrollment = KelasEnrollment::where('peserta_id', Auth::id())
+            ->where('kelas_id', $kelas->id)
+            ->first();
+
+        if (! $enrollment) {
+            abort(403, 'Anda tidak terdaftar di kelas ini.');
+        }
+
+        if ((int) $tugas->kelas_id !== (int) $kelas->id) {
+            abort(404);
+        }
+
+        $submission = TugasSubmission::where('tugas_id', $tugas->id)
+            ->where('peserta_id', Auth::id())
+            ->latest('submitted_at')
+            ->first();
+
+        return view('peserta.tugas.index', [
+            'kelas' => $kelas,
+            'tugas' => $tugas,
+            'enrollment' => $enrollment,
+            'submission' => $submission,
+        ]);
+    }
+
     public function submitTugas(StoreTugasSubmissionRequest $request, Kelas $kelas, Tugas $tugas): RedirectResponse
     {
-        $enrollment = KelasEnrollment::where('peserta_id', auth()->id())
+        $enrollment = KelasEnrollment::where('peserta_id', Auth::id())
             ->where('kelas_id', $kelas->id)
             ->first();
 
@@ -186,33 +214,43 @@ class DashboardController extends Controller
         }
 
         $existingSubmission = TugasSubmission::where('tugas_id', $tugas->id)
-            ->where('peserta_id', auth()->id())
+            ->where('peserta_id', Auth::id())
             ->first();
 
         if ($existingSubmission?->file) {
             Storage::disk('public')->delete($existingSubmission->file);
         }
 
-        $storedFile = $request->file('file')->store('tugas-submissions', 'public');
+        $storedFile = null;
+
+        if ($request->hasFile('file')) {
+            $storedFile = $request->file('file')->store('tugas-submissions', 'public');
+        }
 
         TugasSubmission::updateOrCreate(
             [
                 'tugas_id' => $tugas->id,
-                'peserta_id' => auth()->id(),
+                'peserta_id' => Auth::id(),
             ],
             [
                 'file' => $storedFile,
                 'komentar' => $request->validated('komentar'),
+                'nilai_mentor' => null,
+                'catatan_mentor' => null,
+                'dinilai_oleh' => null,
+                'dinilai_pada' => null,
                 'submitted_at' => now(),
             ]
         );
 
-        return back()->with('status', 'Tugas berhasil dikumpulkan.');
+        return redirect()
+            ->route('peserta.kelas.tugas.show', [$kelas, $tugas])
+            ->with('status', 'Tugas berhasil dikumpulkan.');
     }
 
     public function sertifikat(): View
     {
-        $completedEnrollments = KelasEnrollment::where('peserta_id', auth()->id())
+        $completedEnrollments = KelasEnrollment::where('peserta_id', Auth::id())
             ->where('status', 'selesai')
             ->with('kelas')
             ->get();
@@ -222,7 +260,7 @@ class DashboardController extends Controller
 
     public function progress(): View
     {
-        $enrollments = KelasEnrollment::where('peserta_id', auth()->id())
+        $enrollments = KelasEnrollment::where('peserta_id', Auth::id())
             ->with('kelas')
             ->get();
 
@@ -231,7 +269,7 @@ class DashboardController extends Controller
 
     public function jadwal(): View
     {
-        $enrolledClasses = KelasEnrollment::where('peserta_id', auth()->id())
+        $enrolledClasses = KelasEnrollment::where('peserta_id', Auth::id())
             ->with('kelas.mentor', 'kelas.program')
             ->get();
 
@@ -261,7 +299,7 @@ class DashboardController extends Controller
 
         $enrollment = KelasEnrollment::firstOrCreate(
             [
-                'peserta_id' => auth()->id(),
+                'peserta_id' => Auth::id(),
                 'kelas_id' => $kelas->id,
             ],
             [

@@ -7,7 +7,7 @@
     
     <div class="h-full bg-slate-50 py-8 sm:py-10">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
-            <section class="overflow-hidden rounded-none border border-sky-700 bg-gradient-to-r from-sky-700 to-sky-600 px-6 py-7 text-white shadow-lg shadow-sky-300/20 sm:px-8">
+            <section class="overflow-hidden rounded-none border border-sky-700 bg-linear-to-r from-sky-700 to-sky-600 px-6 py-7 text-white shadow-lg shadow-sky-300/20 sm:px-8">
                 <div class="space-y-3">
                     <p class="text-xs font-semibold uppercase tracking-[0.32em] text-sky-200/80">Kelas Saya</p>
                     <h3 class="text-3xl font-bold">Daftar Kelas yang Diikuti</h3>
@@ -75,7 +75,7 @@
                     @endphp
                     <article class="flex flex-col h-full overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm ring-1 ring-slate-900/5 transition-all hover:shadow-md">
                         <!-- Top Image Area -->
-                        <div class="relative h-36 w-full bg-gradient-to-br {{ $bgClass }}">
+                        <div class="relative h-36 w-full bg-linear-to-br {{ $bgClass }}">
                             <div class="absolute inset-0 opacity-10" style="background-image: repeating-linear-gradient(45deg, #000 25%, transparent 25%, transparent 75%, #000 75%, #000), repeating-linear-gradient(45deg, #000 25%, white 25%, white 75%, #000 75%, #000); background-position: 0 0, 10px 10px; background-size: 20px 20px;"></div>
                             
                             <button type="button" class="absolute right-3 top-3 flex size-8 items-center justify-center rounded-full bg-white text-slate-600 shadow-sm transition hover:bg-slate-50 focus:outline-none" aria-label="Menu">
@@ -120,7 +120,7 @@
                                             {{ $percent }}% complete
                                         </div>
                                         <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
-                                            <div class="h-full bg-emerald-400" style="width: {{ $percent }}%;"></div>
+                                            <div @style(['width' => $percent . '%']) class="h-full bg-emerald-400"></div>
                                         </div>
                                     @else
                                         <div class="mb-1 text-xs text-slate-600">

@@ -164,16 +164,16 @@
                                     <div class="mx-auto max-w-4xl overflow-hidden rounded-md border border-slate-200 bg-slate-100 shadow-sm relative">
                                         @if(in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp']))
                                             <!-- Menampilkan jika berupa Gambar -->
-                                            <img src="{{ $fileUrl }}" alt="{{ $materi->judul }}" class="w-full h-auto max-h-[600px] object-contain">
+                                            <img src="{{ $fileUrl }}" alt="{{ $materi->judul }}" class="w-full h-auto max-h-150 object-contain">
                                         @elseif(in_array($extension, ['mp4', 'webm', 'ogg']))
                                             <!-- Menampilkan jika berupa Video -->
-                                            <video controls class="w-full h-auto max-h-[600px] bg-black">
+                                            <video controls class="w-full h-auto max-h-150 bg-black">
                                                 <source src="{{ $fileUrl }}" type="video/{{ $extension == 'mp4' ? 'mp4' : ($extension == 'webm' ? 'webm' : 'ogg') }}">
                                                 Browser Anda tidak mendukung video HTML5.
                                             </video>
                                         @elseif($extension == 'pdf')
                                             <!-- Menampilkan PDF Iframe Viewer -->
-                                            <iframe src="{{ $fileUrl }}" class="w-full h-[500px] sm:h-[600px] border-0" title="{{ $materi->judul }}"></iframe>
+                                            <iframe src="{{ $fileUrl }}" class="w-full h-125 sm:h-150 border-0" title="{{ $materi->judul }}"></iframe>
                                         @else
                                             <!-- Fallback: Untuk Dokumen lain dsb via Iframe/Link Cepat -->
                                             <div class="flex flex-col items-center justify-center p-12 text-slate-500 gap-4">
@@ -228,13 +228,17 @@
                                     </svg>
                                 </div>
                                 <div class="flex-1 py-1">
-                                    <h3 class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">{{ $tugas->judul }}</h3>
+                                    <h3 class="text-blue-800 text-base font-semibold leading-tight">
+                                        <a href="{{ route('peserta.kelas.tugas.show', [$kelas, $tugas]) }}" class="hover:underline">{{ $tugas->judul }}</a>
+                                    </h3>
                                     <p class="text-sm text-slate-600 mt-1 line-clamp-3">{{ $tugas->deskripsi }}</p>
                                     
                                     <div class="mt-2.5">
                                         <p class="text-[11px] font-bold text-slate-700">Due: <span class="font-normal">{{ $tugas->deadline?->format('l, d F Y, h:i A') ?? '-' }}</span></p>
                                         @if ($submission)
-                                            <p class="text-[11px] font-bold text-emerald-600 mt-1">Submitted: <span class="font-normal">Yes, File Terekam.</span></p>
+                                            <p class="text-[11px] font-bold text-emerald-600 mt-1">Submitted: <span class="font-normal">Sudah dikumpulkan.</span></p>
+                                        @else
+                                            <p class="text-[11px] font-bold text-amber-600 mt-1">Status: <span class="font-normal">Belum dikumpulkan.</span></p>
                                         @endif
                                     </div>
                                 </div>

@@ -4,7 +4,7 @@
         @include('partials.head')
     </head>
     <body class="min-h-screen bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-        <flux:sidebar sticky stashable class="dark w-[18rem] sm:w-80 border-r border-blue-950/20 bg-gradient-to-b from-blue-950 via-blue-900 to-sky-900 text-white">
+        <flux:sidebar sticky stashable class="dark w-[18rem] sm:w-80 border-r border-blue-950/20 bg-linear-to-b from-blue-950 via-blue-900 to-sky-900 text-white">
             <flux:sidebar.toggle class="lg:hidden" icon="x-mark" />
 
             @php

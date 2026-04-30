@@ -17,10 +17,16 @@ class TugasSubmission extends Model
         'peserta_id',
         'file',
         'komentar',
+        'nilai_mentor',
+        'catatan_mentor',
+        'dinilai_oleh',
+        'dinilai_pada',
         'submitted_at',
     ];
 
     protected $casts = [
+        'nilai_mentor' => 'integer',
+        'dinilai_pada' => 'datetime',
         'submitted_at' => 'datetime',
     ];
 
@@ -32,5 +38,10 @@ class TugasSubmission extends Model
     public function peserta(): BelongsTo
     {
         return $this->belongsTo(User::class, 'peserta_id');
+    }
+
+    public function penilai(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'dinilai_oleh');
     }
 }

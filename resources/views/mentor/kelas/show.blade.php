@@ -171,13 +171,13 @@
                                                 @endphp
                                                 <div class="mx-auto max-w-4xl overflow-hidden rounded-md border border-slate-200 bg-slate-100 shadow-sm relative">
                                                     @if(in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp']))
-                                                        <img src="{{ $fileUrl }}" alt="{{ $materi->judul }}" class="w-full h-auto max-h-[600px] object-contain">
+                                                        <img src="{{ $fileUrl }}" alt="{{ $materi->judul }}" class="w-full h-auto max-h-150 object-contain">
                                                     @elseif(in_array($extension, ['mp4', 'webm', 'ogg']))
-                                                        <video controls class="w-full h-auto max-h-[600px] bg-black">
+                                                        <video controls class="w-full h-auto max-h-150 bg-black">
                                                             <source src="{{ $fileUrl }}" type="video/{{ $extension == 'mp4' ? 'mp4' : ($extension == 'webm' ? 'webm' : 'ogg') }}">
                                                         </video>
                                                     @elseif($extension == 'pdf')
-                                                        <iframe src="{{ $fileUrl }}" class="w-full h-[500px] sm:h-[600px] border-0" title="{{ $materi->judul }}"></iframe>
+                                                        <iframe src="{{ $fileUrl }}" class="w-full h-125 sm:h-150 border-0" title="{{ $materi->judul }}"></iframe>
                                                     @else
                                                         <div class="flex flex-col items-center justify-center p-12 text-slate-500 gap-4">
                                                             <p class="text-sm font-medium">Format file ini membutuhkan aplikasi eksternal (Unduh untuk melihat).</p>
@@ -287,6 +287,10 @@
                                                 <div class="mt-3 flex items-center justify-between flex-wrap gap-2 text-xs font-medium border-t border-pink-200 pt-3">
                                                     <span class="text-rose-600">Tenggat Waktu: {{ \Illuminate\Support\Carbon::parse($tugas->deadline)->format('l, d F Y, H:i') }}</span>
                                                     <span class="text-slate-600">Terbuka: {{ $tugas->created_at?->format('l, d F Y, H:i') }}</span>
+                                                </div>
+
+                                                <div class="mt-3">
+                                                    <a href="{{ route('mentor.kelas.tugas.show', [$kelas, $tugas]) }}" class="inline-flex items-center rounded bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800">Nilai Pengumpulan</a>
                                                 </div>
                                             </div>
                                         </div>

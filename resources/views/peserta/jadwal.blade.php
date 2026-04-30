@@ -35,7 +35,7 @@
 
     <div class="bg-slate-50 py-8 sm:py-10">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
-            <section class="overflow-hidden rounded-none border border-sky-700 bg-gradient-to-r from-sky-700 via-sky-600 to-cyan-500 p-6 text-white shadow-lg shadow-sky-300/20 sm:p-8">
+            <section class="overflow-hidden rounded-none border border-sky-700 bg-linear-to-r from-sky-700 via-sky-600 to-cyan-500 p-6 text-white shadow-lg shadow-sky-300/20 sm:p-8">
                 <div class="space-y-4">
                     <p class="text-xs font-semibold uppercase tracking-[0.36em] text-sky-200/80">Jadwal Peserta</p>
                     <div class="space-y-2">
@@ -101,7 +101,7 @@
                                             <p class="mt-1 text-sm text-slate-600">Program: {{ $enrollment->kelas->program->nama }}</p>
                                         </div>
 
-                                        <div class="grid min-w-[220px] gap-3 sm:grid-cols-2 xl:w-auto xl:min-w-[280px] xl:grid-cols-1">
+                                        <div class="grid min-w-70 gap-3 sm:grid-cols-2 xl:w-auto xl:min-w-70 xl:grid-cols-1">
                                             <div class="rounded-none border border-slate-200 bg-white px-4 py-3">
                                                 <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Hari</p>
                                                 <p class="mt-1 text-base font-semibold text-slate-900">{{ $enrollment->kelas->jadwal_hari_label ?? 'Belum ditentukan' }}</p>
