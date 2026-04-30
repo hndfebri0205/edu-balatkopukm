@@ -56,7 +56,7 @@
                         <div class="grid gap-4 sm:grid-cols-3">
                             <div>
                                 <label for="mulai" class="block text-sm font-semibold text-slate-900">Waktu Mulai <span class="text-red-500">*</span></label>
-                                <input type="datetime-local" id="mulai" name="mulai" value="{{ old('mulai', now()->format('Y-m-d/T')) }}" required class="mt-2 block w-full rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-900 @error('mulai') border-red-500 @enderror" />
+                                <input type="datetime-local" id="mulai" name="mulai" value="{{ old('mulai', now()->format('Y-m-d\TH:i')) }}" required class="mt-2 block w-full rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-900 @error('mulai') border-red-500 @enderror" />
                                 @error('mulai')
                                     <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
                                 @enderror
@@ -64,7 +64,7 @@
 
                             <div>
                                 <label for="selesai" class="block text-sm font-semibold text-slate-900">Waktu Selesai <span class="text-red-500">*</span></label>
-                                <input type="datetime-local" id="selesai" name="selesai" value="{{ old('selesai', now()->format('Y-m-d/T')) }}" required class="mt-2 block w-full rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-900 @error('selesai') border-red-500 @enderror" />
+                                <input type="datetime-local" id="selesai" name="selesai" value="{{ old('selesai', now()->format('Y-m-d\TH:i')) }}" required class="mt-2 block w-full rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm text-slate-900 @error('selesai') border-red-500 @enderror" />
                                 @error('selesai')
                                     <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
                                 @enderror

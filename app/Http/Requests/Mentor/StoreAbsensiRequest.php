@@ -37,6 +37,26 @@ class StoreAbsensiRequest extends FormRequest
         ];
     }
 
+    /**
+     * Prepare the data for validation.
+     */
+    protected function prepareForValidation(): void
+    {
+        // HTML5 datetime-local inputs submit values like "2026-04-30T07:00".
+        // Normalize them to a space-separated format accepted by our rules: "Y-m-d H:i".
+        if ($this->has('mulai') && is_string($this->input('mulai'))) {
+            $this->merge([
+                'mulai' => str_replace('T', ' ', $this->input('mulai')),
+            ]);
+        }
+
+        if ($this->has('selesai') && is_string($this->input('selesai'))) {
+            $this->merge([
+                'selesai' => str_replace('T', ' ', $this->input('selesai')),
+            ]);
+        }
+    }
+
     public function messages(): array
     {
         return [
