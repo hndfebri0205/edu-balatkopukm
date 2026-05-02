@@ -68,18 +68,18 @@
                         <h3 class="mb-3 text-sm font-semibold uppercase tracking-[0.16em] text-slate-500">Kelas Terbaru</h3>
                         <div class="space-y-3">
                             @forelse ($recentClasses as $kelas)
-                                <article class="rounded-none border border-slate-200 bg-slate-50 p-4">
-                                    <div class="flex items-start justify-between gap-3">
-                                        <div class="min-w-0">
-                                            <p class="truncate text-sm font-semibold text-slate-900">{{ $kelas->nama }}</p>
-                                            <p class="truncate text-xs text-slate-500">{{ $kelas->program?->nama ?? '-' }}</p>
-                                        </div>
-                                        <span class="inline-flex rounded-none px-2 py-1 text-xs font-semibold {{ $kelas->status === 'aktif' ? 'bg-emerald-100 text-emerald-700' : ($kelas->status === 'draft' ? 'bg-amber-100 text-amber-700' : 'bg-slate-200 text-slate-700') }}">
-                                            {{ ucfirst($kelas->status) }}
-                                        </span>
+                            <a href="{{ route('mentor.kelas.show', $kelas->id) }}" class="block rounded-none border border-slate-200 bg-slate-50 p-4 transition hover:bg-slate-100 hover:border-slate-300 group">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <p class="truncate text-sm font-semibold text-slate-900 group-hover:text-sky-700">{{ $kelas->nama }}</p>
+                                        <p class="truncate text-xs text-slate-500">{{ $kelas->program?->nama ?? '-' }}</p>
                                     </div>
-                                    <p class="mt-2 text-xs text-slate-500">{{ $kelas->created_at->diffForHumans() }}</p>
-                                </article>
+                                    <span class="inline-flex rounded-none px-2 py-1 text-xs font-semibold {{ $kelas->status === 'aktif' ? 'bg-emerald-100 text-emerald-700' : ($kelas->status === 'draft' ? 'bg-amber-100 text-amber-700' : 'bg-slate-200 text-slate-700') }}">
+                                        {{ ucfirst($kelas->status) }}
+                                    </span>
+                                </div>
+                                <p class="mt-2 text-xs text-slate-500">{{ $kelas->created_at->diffForHumans() }}</p>
+                            </a>
                             @empty
                                 <div class="rounded-none border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-center text-sm text-slate-500">
                                     Belum ada kelas terbaru.

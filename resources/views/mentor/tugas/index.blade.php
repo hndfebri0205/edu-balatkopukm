@@ -118,7 +118,7 @@
 
 										<div class="flex items-center justify-between gap-3 border-t border-slate-200 pt-4">
 											<p class="text-xs text-slate-500">Penilaian terakhir akan menggantikan nilai sebelumnya.</p>
-											<button type="submit" class="inline-flex items-center justify-center rounded-none bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800">Simpan Nilai</button>
+											<button type="submit" class="inline-flex items-center justify-center rounded-none bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-600">Simpan Nilai</button>
 										</div>
 									</form>
 								</div>

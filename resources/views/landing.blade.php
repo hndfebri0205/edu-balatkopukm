@@ -311,8 +311,8 @@
                 <div>
                     <h4 class="text-white font-bold mb-4">Kontak</h4>
                     <ul class="space-y-2">
-                        <li>Email: balatkopukm.jateng@gmail.com</li>
-                        <li>Phone: +62 822-2004-0501</li>
+                        <li>Email     : balatkopukm.jateng@gmail.com</li>
+                        <li>Phone   : +62 822-2004-0501</li>
                         <li>Semarang, Jawa Tengah, Indonesia</li>
                     </ul>
                 </div>
@@ -324,9 +324,9 @@
                         <a href="https://www.instagram.com/balatkopukmjateng?igsh=MW1sNWpqNTdndHNmaA==" class="text-xl hover:text-white transition"><i class="fab fa-instagram"></i></a>
                 </div>
             </div>
-            <div class="border-t border-blue-900/80 pt-8 text-center text-blue-200/60">
-                <p>&copy; 2026 Akademi Balatkop UKM. Semua hak dilindungi.</p>
-            </div>
+        </div>
+        <div class="border-t border-blue-900/80 pt-8 text-center text-blue-200/60">
+            <p>&copy; 2026 Akademi Balatkop UKM & Magang UNNES 2026. Semua hak dilindungi.</p>
         </div>
     </footer>
 </body>

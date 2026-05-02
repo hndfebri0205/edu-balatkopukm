@@ -79,11 +79,6 @@
                         </flux:navlist.item>
                     </flux:navlist.group>
 
-                    <flux:navlist.group heading="Akses Cepat" class="mt-4 grid">
-                        <flux:navlist.item icon="clipboard-document-list" :href="route('mentor.dashboard').'#akses-cepat'" class="text-sm" wire:navigate>
-                            Materi, Tugas, Nilai
-                        </flux:navlist.item>
-                    </flux:navlist.group>
                 @elseif (auth()->user()->role === 'peserta')
                     <flux:navlist.group heading="Fitur Peserta" class="mt-4 grid">
                         <flux:navlist.item icon="book-open" :href="route('peserta.kelas.index').'#kelas-saya'" :current="request()->routeIs('peserta.kelas.index')" class="text-sm" wire:navigate>
@@ -98,11 +93,11 @@
                     </flux:navlist.group>
                 @endif
 
-                <flux:navlist.group heading="Akun" class="mt-4 grid">
+                <!-- <flux:navlist.group heading="Akun" class="mt-4 grid">
                     <flux:navlist.item icon="cog" href="{{ route('settings.profile') }}" class="text-sm" wire:navigate>
                         Pengaturan
                     </flux:navlist.item>
-                </flux:navlist.group>
+                </flux:navlist.group> -->
             </flux:navlist>
 
             <flux:spacer />

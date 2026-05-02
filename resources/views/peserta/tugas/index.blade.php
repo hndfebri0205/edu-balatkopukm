@@ -98,7 +98,7 @@
 
 					<div class="flex items-center justify-between gap-3 border-t border-slate-200 pt-4">
 						<p class="text-xs text-slate-500">Jika mengirim ulang, data pengumpulan sebelumnya akan diganti.</p>
-						<button type="submit" class="inline-flex items-center justify-center rounded-none bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800">Kirim Tugas</button>
+						<button type="submit" class="inline-flex items-center justify-center rounded-none bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800">Kirim Tugas</button>
 					</div>
 				</form>
 			</section>
