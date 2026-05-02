@@ -8,13 +8,13 @@
 				</a>
 			</div>
 
-			<!-- Header -->
-			<div class="mb-8">
-				<h1 class="text-3xl font-semibold tracking-tight text-slate-900">{{ $tugas->judul }}</h1>
-			</div>
-
+			
 			<!-- Content Area -->
 			<div class="border border-slate-200 bg-white p-6 shadow-sm">
+				<!-- Header -->
+				<div class="mb-8">
+					<h1 class="text-3xl font-semibold tracking-tight text-slate-900">{{ $tugas->judul }}</h1>
+				</div>
 
 				<!-- Meta Details -->
 				<div class="mb-6 space-y-1 border-b border-slate-200 pb-6 text-sm text-slate-600">

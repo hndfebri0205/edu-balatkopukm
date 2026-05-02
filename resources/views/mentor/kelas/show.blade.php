@@ -37,6 +37,29 @@
                 <button @click="tab = 'peserta'" :class="tab === 'peserta' ? 'border-b-2 border-sky-600 text-sky-700' : 'text-slate-500 hover:text-slate-700'" class="px-4 py-4 text-sm font-semibold whitespace-nowrap">Peserta ({{ $kelas->enrollments->count() }})</button>
             </div>
         </div>
+
+        <div class="h-full bg-slate-50 py-8 sm:py-10">
+            <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
+
+                @if (session('status'))
+                    <div class="rounded border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+                        {{ session('status') }}
+                    </div>
+                @endif
+
+                @if ($errors->any())
+                    <div class="rounded border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                        <p class="font-semibold">Periksa input berikut:</p>
+                        <ul class="mt-2 list-disc space-y-1 pl-5">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                <!-- TAB KONTEN (PREVIEW PESERTA) -->
+                <div x-show="tab === 'konten'">
                     @php
                         $materiPembelajaran = $kelas->materis->reject(fn ($materi) => str_starts_with(strtolower($materi->judul), 'diskusi:'))->values();
                         $diskusiKelas = $kelas->materis->filter(fn ($materi) => str_starts_with(strtolower($materi->judul), 'diskusi:'))->values();
@@ -87,9 +110,9 @@
                                                 @csrf
                                                 @method('PUT')
                                                 <input type="hidden" name="tipe" value="artikel">
-                                                <input type="text" name="judul" value="{{ $diskusi->judul }}" class="rounded border border-slate-300 px-3 py-2 text-black text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                                <textarea name="isi" rows="3" class="rounded border border-slate-300 px-3 py-2 text-black text-sm focus:border-sky-500 focus:ring-sky-500" required>{{ $diskusi->isi }}</textarea>
-                                                <input type="number" name="pertemuan" value="{{ $diskusi->pertemuan }}" class="rounded border border-slate-300 px-3 py-2 text-black text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                                <input type="text" name="judul" value="{{ $diskusi->judul }}" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                                <textarea name="isi" rows="3" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>{{ $diskusi->isi }}</textarea>
+                                                <input type="number" name="pertemuan" value="{{ $diskusi->pertemuan }}" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
                                                 <div class="flex justify-end gap-2 pt-2">
                                                     <button type="button" @click="editing = false" class="px-3 py-1.5 text-sm font-medium text-slate-600 hover:text-slate-800">Batal</button>
                                                     <button type="submit" class="rounded bg-sky-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-sky-700">Simpan Perubahan</button>
@@ -101,6 +124,8 @@
                             @endif
                         </div>
                     </details>
+
+                    <!-- Pendahuluan Section (Materi) -->
                     <details class="group mb-5" open>
                         <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
                             <div class="flex items-center gap-4">
@@ -116,52 +141,45 @@
                                 <div class="text-sm text-slate-500 pl-11">Belum ada materi pembelajaran yang diunggah.</div>
                             @else
                                 @foreach ($materiPembelajaran->sortBy('pertemuan') as $materi)
-                                    <div x-data="{ editing: false }" class="mb-6 p-2 rounded-md hover:bg-slate-50 transition">
+                                    <div x-data="{ editing: false }" class="mb-10 text-center relative group/materi">
                                         <!-- View Mode -->
-                                        <div x-show="!editing" class="flex items-start gap-4">
-                                            <div class="bg-orange-100 text-orange-500 p-2.5 rounded shadow-sm shrink-0">
-                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z" />
-                                                </svg>
+                                        <div x-show="!editing">
+                                            <!-- Action Buttons Absolute -->
+                                            <div class="absolute right-0 top-0 flex items-center gap-2 opacity-0 group-hover/materi:opacity-100 transition-opacity bg-white/80 p-2 rounded shadow-sm">
+                                                <button @click="editing = true" class="text-sm text-sky-600 hover:text-sky-700 font-medium px-2 border-r border-slate-300">Edit</button>
+                                                <form method="POST" action="{{ route('mentor.kelas.materi.destroy', [$kelas, $materi]) }}" onsubmit="return confirm('Yakin ingin menghapus materi ini?');">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="text-sm text-rose-600 hover:text-rose-700 font-medium px-2">Hapus</button>
+                                                </form>
                                             </div>
 
-                                            <div class="flex-1 py-1 min-w-0">
-                                                <h3 class="text-blue-800 text-sm font-semibold leading-tight hover:underline cursor-pointer truncate">{{ $materi->judul }}</h3>
-                                                <p class="text-xs text-slate-600 mt-1 truncate">{{ Str::limit($materi->isi ?? '-', 140) }}</p>
-                                                <div class="flex items-center gap-3 text-[11px] text-slate-500 mt-1">
-                                                    <span>Dibuat: {{ $materi->created_at?->format('d M Y') ?? '-' }}</span>
-                                                    @if($materi->pertemuan)
-                                                        <span>• Pertemuan {{ $materi->pertemuan }}</span>
-                                                    @endif
-                                                </div>
-                                            </div>
+                                            <h3 class="mb-6 text-xl font-bold uppercase tracking-wide text-slate-800">
+                                                {{ $materi->judul }}
+                                            </h3>
 
-                                            <div class="flex flex-col items-end gap-2 shrink-0 pt-1">
-                                                <div class="flex items-center gap-2">
-                                                    @if($materi->file)
-                                                        @php $ext = strtolower(pathinfo($materi->file, PATHINFO_EXTENSION)); @endphp
-                                                        @if($ext === 'pdf')
-                                                            <a href="{{ asset('storage/' . $materi->file) }}" target="_blank" class="text-xs bg-slate-100 px-2 py-1 rounded text-slate-700 hover:bg-slate-200">Buka PDF</a>
-                                                        @else
-                                                            <a href="{{ asset('storage/' . $materi->file) }}" target="_blank" class="text-xs bg-slate-100 px-2 py-1 rounded text-slate-700 hover:bg-slate-200">Unduh</a>
-                                                        @endif
-                                                    @endif
+                                            @if(trim($materi->isi))
+                                                <div class="mx-auto mb-6 max-w-4xl text-base leading-relaxed text-slate-600 bg-slate-50 rounded-md p-4 shadow-sm text-left">
+                                                    {{ $materi->isi }}
                                                 </div>
-                                                <div class="flex items-center gap-2">
-                                                    <button @click="editing = true" class="text-xs text-sky-600 hover:text-sky-700 font-medium">Edit</button>
-                                                    <form method="POST" action="{{ route('mentor.kelas.materi.destroy', [$kelas, $materi]) }}" onsubmit="return confirm('Yakin ingin menghapus materi ini?');">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <button type="submit" class="text-xs text-rose-600 hover:text-rose-700 font-medium">Hapus</button>
-                                                    </form>
+                                            @endif
+
+                                            @php
+                                                $fileUrl = $materi->file ? asset('storage/' . $materi->file) : null;
+                                                $extension = $materi->file ? strtolower(pathinfo($materi->file, PATHINFO_EXTENSION)) : null;
+                                                $youtubeVideoId = null;
+                                                $youtubeSource = trim((string) ($materi->url ?: $materi->isi));
+
+                                                if ($youtubeSource && preg_match('/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/', $youtubeSource, $matches)) {
+                                                    $youtubeVideoId = $matches[1];
+                                                }
+                                            @endphp
+
+                                            @if ($youtubeVideoId)
+                                                <div class="mx-auto max-w-4xl overflow-hidden rounded-md border border-slate-200 bg-black shadow-sm">
+                                                    <iframe src="https://www.youtube.com/embed/{{ $youtubeVideoId }}" class="aspect-video w-full border-0" title="{{ $materi->judul }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
                                                 </div>
-                                            </div>
-                                        </div>
-                                         @if ($materi->file)
-                                                @php
-                                                    $fileUrl = asset('storage/' . $materi->file);
-                                                    $extension = strtolower(pathinfo($materi->file, PATHINFO_EXTENSION));
-                                                @endphp
+                                            @elseif ($materi->file)
                                                 <div class="mx-auto max-w-4xl overflow-hidden rounded-md border border-slate-200 bg-slate-100 shadow-sm relative">
                                                     @if(in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp']))
                                                         <img src="{{ $fileUrl }}" alt="{{ $materi->judul }}" class="w-full h-auto max-h-150 object-contain">
@@ -171,6 +189,11 @@
                                                         </video>
                                                     @elseif($extension == 'pdf')
                                                         <iframe src="{{ $fileUrl }}" class="w-full h-125 sm:h-150 border-0" title="{{ $materi->judul }}"></iframe>
+                                                    @elseif(in_array($extension, ['ppt', 'pptx']))
+                                                        <iframe src="https://view.officeapps.live.com/op/embed.aspx?src={{ urlencode($fileUrl) }}" class="w-full h-125 sm:h-150 border-0" title="{{ $materi->judul }}"></iframe>
+                                                        <div class="border-t border-slate-200 bg-white px-4 py-3 text-center text-xs text-slate-500">
+                                                            Jika preview tidak muncul, gunakan tombol buka file di bawah.
+                                                        </div>
                                                     @else
                                                         <div class="flex flex-col items-center justify-center p-12 text-slate-500 gap-4">
                                                             <p class="text-sm font-medium">Format file ini membutuhkan aplikasi eksternal (Unduh untuk melihat).</p>
@@ -180,7 +203,20 @@
                                                         </div>
                                                     @endif
                                                 </div>
+                                            @elseif ($materi->url)
+                                                <div class="mx-auto max-w-4xl overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm">
+                                                    <div class="border-b border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700">
+                                                        {{ $materi->url }}
+                                                    </div>
+                                                    <div class="px-4 py-6 text-center text-sm text-slate-500">
+                                                        Tautan tersedia, tetapi tidak memiliki file untuk ditampilkan langsung.
+                                                        <div class="mt-3">
+                                                            <a href="{{ $materi->url }}" target="_blank" class="inline-flex items-center justify-center rounded bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700">Buka Tautan</a>
+                                                        </div>
+                                                    </div>
+                                                </div>
                                             @endif
+                                        </div>
 
                                         <!-- Edit Mode -->
                                         <div x-show="editing" style="display: none;" class="bg-slate-50 p-6 rounded-md border border-slate-200 max-w-4xl mx-auto mt-4 text-left shadow-sm">
@@ -191,23 +227,23 @@
                                                 <div class="grid sm:grid-cols-2 gap-4">
                                                     <div>
                                                         <label class="block text-xs font-medium text-slate-700 mb-1">Judul Materi</label>
-                                                        <input type="text" name="judul" value="{{ $materi->judul }}" class="w-full rounded border border-slate-300 px-3 py-2 text-black text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                                        <input type="text" name="judul" value="{{ $materi->judul }}" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
                                                     </div>
                                                     <div>
                                                         <label class="block text-xs font-medium text-slate-700 mb-1">Pertemuan Ke-</label>
-                                                        <input type="number" name="pertemuan" min="1" value="{{ $materi->pertemuan }}" class="w-full rounded border border-slate-300 px-3 py-2 text-black text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                                        <input type="number" name="pertemuan" min="1" value="{{ $materi->pertemuan }}" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
                                                     </div>
                                                 </div>
                                                 
                                                 <div>
                                                     <label class="block text-xs font-medium text-slate-700 mb-1">Isi Materi</label>
-                                                    <textarea name="isi" rows="4" class="w-full rounded border border-slate-300 px-3 py-2 text-black text-sm focus:border-sky-500 focus:ring-sky-500">{{ $materi->isi }}</textarea>
+                                                    <textarea name="isi" rows="4" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500">{{ $materi->isi }}</textarea>
                                                 </div>
 
                                                 <div class="grid sm:grid-cols-2 gap-4">
                                                     <div>
                                                         <label class="block text-xs font-medium text-slate-700 mb-1">Tipe</label>
-                                                        <select name="tipe" class="w-full rounded border border-slate-300 px-3 py-2 text-black text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                                        <select name="tipe" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
                                                             <option value="artikel" {{ $materi->tipe === 'artikel' ? 'selected' : '' }}>Artikel</option>
                                                             <option value="link" {{ $materi->tipe === 'link' ? 'selected' : '' }}>Link</option>
                                                             <option value="video" {{ $materi->tipe === 'video' ? 'selected' : '' }}>Video</option>
@@ -217,9 +253,14 @@
                                                     </div>
                                                     <div>
                                                         <label class="block text-xs font-medium text-slate-700 mb-1">Ganti File (Opsional)</label>
-                                                        <input type="file" name="file" class="w-full rounded border border-slate-300 px-3 py-2 text-black text-sm bg-white" accept=".pdf,.ppt,.pptx,.mp4,.mov,.avi,.wmv,.mkv">
+                                                        <input type="file" name="file" class="w-full rounded border border-slate-300 px-3 py-2 text-sm bg-white" accept=".pdf,.ppt,.pptx,.mp4,.mov,.avi,.wmv,.mkv">
                                                         <p class="text-[10px] text-slate-500 mt-1">Kosongkan jika tidak ingin mengganti file lama.</p>
                                                     </div>
+                                                </div>
+
+                                                <div>
+                                                    <label class="block text-xs font-medium text-slate-700 mb-1">URL YouTube / Link</label>
+                                                    <input type="url" name="url" value="{{ $materi->url }}" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="https://www.youtube.com/watch?v=...">
                                                 </div>
 
                                                 <div class="flex justify-end gap-3 pt-4 border-t mt-2">
@@ -296,11 +337,11 @@
                                                 <div class="grid sm:grid-cols-2 gap-4">
                                                     <div>
                                                         <label class="block text-xs font-medium text-slate-700 mb-1">Judul Tugas</label>
-                                                        <input type="text" name="judul" value="{{ $tugas->judul }}" class="w-full rounded border border-slate-300 px-3 py-2 text-black text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                                        <input type="text" name="judul" value="{{ $tugas->judul }}" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
                                                     </div>
                                                     <div>
                                                         <label class="block text-xs font-medium text-slate-700 mb-1">Status</label>
-                                                        <select name="status" class="w-full rounded border border-slate-300 px-3 py-2 text-black text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                                        <select name="status" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
                                                             <option value="draft" {{ $tugas->status === 'draft' ? 'selected' : '' }}>Draft</option>
                                                             <option value="aktif" {{ $tugas->status === 'aktif' ? 'selected' : '' }}>Aktif</option>
                                                             <option value="selesai" {{ $tugas->status === 'selesai' ? 'selected' : '' }}>Selesai</option>
@@ -310,17 +351,17 @@
                                                 
                                                 <div>
                                                     <label class="block text-xs font-medium text-slate-700 mb-1">Deskripsi Tugas</label>
-                                                    <textarea name="deskripsi" rows="3" class="w-full rounded border border-slate-300 px-3 py-2 text-black text-sm focus:border-sky-500 focus:ring-sky-500" required>{{ $tugas->deskripsi }}</textarea>
+                                                    <textarea name="deskripsi" rows="3" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>{{ $tugas->deskripsi }}</textarea>
                                                 </div>
 
                                                 <div class="grid sm:grid-cols-2 gap-4">
                                                     <div>
                                                         <label class="block text-xs font-medium text-slate-700 mb-1">Tenggat Waktu / Deadline</label>
-                                                        <input type="datetime-local" name="deadline" value="{{ date('Y-m-d\TH:i', strtotime($tugas->deadline)) }}" class="w-full rounded border border-slate-300 px-3 py-2 text-black text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                                        <input type="datetime-local" name="deadline" value="{{ date('Y-m-d\TH:i', strtotime($tugas->deadline)) }}" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
                                                     </div>
                                                     <div>
                                                         <label class="block text-xs font-medium text-slate-700 mb-1">Nilai Maksimal</label>
-                                                        <input type="number" name="nilai_maksimal" min="1" max="100" value="{{ $tugas->nilai_maksimal }}" class="w-full rounded border border-slate-300 px-3 py-2 text-black text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                                        <input type="number" name="nilai_maksimal" min="1" max="100" value="{{ $tugas->nilai_maksimal }}" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
                                                     </div>
                                                 </div>
 
@@ -335,6 +376,121 @@
                             @endif
                         </div>
                     </details>
+                </div>
+
+                <!-- TAB KELOLA / UPLOAD -->
+                <div x-show="tab === 'kelola'" style="display: none;">
+                    <div class="grid gap-6 lg:grid-cols-2">
+                        <article class="rounded border border-slate-200 bg-white p-6 shadow-sm">
+                            <h4 class="text-xl font-semibold text-slate-900">Tambah Materi</h4>
+                            <form method="POST" action="{{ route('mentor.kelas.materi.store', $kelas) }}" enctype="multipart/form-data" class="mt-4 grid gap-3 [&_input]:bg-slate-50 [&_input]:text-slate-900 [&_input]:placeholder:text-slate-400 [&_textarea]:bg-slate-50 [&_textarea]:text-slate-900 [&_textarea]:placeholder:text-slate-400 [&_select]:bg-slate-50 [&_select]:text-slate-900">
+                                @csrf
+                                <input type="text" name="judul" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Judul materi" required>
+                                <textarea name="isi" rows="3" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Isi materi"></textarea>
+                                <div class="grid gap-3 sm:grid-cols-3">
+                                    <input type="number" name="pertemuan" min="1" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Pertemuan" required>
+                                    <select name="tipe" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                        <option value="artikel">Artikel</option>
+                                        <option value="link">Link</option>
+                                        <option value="video">Video</option>
+                                        <option value="pdf">PDF</option>
+                                        <option value="ppt">PPT</option>
+                                    </select>
+                                    <input type="url" name="url" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="URL (opsional)">
+                                </div>
+                                <input type="file" name="file" class="rounded border border-slate-300 px-3 py-2 text-sm bg-white" accept=".pdf,.ppt,.pptx,.mp4,.mov,.avi,.wmv,.mkv">
+                                <p class="text-xs text-slate-500">Upload file untuk materi PDF, PPT, atau video.</p>
+                                <button type="submit" class="rounded bg-sky-600 px-4 py-2 mt-2 text-sm font-semibold text-white hover:bg-sky-700">Simpan Materi</button>
+                            </form>
+                        </article>
+
+                        <article class="rounded border border-slate-200 bg-white p-6 shadow-sm">
+                            <h4 class="text-xl font-semibold text-slate-900">Tambah Tugas</h4>
+                            <form method="POST" action="{{ route('mentor.kelas.tugas.store', $kelas) }}" class="mt-4 grid gap-3 [&_input]:bg-slate-50 [&_input]:text-slate-900 [&_input]:placeholder:text-slate-400 [&_textarea]:bg-slate-50 [&_textarea]:text-slate-900 [&_textarea]:placeholder:text-slate-400 [&_select]:bg-slate-50 [&_select]:text-slate-900">
+                                @csrf
+                                <input type="text" name="judul" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Judul tugas" required>
+                                <textarea name="deskripsi" rows="3" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Deskripsi tugas"></textarea>
+                                <div class="grid gap-3 sm:grid-cols-3">
+                                    <input type="datetime-local" name="deadline" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                    <input type="number" name="nilai_maksimal" min="1" max="1000" value="100" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                    <select name="status" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                        <option value="draft">Draft</option>
+                                        <option value="aktif">Aktif</option>
+                                        <option value="selesai">Selesai</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="rounded bg-sky-600 px-4 py-2 mt-2 text-sm font-semibold text-white hover:bg-sky-700">Simpan Tugas</button>
+                            </form>
+                        </article>
+
+                        <article class="rounded border border-slate-200 bg-white p-6 shadow-sm">
+                            <h4 class="text-xl font-semibold text-slate-900">Tambah Diskusi</h4>
+                            <form method="POST" action="{{ route('mentor.kelas.diskusi.store', $kelas) }}" class="mt-4 grid gap-3 [&_input]:bg-slate-50 [&_input]:text-slate-900 [&_input]:placeholder:text-slate-400 [&_textarea]:bg-slate-50 [&_textarea]:text-slate-900 [&_textarea]:placeholder:text-slate-400 [&_select]:bg-slate-50 [&_select]:text-slate-900">
+                                @csrf
+                                <input type="text" name="topik" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Topik diskusi" required>
+                                <textarea name="isi" rows="4" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Pertanyaan pemantik diskusi" required></textarea>
+                                <input type="number" name="pertemuan" min="1" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Pertemuan" required>
+                                <button type="submit" class="rounded bg-sky-600 px-4 py-2 mt-2 text-sm font-semibold text-white hover:bg-sky-700">Publikasikan Diskusi</button>
+                            </form>
+                        </article>
+
+                        <article class="rounded border border-slate-200 bg-white p-6 shadow-sm">
+                            <h4 class="text-xl font-semibold text-slate-900">Tambah Quiz</h4>
+                            <form method="POST" action="{{ route('mentor.kelas.quiz.store', $kelas) }}" class="mt-4 grid gap-3 [&_input]:bg-slate-50 [&_input]:text-slate-900 [&_input]:placeholder:text-slate-400 [&_textarea]:bg-slate-50 [&_textarea]:text-slate-900 [&_textarea]:placeholder:text-slate-400 [&_select]:bg-slate-50 [&_select]:text-slate-900">
+                                @csrf
+                                <input type="text" name="judul" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Judul quiz" required>
+                                <textarea name="deskripsi" rows="3" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Deskripsi quiz"></textarea>
+                                <div class="grid gap-3 sm:grid-cols-2">
+                                    <input type="number" name="waktu_pengerjaan" min="5" max="300" value="60" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Durasi (menit)" required>
+                                    <input type="number" name="nilai_maksimal" min="1" max="1000" value="100" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                </div>
+                                <div class="grid gap-3 sm:grid-cols-3">
+                                    <input type="datetime-local" name="mulai" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500">
+                                    <input type="datetime-local" name="selesai" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500">
+                                    <select name="status" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                        <option value="draft">Draft</option>
+                                        <option value="aktif">Aktif</option>
+                                        <option value="selesai">Selesai</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="rounded bg-sky-600 px-4 py-2 mt-2 text-sm font-semibold text-white hover:bg-sky-700">Simpan Quiz</button>
+                            </form>
+                        </article>
+                    </div>
+                </div>
+
+                <!-- TAB PESERTA -->
+                <div x-show="tab === 'peserta'" style="display: none;">
+                    <section class="rounded border border-slate-200 bg-white p-6 shadow-sm">
+                        <h3 class="text-xl font-bold text-slate-900">Peserta Kelas ({{ $kelas->enrollments->count() }})</h3>
+                        <p class="text-sm text-slate-600 mt-1">Daftar peserta yang terdaftar pada kelas ini beserta statusnya.</p>
+                        
+                        <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                            @forelse ($kelas->enrollments as $enrollment)
+                                <div class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm hover:shadow-md transition">
+                                    <div class="flex items-center gap-3">
+                                        <div class="h-10 w-10 flex items-center justify-center rounded-full bg-blue-100 text-blue-700 font-bold uppercase shrink-0">
+                                            {{ substr($enrollment->peserta?->name ?? '?', 0, 2) }}
+                                        </div>
+                                        <div class="min-w-0">
+                                            <p class="font-semibold text-slate-900 truncate">{{ $enrollment->peserta?->name ?? 'Peserta Terhapus' }}</p>
+                                            <p class="text-xs text-slate-500 truncate">{{ $enrollment->peserta?->email ?? '-' }}</p>
+                                        </div>
+                                    </div>
+                                    <div class="mt-4 flex justify-between items-center text-xs">
+                                        <span class="text-slate-500">Status:</span>
+                                        <span class="font-semibold px-2 py-1 rounded {{ $enrollment->status === 'selesai' ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-100 text-blue-700' }}">
+                                            {{ ucfirst($enrollment->status) }}
+                                        </span>
+                                    </div>
+                                </div>
+                            @empty
+                                <div class="col-span-full py-8 text-center text-slate-500 border border-dashed border-slate-300 rounded-lg">
+                                    Belum ada peserta yang mendaftar ke kelas ini.
+                                </div>
+                            @endforelse
+                        </div>
+                    </section>
                 </div>
             </div>
         </div>

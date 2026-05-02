@@ -223,8 +223,8 @@ class AttendanceTest extends TestCase
     #[Test]
     public function mentor_can_manually_mark_present_only_after_deadline(): void
     {
-        // Set deadline to past time (closed)
-        $this->absensi->update(['deadline' => '05:59:59']);
+        // Set selesai to past time to close attendance window
+        $this->absensi->update(['selesai' => now()->subMinute()]);
 
         $detail = AbsensiDetail::where('absensi_id', $this->absensi->id)
             ->where('peserta_id', $this->peserta1->id)
@@ -245,7 +245,8 @@ class AttendanceTest extends TestCase
     #[Test]
     public function material_access_service_allows_access_when_deadline_passed(): void
     {
-        $this->absensi->update(['deadline' => '05:59:59']); // Deadline in past
+        // Close attendance window by setting selesai to past time
+        $this->absensi->update(['selesai' => now()->subMinute()]);
 
         $service = app(MaterialAccessService::class);
         $canAccess = $service->canAccessMaterial($this->peserta1, $this->kelas);

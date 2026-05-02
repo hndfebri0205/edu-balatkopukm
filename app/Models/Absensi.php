@@ -51,10 +51,14 @@ class Absensi extends Model
      */
     public function isOpen(): bool
     {
-        $currentTime = now()->format('H:i:s');
-        $deadline = $this->deadline ?? '07:00:00';
+        $now = now();
 
-        return $currentTime <= $deadline;
+        // Check if current time is within mulai and selesai window
+        if ($this->mulai && $this->selesai) {
+            return $now->isBetween($this->mulai, $this->selesai);
+        }
+
+        return true;
     }
 
     /**
@@ -66,9 +70,12 @@ class Absensi extends Model
             return null;
         }
 
-        $deadline = \DateTime::createFromFormat('H:i:s', $this->deadline ?? '07:00:00');
-        $now = new \DateTime;
+        $now = now();
 
-        return $deadline->diff($now);
+        if ($this->selesai) {
+            return $now->diff($this->selesai);
+        }
+
+        return null;
     }
 }
