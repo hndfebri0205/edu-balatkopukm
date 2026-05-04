@@ -104,4 +104,59 @@ class MaterialAccessService
             'status' => 'deadline_passed',
         ];
     }
+
+    /**
+     * Check if a student can access a specific material based on per-pertemuan attendance
+     *
+     * Logic:
+     * - Student can access material for pertemuan N only if they have submitted attendance
+     *   for pertemuan N or ANY HIGHER pertemuan (e.g., if submitted pertemuan 3, can access pertemuan 1, 2, 3)
+     * - If student hasn't submitted attendance for pertemuan N or higher, material is locked
+     */
+    public function canAccessMaterialByPertemuan(User $peserta, $materi, Kelas $kelas): bool
+    {
+        // Check if student is enrolled
+        $enrollment = $peserta->enrollments()
+            ->where('kelas_id', $kelas->id)
+            ->exists();
+
+        if (! $enrollment) {
+            return false;
+        }
+
+        // Get material's pertemuan
+        $materiPertemuan = $materi->pertemuan ?? 1;
+
+        // Check if student has submitted attendance for this pertemuan or higher
+        $hasSubmitted = AbsensiDetail::whereHas('absensi', function ($query) use ($kelas, $materiPertemuan) {
+            $query->where('kelas_id', $kelas->id)
+                ->where('pertemuan', '>=', $materiPertemuan);
+        })
+            ->where('peserta_id', $peserta->id)
+            ->whereNotNull('submitted_at')
+            ->exists();
+
+        return $hasSubmitted;
+    }
+
+    /**
+     * Get list of accessible pertemuan for a student
+     *
+     * Returns an array of pertemuan numbers that the student has completed attendance for
+     */
+    public function getAccessiblePertemuan(User $peserta, Kelas $kelas): array
+    {
+        return AbsensiDetail::whereHas('absensi', function ($query) use ($kelas) {
+            $query->where('kelas_id', $kelas->id);
+        })
+            ->where('peserta_id', $peserta->id)
+            ->whereNotNull('submitted_at')
+            ->with('absensi:id,pertemuan')
+            ->get()
+            ->pluck('absensi.pertemuan')
+            ->unique()
+            ->sort()
+            ->values()
+            ->toArray();
+    }
 }

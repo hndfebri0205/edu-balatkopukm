@@ -142,59 +142,82 @@
                         <div class="text-sm text-slate-500 pl-11">Tidak ada referensi maupun materi yang diunggah.</div>
                     @else
                         @foreach ($materiPembelajaran->sortBy('pertemuan') as $materi)
-                            <div class="mb-10 text-center">
-                                <!-- Judul Materi -->
-                                <h3 class="mb-6 text-xl font-bold uppercase tracking-wide text-slate-800">
-                                    {{ $materi->judul }}
-                                </h3>
+                            @php
+                                $canAccess = $materialAccessService->canAccessMaterialByPertemuan(auth()->user(), $materi, $kelas);
+                            @endphp
+                            
+                            @if ($canAccess)
+                                <div class="mb-10 text-center">
+                                    <!-- Judul Materi -->
+                                    <h3 class="mb-6 text-xl font-bold uppercase tracking-wide text-slate-800">
+                                        {{ $materi->judul }}
+                                    </h3>
 
-                                <!-- Display Deskripsi Materi -->
-                                @if(trim($materi->isi))
-                                    <div class="mx-auto mb-6 max-w-4xl text-base leading-relaxed text-slate-600 bg-slate-50 rounded-md p-4 shadow-sm text-left">
-                                        {{ $materi->isi }}
-                                    </div>
-                                @endif
+                                    <!-- Display Deskripsi Materi -->
+                                    @if(trim($materi->isi))
+                                        <div class="mx-auto mb-6 max-w-4xl text-base leading-relaxed text-slate-600 bg-slate-50 rounded-md p-4 shadow-sm text-left">
+                                            {{ $materi->isi }}
+                                        </div>
+                                    @endif
 
-                                <!-- Tampilan Embedded File -->
-                                @if ($materi->file)
-                                    @php
-                                        $fileUrl = asset('storage/' . $materi->file);
-                                        $extension = strtolower(pathinfo($materi->file, PATHINFO_EXTENSION));
-                                    @endphp
-                                    <div class="mx-auto max-w-4xl overflow-hidden rounded-md border border-slate-200 bg-slate-100 shadow-sm relative">
-                                        @if(in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp']))
-                                            <!-- Menampilkan jika berupa Gambar -->
-                                            <img src="{{ $fileUrl }}" alt="{{ $materi->judul }}" class="w-full h-auto max-h-150 object-contain">
-                                        @elseif(in_array($extension, ['mp4', 'webm', 'ogg']))
-                                            <!-- Menampilkan jika berupa Video -->
-                                            <video controls class="w-full h-auto max-h-150 bg-black">
-                                                <source src="{{ $fileUrl }}" type="video/{{ $extension == 'mp4' ? 'mp4' : ($extension == 'webm' ? 'webm' : 'ogg') }}">
-                                                Browser Anda tidak mendukung video HTML5.
-                                            </video>
-                                        @elseif($extension == 'pdf')
-                                            <!-- Menampilkan PDF Iframe Viewer -->
-                                            <iframe src="{{ $fileUrl }}" class="w-full h-125 sm:h-150 border-0" title="{{ $materi->judul }}"></iframe>
-                                        @else
-                                            <!-- Fallback: Untuk Dokumen lain dsb via Iframe/Link Cepat -->
-                                            <div class="flex flex-col items-center justify-center p-12 text-slate-500 gap-4">
-                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-16 text-indigo-300">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
-                                                </svg>
-                                                <p class="text-sm font-medium">Format file ini membutuhkan aplikasi eksternal (Unduh untuk melihat).</p>
-                                                <a href="{{ $fileUrl }}" target="_blank" class="inline-flex items-center justify-center rounded bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700">
-                                                    Unduh / Buka {{ strtoupper($extension) }}
-                                                </a>
-                                            </div>
-                                        @endif
+                                    <!-- Tampilan Embedded File -->
+                                    @if ($materi->file)
+                                        @php
+                                            $fileUrl = asset('storage/' . $materi->file);
+                                            $extension = strtolower(pathinfo($materi->file, PATHINFO_EXTENSION));
+                                        @endphp
+                                        <div class="mx-auto max-w-4xl overflow-hidden rounded-md border border-slate-200 bg-slate-100 shadow-sm relative">
+                                            @if(in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp']))
+                                                <!-- Menampilkan jika berupa Gambar -->
+                                                <img src="{{ $fileUrl }}" alt="{{ $materi->judul }}" class="w-full h-auto max-h-150 object-contain">
+                                            @elseif(in_array($extension, ['mp4', 'webm', 'ogg']))
+                                                <!-- Menampilkan jika berupa Video -->
+                                                <video controls class="w-full h-auto max-h-150 bg-black">
+                                                    <source src="{{ $fileUrl }}" type="video/{{ $extension == 'mp4' ? 'mp4' : ($extension == 'webm' ? 'webm' : 'ogg') }}">
+                                                    Browser Anda tidak mendukung video HTML5.
+                                                </video>
+                                            @elseif($extension == 'pdf')
+                                                <!-- Menampilkan PDF Iframe Viewer -->
+                                                <iframe src="{{ $fileUrl }}" class="w-full h-125 sm:h-150 border-0" title="{{ $materi->judul }}"></iframe>
+                                            @else
+                                                <!-- Fallback: Untuk Dokumen lain dsb via Iframe/Link Cepat -->
+                                                <div class="flex flex-col items-center justify-center p-12 text-slate-500 gap-4">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-16 text-indigo-300">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+                                                    </svg>
+                                                    <p class="text-sm font-medium">Format file ini membutuhkan aplikasi eksternal (Unduh untuk melihat).</p>
+                                                    <a href="{{ $fileUrl }}" target="_blank" class="inline-flex items-center justify-center rounded bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700">
+                                                        Unduh / Buka {{ strtoupper($extension) }}
+                                                    </a>
+                                                </div>
+                                            @endif
+                                        </div>
+                                        
+                                        <div class="mt-4 text-center">
+                                            <a href="{{ $fileUrl }}" target="_blank" download class="text-sm font-medium text-blue-600 hover:text-blue-800 hover:underline">
+                                                Unduh file alternatif
+                                            </a>
+                                        </div>
+                                    @endif
+                                </div>
+                            @else
+                                <!-- Locked Material -->
+                                <div class="mb-10 text-center">
+                                    <div class="mx-auto max-w-4xl rounded-md border-2 border-dashed border-amber-300 bg-amber-50 p-8">
+                                        <div class="flex flex-col items-center gap-3">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-12 text-amber-600">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
+                                            </svg>
+                                            <h4 class="text-lg font-semibold text-amber-900">{{ $materi->judul }}</h4>
+                                            <p class="text-sm text-amber-800">Materi Pertemuan {{ $materi->pertemuan }} Terkunci</p>
+                                            <p class="text-xs text-amber-700 mt-2">Lakukan presensi pada pertemuan {{ $materi->pertemuan }} terlebih dahulu untuk membuka materi ini.</p>
+                                            @if (!empty($accessiblePertemuan))
+                                                <p class="text-xs text-amber-600 mt-1">Anda sudah menyelesaikan presensi: {{ implode(', ', $accessiblePertemuan) }}</p>
+                                            @endif
+                                        </div>
                                     </div>
-                                    
-                                    <div class="mt-4 text-center">
-                                        <a href="{{ $fileUrl }}" target="_blank" download class="text-sm font-medium text-blue-600 hover:text-blue-800 hover:underline">
-                                            Unduh file alternatif
-                                        </a>
-                                    </div>
-                                @endif
-                            </div>
+                                </div>
+                            @endif
                             
                             @if(!$loop->last)
                                 <hr class="border-t border-slate-200 max-w-2xl mx-auto">
