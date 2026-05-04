@@ -35,7 +35,7 @@
     </div>
 
     <!-- Main Content Body -->
-    <div class="h-full bg-white py-8 sm:py-10 min-h-screen" x-data="{ refreshTimer: null }" x-init="refreshTimer = setInterval(() => window.location.reload(), 20000)">
+    <div class="h-auto bg-white py-8 sm:py-10 min-h-screen" x-data="{ refreshTimer: null }" x-init="refreshTimer = setInterval(() => window.location.reload(), 20000)">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
 
             @if (session('status'))
