@@ -84,6 +84,9 @@
                         <flux:navlist.item icon="book-open" :href="route('peserta.kelas.index').'#kelas-saya'" :current="request()->routeIs('peserta.kelas.index')" class="text-sm" wire:navigate>
                             Kelas
                         </flux:navlist.item>
+                        <flux:navlist.item icon="check-circle" :href="route('peserta.absensi.index')" :current="request()->routeIs('peserta.absensi.*')" class="text-sm" wire:navigate>
+                            Presensi
+                        </flux:navlist.item>
                         <flux:navlist.item icon="megaphone" :href="route('peserta.announcements.index').'#pengumuman'" :current="request()->routeIs('peserta.announcements.index')" class="text-sm" wire:navigate>
                             Pengumuman
                         </flux:navlist.item>
