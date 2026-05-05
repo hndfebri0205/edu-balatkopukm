@@ -156,6 +156,7 @@ class DashboardController extends Controller
         })->values();
 
         $materialAccess = $materialAccessService->getMaterialAccessStatus(Auth::user(), $kelas);
+        $accessiblePertemuan = $materialAccessService->getAccessiblePertemuan(Auth::user(), $kelas);
 
         if (! $materialAccess['can_access']) {
             $materiPembelajaran = collect();
@@ -169,6 +170,8 @@ class DashboardController extends Controller
             'enrollment' => $enrollment,
             'materialAccess' => $materialAccess,
             'attendanceSessions' => $kelas->absensis,
+            'materialAccessService' => $materialAccessService,
+            'accessiblePertemuan' => $accessiblePertemuan,
         ]);
     }
 
