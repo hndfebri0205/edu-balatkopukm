@@ -89,28 +89,35 @@ class AbsensiController extends Controller
             ->where('peserta_id', $pesertaId)
             ->first();
 
-        if (! $detail) {
-            $detail = new AbsensiDetail([
-                'absensi_id' => $absensi->id,
-                'peserta_id' => $pesertaId,
-            ]);
-        }
-
-        if ($detail->submitted_at) {
+        if ($detail && $detail->submitted_at) {
             return redirect()->route('peserta.absensi.index')
                 ->with('error', 'Anda sudah melakukan presensi untuk sesi ini');
         }
 
-        // Check if within deadline
+        // Check if attendance window is still open
         if (! $absensi->isOpen()) {
+            $now = now();
+            $hasPassedDeadline = $absensi->deadline && $now->format('H:i:s') > $absensi->deadline;
+
+            $errorMessage = $hasPassedDeadline
+                ? "Jendela presensi telah ditutup. Deadline presensi: {$absensi->deadline}"
+                : 'Jendela presensi belum dibuka atau sudah ditutup';
+
             return redirect()->route('peserta.absensi.index')
-                ->with('error', 'Jendela presensi telah ditutup');
+                ->with('error', $errorMessage);
         }
 
-        $detail->fill([
-            'submitted_at' => now(),
-            'status' => 'approved',
-        ])->save();
+        // Create or update attendance record
+        AbsensiDetail::updateOrCreate(
+            [
+                'absensi_id' => $absensi->id,
+                'peserta_id' => $pesertaId,
+            ],
+            [
+                'submitted_at' => now(),
+                'status' => 'approved',
+            ]
+        );
 
         return redirect()->route('peserta.absensi.index')
             ->with('success', 'Presensi berhasil dicatat! Materi kelas sekarang dapat diakses.');

@@ -65,7 +65,14 @@ class StoreAbsensiDetailRequest extends FormRequest
             }
 
             if (! $absensi->isOpen()) {
-                $validator->errors()->add('absensi_id', 'Jendela presensi telah ditutup.');
+                $now = now();
+                $hasPassedDeadline = $absensi->deadline && $now->format('H:i:s') > $absensi->deadline;
+
+                $message = $hasPassedDeadline
+                    ? "Jendela presensi telah ditutup. Deadline: {$absensi->deadline}"
+                    : 'Jendela presensi belum dibuka atau sudah ditutup';
+
+                $validator->errors()->add('absensi_id', $message);
             }
         });
     }

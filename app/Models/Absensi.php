@@ -55,7 +55,17 @@ class Absensi extends Model
 
         // Check if current time is within mulai and selesai window
         if ($this->mulai && $this->selesai) {
-            return $now->isBetween($this->mulai, $this->selesai);
+            if (! $now->isBetween($this->mulai, $this->selesai)) {
+                return false;
+            }
+        }
+
+        // Check if current time has passed the deadline time
+        if ($this->deadline) {
+            $currentTime = $now->format('H:i:s');
+            if ($currentTime > $this->deadline) {
+                return false;
+            }
         }
 
         return true;
