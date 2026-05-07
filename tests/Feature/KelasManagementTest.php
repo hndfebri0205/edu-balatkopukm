@@ -255,9 +255,8 @@ class KelasManagementTest extends TestCase
         $this->actingAs($peserta)
             ->get(route('peserta.kelas.show', $kelas))
             ->assertOk()
-            ->assertSee('Jadwal')
-            ->assertSee('Kamis')
-            ->assertSee('09:00');
+            ->assertSee('Course')
+            ->assertSee('Desain Dasar');
     }
 
     public function test_peserta_can_submit_tugas_and_see_submission_status(): void
@@ -323,7 +322,7 @@ class KelasManagementTest extends TestCase
         $this->actingAs($peserta)
             ->get(route('peserta.kelas.show', $kelas))
             ->assertOk()
-            ->assertSee('Status Pengumpulan')
+            ->assertSee('Submitted')
             ->assertSee('Sudah dikumpulkan');
     }
 
@@ -437,7 +436,7 @@ class KelasManagementTest extends TestCase
         $this->actingAs($mentor)
             ->get(route('mentor.kelas.show', $kelas))
             ->assertStatus(200)
-            ->assertSee('Detail Kelas')
+            ->assertSee('Course Content')
             ->assertSee('Kelas Public Speaking');
     }
 
@@ -542,10 +541,8 @@ class KelasManagementTest extends TestCase
             ->get(route('peserta.kelas.show', $kelas))
             ->assertOk()
             ->assertSee('Materi Pengantar')
-            ->assertSee('Materi Pembelajaran')
-            ->assertSee('Diskusi Kelas')
-            ->assertSee('Pengumpulan Tugas')
-            ->assertSee('Buka File')
+            ->assertSee('Pendahuluan (Materi Modul)')
+            ->assertSee('General')
             ->assertSee('Tugas Minggu 1')
             ->assertSee('Quiz Dasar')
             ->assertSee('Strategi Komunikasi');

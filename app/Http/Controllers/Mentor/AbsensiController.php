@@ -20,7 +20,7 @@ class AbsensiController extends Controller
      */
     public function index(): View
     {
-        $mentorId = auth()->id();
+        $mentorId = auth()->id()?->id;
 
         $myClasses = Kelas::where('mentor_id', $mentorId)
             ->with('program')
