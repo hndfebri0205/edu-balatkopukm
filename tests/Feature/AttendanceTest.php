@@ -243,7 +243,7 @@ class AttendanceTest extends TestCase
     }
 
     #[Test]
-    public function material_access_service_allows_access_when_deadline_passed(): void
+    public function material_access_service_denies_access_when_deadline_passed_and_not_submitted(): void
     {
         // Close attendance window by setting selesai to past time
         $this->absensi->update(['selesai' => now()->subMinute()]);
@@ -251,7 +251,8 @@ class AttendanceTest extends TestCase
         $service = app(MaterialAccessService::class);
         $canAccess = $service->canAccessMaterial($this->peserta1, $this->kelas);
 
-        $this->assertTrue($canAccess);
+        // Materials stay locked even after deadline if student never submitted attendance
+        $this->assertFalse($canAccess);
     }
 
     #[Test]

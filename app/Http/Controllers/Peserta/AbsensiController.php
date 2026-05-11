@@ -59,10 +59,17 @@ class AbsensiController extends Controller
                 ->with('error', 'Anda sudah melakukan presensi untuk sesi ini');
         }
 
+        // Get or check detail for unlocking
+        $detail = AbsensiDetail::where('absensi_id', $absensi->id)
+            ->where('peserta_id', $pesertaId)
+            ->first();
+
+        $isUnlocked = $detail && $detail->is_unlocked;
+
         // Check if within deadline
-        if (! $absensi->isOpen()) {
+        if (! $absensi->isOpen() && ! $isUnlocked) {
             return redirect()->route('peserta.absensi.index')
-                ->with('error', 'Jendela presensi telah ditutup');
+                ->with('error', 'Jendela presensi telah ditutup. Anda terlambat melakukan presensi. Silakan hubungi admin atau mentor agar presensi dibuka khusus untuk Anda.');
         }
 
         return view('peserta.absensi.create', [
@@ -94,13 +101,15 @@ class AbsensiController extends Controller
                 ->with('error', 'Anda sudah melakukan presensi untuk sesi ini');
         }
 
+        $isUnlocked = $detail && $detail->is_unlocked;
+
         // Check if attendance window is still open
-        if (! $absensi->isOpen()) {
+        if (! $absensi->isOpen() && ! $isUnlocked) {
             $now = now();
             $hasPassedDeadline = $absensi->deadline && $now->format('H:i:s') > $absensi->deadline;
 
             $errorMessage = $hasPassedDeadline
-                ? "Jendela presensi telah ditutup. Deadline presensi: {$absensi->deadline}"
+                ? "Jendela presensi telah ditutup. Anda terlambat melakukan presensi. Silakan hubungi admin atau mentor agar presensi dibuka khusus untuk Anda."
                 : 'Jendela presensi belum dibuka atau sudah ditutup';
 
             return redirect()->route('peserta.absensi.index')

@@ -112,6 +112,8 @@ Route::middleware(['auth', 'verified', 'role:mentor'])->prefix('mentor')->name('
     Route::post('absensi/{absensi}/approve/{detail}', [MentorAbsensiController::class, 'approveAttendance'])->name('absensi.approve');
     Route::post('absensi/{absensi}/reject/{detail}', [MentorAbsensiController::class, 'rejectAttendance'])->name('absensi.reject');
     Route::post('absensi/{absensi}/mark-present/{detail}', [MentorAbsensiController::class, 'markPresent'])->name('absensi.mark-present');
+    Route::post('absensi/{absensi}/unlock/{detail}', [MentorAbsensiController::class, 'unlockAttendance'])->name('absensi.unlock');
+    Route::delete('absensi/{absensi}/detail/{detail}', [MentorAbsensiController::class, 'destroyDetail'])->name('absensi.detail.destroy');
 
     Route::get('announcements', [MentorAnnouncementController::class, 'index'])->name('announcements.index');
     Route::post('announcements', [MentorAnnouncementController::class, 'store'])->name('announcements.store');

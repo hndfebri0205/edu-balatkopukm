@@ -66,13 +66,14 @@
                                 <article data-timeline-item class="rounded-none border border-slate-200 bg-slate-50 p-4">
                                     <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                                         <div>
-                                            <p class="text-xs font-semibold uppercase tracking-[0.14em] text-blue-700">{{ $item['type'] }}</p>
+                                            @php $color = $item['color'] ?? 'blue'; @endphp
+                                            <p class="text-xs font-semibold uppercase tracking-[0.14em] text-{{ $color }}-700">{{ $item['type'] }}</p>
                                             <h3 class="mt-1 text-base font-semibold text-slate-900">{{ $item['title'] }}</h3>
                                             <p class="mt-1 text-sm text-slate-600">{{ $item['description'] }}</p>
                                         </div>
                                         <div class="text-xs text-slate-500 sm:text-right">
                                             <p>{{ $item['date'] }}</p>
-                                            <span class="mt-1 inline-flex rounded-none bg-blue-100 px-2 py-1 font-semibold text-blue-700">{{ $item['target'] }}</span>
+                                            <span class="mt-1 inline-flex rounded-none bg-{{ $color }}-100 px-2 py-1 font-semibold text-{{ $color }}-700">{{ $item['target'] }}</span>
                                         </div>
                                     </div>
                                 </article>
@@ -153,9 +154,17 @@
                                                         {{ $day['day'] }}
                                                     </span>
                                                 </div>
-                                                @if ($day['hasClass'])
-                                                    <div class="mx-auto mt-1 h-1.5 w-1.5 rounded-none bg-blue-500"></div>
-                                                @endif
+                                                <div class="mx-auto mt-1 flex justify-center gap-1 h-1.5">
+                                                    @if ($day['hasClass'])
+                                                        <div class="h-1.5 w-1.5 rounded-none bg-blue-500" title="Jadwal Kelas"></div>
+                                                    @endif
+                                                    @if (!empty($day['hasPresensi']) && $day['hasPresensi'])
+                                                        <div class="h-1.5 w-1.5 rounded-none bg-emerald-500" title="Presensi Dibuka"></div>
+                                                    @endif
+                                                    @if (!empty($day['hasTugas']) && $day['hasTugas'])
+                                                        <div class="h-1.5 w-1.5 rounded-none bg-red-500" title="Deadline Tugas"></div>
+                                                    @endif
+                                                </div>
                                             @endif
                                         </td>
                                     @endforeach
@@ -167,7 +176,9 @@
 
                 <div class="mt-4 flex flex-wrap gap-2 text-xs text-slate-600">
                     <span class="inline-flex items-center gap-1 rounded-none bg-blue-50 px-3 py-1"><span class="h-2 w-2 rounded-none bg-blue-600"></span> Hari ini</span>
-                    <span class="inline-flex items-center gap-1 rounded-none bg-slate-100 px-3 py-1"><span class="h-2 w-2 rounded-none bg-blue-500"></span> Jadwal kelas aktif</span>
+                    <span class="inline-flex items-center gap-1 rounded-none bg-slate-100 px-3 py-1"><span class="h-2 w-2 rounded-none bg-blue-500"></span> Jadwal kelas</span>
+                    <span class="inline-flex items-center gap-1 rounded-none bg-slate-100 px-3 py-1"><span class="h-2 w-2 rounded-none bg-emerald-500"></span> Presensi</span>
+                    <span class="inline-flex items-center gap-1 rounded-none bg-slate-100 px-3 py-1"><span class="h-2 w-2 rounded-none bg-red-500"></span> Deadline Tugas</span>
                 </div>
             </section>
 

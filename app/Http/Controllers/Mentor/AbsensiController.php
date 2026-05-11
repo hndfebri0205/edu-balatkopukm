@@ -20,7 +20,7 @@ class AbsensiController extends Controller
      */
     public function index(): View
     {
-        $mentorId = auth()->id()?->id;
+        $mentorId = auth()->id();
 
         $myClasses = Kelas::where('mentor_id', $mentorId)
             ->with('program')
@@ -105,14 +105,13 @@ class AbsensiController extends Controller
     {
         $this->authorize('update', $absensi);
 
-        $mentorId = auth()->id();
-        $myClasses = Kelas::where('mentor_id', $mentorId)
-            ->where('id', $absensi->kelas_id)
-            ->get();
+        $details = $absensi->details()
+            ->with('peserta')
+            ->paginate(25);
 
         return view('mentor.absensi.edit', [
-            'absensi' => $absensi,
-            'classes' => $myClasses,
+            'absensi'  => $absensi,
+            'details'  => $details,
         ]);
     }
 
@@ -192,6 +191,47 @@ class AbsensiController extends Controller
         ]);
 
         return redirect()->back()->with('success', 'Peserta berhasil diinput sebagai hadir!');
+    }
+
+    /**
+     * Unlock attendance for a specific student who was late
+     */
+    public function unlockAttendance(Absensi $absensi, AbsensiDetail $detail): RedirectResponse
+    {
+        $this->authorize('update', $absensi);
+
+        if ($detail->absensi_id !== $absensi->id) {
+            return redirect()->back()->with('error', 'Data tidak valid');
+        }
+
+        $detail->update([
+            'is_unlocked' => true,
+        ]);
+
+        return redirect()->back()->with('success', 'Akses presensi untuk peserta berhasil dibuka!');
+    }
+
+    /**
+     * Reset a single student's attendance record (back to unsubmitted state)
+     */
+    public function destroyDetail(Absensi $absensi, AbsensiDetail $detail): RedirectResponse
+    {
+        $this->authorize('update', $absensi);
+
+        if ($detail->absensi_id !== $absensi->id) {
+            return redirect()->back()->with('error', 'Data tidak valid');
+        }
+
+        $detail->update([
+            'submitted_at' => null,
+            'status'       => 'pending',
+            'submitted_by' => null,
+            'image_proof'  => null,
+            'notes'        => null,
+            'is_unlocked'  => false,
+        ]);
+
+        return redirect()->back()->with('success', 'Record presensi peserta berhasil direset!');
     }
 
     /**

@@ -43,7 +43,7 @@ class DashboardController extends Controller
             'activeClasses' => $enrolledClasses->where('status', 'aktif')->count(),
             'completedClasses' => $enrolledClasses->where('status', 'selesai')->count(),
             'recentAnnouncements' => $recentAnnouncements,
-            'timelineItems' => $this->buildTimelineItems($recentAnnouncements),
+            'timelineItems' => $this->buildTimelineItems($recentAnnouncements, $enrolledClasses),
             'calendarMonthLabel' => $calendarDate->translatedFormat('F Y'),
             'calendarWeeks' => $this->buildCalendarWeeks($calendarDate, $enrolledClasses),
             'calendarPreviousMonthLabel' => $calendarDate->copy()->subMonth()->translatedFormat('F'),
@@ -51,17 +51,48 @@ class DashboardController extends Controller
         ]);
     }
 
-    private function buildTimelineItems(Collection $recentAnnouncements): Collection
+    private function buildTimelineItems(Collection $recentAnnouncements, Collection $enrolledClasses): Collection
     {
-        return $recentAnnouncements->map(function (Announcement $announcement): array {
+        $items = $recentAnnouncements->map(function (Announcement $announcement): array {
             return [
                 'type' => 'Pengumuman',
                 'title' => $announcement->judul,
                 'description' => Str::limit(strip_tags((string) $announcement->isi), 95),
                 'date' => $announcement->created_at?->format('d M Y H:i') ?? '-',
+                'sort_date' => $announcement->created_at,
                 'target' => ucfirst($announcement->target),
+                'color' => 'blue',
             ];
         });
+
+        $enrolledClassIds = $enrolledClasses->pluck('kelas_id');
+        
+        $openAbsensis = \App\Models\Absensi::with('kelas')
+            ->whereIn('kelas_id', $enrolledClassIds)
+            ->where(function ($query) {
+                $now = now();
+                $query->where('mulai', '<=', $now)
+                      ->where(function($q) use ($now) {
+                          $q->where('selesai', '>=', $now)
+                            ->orWhere('deadline', '>=', $now->format('H:i:s'));
+                      });
+            })
+            ->get()
+            ->filter(fn($absensi) => $absensi->isOpen());
+
+        $absensiItems = $openAbsensis->map(function ($absensi): array {
+            return [
+                'type' => 'Presensi Terbuka',
+                'title' => 'Presensi Pertemuan ' . $absensi->pertemuan . ' - ' . $absensi->kelas->nama,
+                'description' => 'Silakan melakukan presensi sebelum ' . ($absensi->deadline ?? $absensi->selesai?->format('H:i')),
+                'date' => $absensi->mulai?->format('d M Y H:i') ?? '-',
+                'sort_date' => $absensi->mulai ?? now(),
+                'target' => 'Peserta',
+                'color' => 'emerald',
+            ];
+        });
+
+        return collect($items)->merge($absensiItems)->sortByDesc('sort_date')->values();
     }
 
     private function buildCalendarWeeks(Carbon $month, Collection $enrolledClasses): array
@@ -90,6 +121,22 @@ class DashboardController extends Controller
             ->values()
             ->all();
 
+        $enrolledClassIds = $enrolledClasses->pluck('kelas_id');
+        
+        $tugasDeadlines = Tugas::whereIn('kelas_id', $enrolledClassIds)
+            ->whereNotNull('deadline')
+            ->pluck('deadline')
+            ->map(fn($d) => $d->format('Y-m-d'))
+            ->unique()
+            ->toArray();
+
+        $presensiDates = \App\Models\Absensi::whereIn('kelas_id', $enrolledClassIds)
+            ->whereNotNull('mulai')
+            ->pluck('mulai')
+            ->map(fn($d) => $d->format('Y-m-d'))
+            ->unique()
+            ->toArray();
+
         $totalSlots = (int) ceil(($firstDayOffset + $daysInMonth) / 7) * 7;
         $weeks = [];
         $week = [];
@@ -105,6 +152,8 @@ class DashboardController extends Controller
                     'day' => $currentDay,
                     'isToday' => $date->isToday(),
                     'hasClass' => in_array($date->dayOfWeekIso, $scheduledDayNumbers, true),
+                    'hasPresensi' => in_array($date->format('Y-m-d'), $presensiDates, true),
+                    'hasTugas' => in_array($date->format('Y-m-d'), $tugasDeadlines, true),
                 ];
 
                 $currentDay++;

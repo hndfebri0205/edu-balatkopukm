@@ -55,24 +55,36 @@ class StoreAbsensiDetailRequest extends FormRequest
                 return;
             }
 
+            $pesertaId = auth()->id();
+
+            // Check if already submitted
             $alreadySubmitted = AbsensiDetail::where('absensi_id', $absensi->id)
-                ->where('peserta_id', auth()->id())
+                ->where('peserta_id', $pesertaId)
                 ->whereNotNull('submitted_at')
                 ->exists();
 
             if ($alreadySubmitted) {
                 $validator->errors()->add('absensi_id', 'Anda sudah melakukan presensi untuk sesi ini.');
+                return;
             }
 
+            // If attendance window is closed, check if this student has been unlocked by mentor
             if (! $absensi->isOpen()) {
-                $now = now();
-                $hasPassedDeadline = $absensi->deadline && $now->format('H:i:s') > $absensi->deadline;
+                $isUnlocked = AbsensiDetail::where('absensi_id', $absensi->id)
+                    ->where('peserta_id', $pesertaId)
+                    ->where('is_unlocked', true)
+                    ->exists();
 
-                $message = $hasPassedDeadline
-                    ? "Jendela presensi telah ditutup. Deadline: {$absensi->deadline}"
-                    : 'Jendela presensi belum dibuka atau sudah ditutup';
+                if (! $isUnlocked) {
+                    $now = now();
+                    $hasPassedDeadline = $absensi->deadline && $now->format('H:i:s') > $absensi->deadline;
 
-                $validator->errors()->add('absensi_id', $message);
+                    $message = $hasPassedDeadline
+                        ? 'Jendela presensi telah ditutup. Silakan hubungi admin atau mentor agar presensi dibuka khusus untuk Anda.'
+                        : 'Jendela presensi belum dibuka atau sudah ditutup.';
+
+                    $validator->errors()->add('absensi_id', $message);
+                }
             }
         });
     }

@@ -14,10 +14,8 @@ class MaterialAccessService
      *
      * Logic:
      * - If today's attendance session exists for this class:
-     *   - If deadline has passed: return true (materials available for all)
-     *   - If deadline not passed: check if student submitted attendance
-     *     - If submitted: return true
-     *     - If not submitted: return false
+     *   - If student submitted attendance (submitted_at not null): return true
+     *   - If student has NOT submitted: return false (locked, regardless of deadline)
      * - If no session today: return true (materials available)
      */
     public function canAccessMaterial(User $peserta, Kelas $kelas): bool
@@ -41,13 +39,7 @@ class MaterialAccessService
             return true;
         }
 
-        // Check if deadline has passed
-        if (! $todayAttendance->isOpen()) {
-            // Deadline passed - allow access for all enrolled students
-            return true;
-        }
-
-        // Deadline not passed - check if student submitted attendance
+        // Check if student submitted attendance
         $submitted = AbsensiDetail::where('absensi_id', $todayAttendance->id)
             ->where('peserta_id', $peserta->id)
             ->whereNotNull('submitted_at')
@@ -99,8 +91,8 @@ class MaterialAccessService
 
         // Deadline passed without submission
         return [
-            'can_access' => true,
-            'reason' => 'Jendela presensi telah ditutup. Materi tersedia untuk semua peserta.',
+            'can_access' => false,
+            'reason' => 'Jendela presensi telah ditutup. Anda terlambat melakukan presensi. Silakan hubungi admin atau mentor agar presensi dibuka khusus untuk Anda.',
             'status' => 'deadline_passed',
         ];
     }

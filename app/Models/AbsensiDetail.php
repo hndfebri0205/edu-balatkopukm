@@ -21,11 +21,13 @@ class AbsensiDetail extends Model
         'status',
         'submitted_by',
         'notes',
+        'is_unlocked',
     ];
 
     protected $casts = [
         'submitted_at' => 'datetime',
         'image_proof' => 'boolean',
+        'is_unlocked' => 'boolean',
     ];
 
     public function absensi(): BelongsTo
@@ -90,6 +92,11 @@ class AbsensiDetail extends Model
         // Already submitted
         if ($this->submitted_at) {
             return false;
+        }
+
+        // Check if explicitly unlocked
+        if ($this->is_unlocked) {
+            return true;
         }
 
         // Check if within deadline time
