@@ -47,6 +47,7 @@ class KelasController extends Controller
                 'materis' => fn ($query) => $query->latest(),
                 'tugas' => fn ($query) => $query->latest(),
                 'quizzes' => fn ($query) => $query->latest(),
+                'absensis' => fn ($query) => $query->latest(),
             ]),
         ]);
     }
