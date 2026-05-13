@@ -104,6 +104,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('laporan', [AdminReportController::class, 'index'])->name('laporan.index');
         Route::get('laporan/export/users', [AdminReportController::class, 'exportUsers'])->name('laporan.export-users');
         Route::get('laporan/export/classes', [AdminReportController::class, 'exportClasses'])->name('laporan.export-classes');
+
+        // Absensi management for admin
+        Route::get('absensi', [App\Http\Controllers\Admin\AbsensiController::class, 'index'])->name('absensi.index');
+        Route::get('absensi/create', [App\Http\Controllers\Admin\AbsensiController::class, 'create'])->name('absensi.create');
+        Route::post('absensi', [App\Http\Controllers\Admin\AbsensiController::class, 'store'])->name('absensi.store');
+        Route::get('absensi/{absensi}', [App\Http\Controllers\Admin\AbsensiController::class, 'show'])->name('absensi.show');
+        Route::get('absensi/{absensi}/edit', [App\Http\Controllers\Admin\AbsensiController::class, 'edit'])->name('absensi.edit');
+        Route::put('absensi/{absensi}', [App\Http\Controllers\Admin\AbsensiController::class, 'update'])->name('absensi.update');
+        Route::delete('absensi/{absensi}', [App\Http\Controllers\Admin\AbsensiController::class, 'destroy'])->name('absensi.destroy');
+        Route::post('absensi/{absensi}/approve/{detail}', [App\Http\Controllers\Admin\AbsensiController::class, 'approveAttendance'])->name('absensi.approve');
+        Route::post('absensi/{absensi}/reject/{detail}', [App\Http\Controllers\Admin\AbsensiController::class, 'rejectAttendance'])->name('absensi.reject');
+        Route::post('absensi/{absensi}/mark-present/{detail}', [App\Http\Controllers\Admin\AbsensiController::class, 'markPresent'])->name('absensi.mark-present');
+        Route::post('absensi/{absensi}/unlock/{detail}', [App\Http\Controllers\Admin\AbsensiController::class, 'unlockAttendance'])->name('absensi.unlock');
+        Route::delete('absensi/{absensi}/detail/{detail}', [App\Http\Controllers\Admin\AbsensiController::class, 'destroyDetail'])->name('absensi.detail.destroy');
     });
 
     Route::redirect('settings', 'settings/profile');
@@ -166,8 +180,6 @@ Route::middleware(['auth', 'verified', 'role:peserta'])->prefix('peserta')->name
     Route::get('testimonial', [PesertaTestimonialController::class, 'index'])->name('testimonial.index');
     Route::post('testimonial', [PesertaTestimonialController::class, 'store'])->name('testimonial.store');
     Route::get('pengumuman', [PesertaAnnouncementController::class, 'index'])->name('pengumuman.index');
-    Route::get('presensi', [PresensiController::class, 'index'])->name('presensi.index');
-    Route::post('presensi', [PresensiController::class, 'store'])->name('presensi.store');
     Route::post('kelas/presensi', [PesertaDashboardController::class, 'confirmAttendance'])->name('kelas.presensi');
 
     // New attendance routes

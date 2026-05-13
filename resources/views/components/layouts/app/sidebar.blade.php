@@ -56,6 +56,9 @@
                         <flux:navlist.item icon="book-open" :href="route('admin.kelas.index')" :current="request()->routeIs('admin.kelas.*')" class="text-sm" wire:navigate>
                             Kelas
                         </flux:navlist.item>
+                        <flux:navlist.item icon="check-circle" :href="route('admin.absensi.index')" :current="request()->routeIs('admin.absensi.*')" class="text-sm" wire:navigate>
+                            Presensi
+                        </flux:navlist.item>
                         <flux:navlist.item icon="document" :href="route('admin.materi.index')" :current="request()->routeIs('admin.materi.*')" class="text-sm" wire:navigate>
                             Materi
                         </flux:navlist.item>
