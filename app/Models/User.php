@@ -93,4 +93,19 @@ class User extends Authenticatable // implements MustVerifyEmail
     {
         return $this->hasMany(AbsensiDetail::class, 'peserta_id');
     }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function isMentor(): bool
+    {
+        return $this->role === 'mentor';
+    }
+
+    public function canActAsMentor(): bool
+    {
+        return $this->isMentor() || $this->isAdmin();
+    }
 }

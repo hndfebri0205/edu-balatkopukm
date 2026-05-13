@@ -9,7 +9,7 @@ class UpdateTugasSubmissionGradeRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return Auth::user()?->role === 'mentor';
+        return Auth::user()?->canActAsMentor();
     }
 
     public function rules(): array

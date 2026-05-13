@@ -19,6 +19,11 @@ class RoleMiddleware
             return redirect()->route('login');
         }
 
+        // Super admin (admin role) bypasses role checks
+        if (auth()->user()?->isAdmin()) {
+            return $next($request);
+        }
+
         if (! in_array(auth()->user()->role, $roles)) {
             abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         }

@@ -16,7 +16,11 @@ class UpdateAbsensiRequest extends FormRequest
     {
         $absensi = Absensi::find($this->route('absensi'));
 
-        return auth()->user()?->role === 'mentor' && $absensi?->kelas->mentor_id === auth()->id();
+        if (auth()->user()?->isAdmin()) {
+            return true;
+        }
+
+        return auth()->user()?->isMentor() && $absensi?->kelas->mentor_id === auth()->id();
     }
 
     /**

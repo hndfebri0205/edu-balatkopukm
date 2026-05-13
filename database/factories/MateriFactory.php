@@ -18,7 +18,7 @@ class MateriFactory extends Factory
     public function definition(): array
     {
         return [
-            'kelas_id' => null,
+            'kelas_id' => \App\Models\Kelas::factory(),
             'judul' => $this->faker->word(),
             'isi' => $this->faker->sentence(),
             'pertemuan' => $this->faker->numberBetween(1, 10),

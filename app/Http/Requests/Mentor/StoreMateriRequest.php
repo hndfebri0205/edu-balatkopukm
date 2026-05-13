@@ -9,7 +9,7 @@ class StoreMateriRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return auth()->user()?->role === 'mentor';
+        return auth()->user()?->canActAsMentor();
     }
 
     public function rules(): array

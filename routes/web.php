@@ -3,8 +3,10 @@
 use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\KelasController as AdminKelasController;
+use App\Http\Controllers\Admin\MaterialController as AdminMaterialController;
 use App\Http\Controllers\Admin\ProgramController as AdminProgramController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
+use App\Http\Controllers\Admin\TaskController as AdminTaskController;
 use App\Http\Controllers\Admin\TestimonialController as AdminTestimonialController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Mentor\AbsensiController as MentorAbsensiController;
@@ -69,6 +71,22 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('testimonials', [AdminTestimonialController::class, 'index'])->name('testimonials.index');
         Route::put('testimonials/{testimonial}', [AdminTestimonialController::class, 'update'])->name('testimonials.update');
         Route::delete('testimonials/{testimonial}', [AdminTestimonialController::class, 'destroy'])->name('testimonials.destroy');
+
+        Route::get('materials', [AdminMaterialController::class, 'index'])->name('materials.index');
+        Route::get('materials/create', [AdminMaterialController::class, 'create'])->name('materials.create');
+        Route::post('materials', [AdminMaterialController::class, 'store'])->name('materials.store');
+        Route::get('materials/{material}/edit', [AdminMaterialController::class, 'edit'])->name('materials.edit');
+        Route::put('materials/{material}', [AdminMaterialController::class, 'update'])->name('materials.update');
+        Route::delete('materials/{material}', [AdminMaterialController::class, 'destroy'])->name('materials.destroy');
+        Route::post('materials/bulk-destroy', [AdminMaterialController::class, 'bulkDestroy'])->name('materials.bulk-destroy');
+
+        Route::get('tasks', [AdminTaskController::class, 'index'])->name('tasks.index');
+        Route::get('tasks/create', [AdminTaskController::class, 'create'])->name('tasks.create');
+        Route::post('tasks', [AdminTaskController::class, 'store'])->name('tasks.store');
+        Route::get('tasks/{task}/edit', [AdminTaskController::class, 'edit'])->name('tasks.edit');
+        Route::put('tasks/{task}', [AdminTaskController::class, 'update'])->name('tasks.update');
+        Route::delete('tasks/{task}', [AdminTaskController::class, 'destroy'])->name('tasks.destroy');
+        Route::post('tasks/bulk-destroy', [AdminTaskController::class, 'bulkDestroy'])->name('tasks.bulk-destroy');
 
         Route::get('reports', [AdminReportController::class, 'index'])->name('reports.index');
         Route::get('reports/export/users', [AdminReportController::class, 'exportUsers'])->name('reports.export-users');

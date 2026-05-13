@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Models\Kelas;
 use App\Models\Program;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -25,7 +26,7 @@ class KelasFactory extends Factory
             'deskripsi' => $this->faker->sentence(),
             'jadwal_hari' => 'Senin',
             'jadwal_jam' => '08:00 - 10:00',
-            'mentor_id' => null,
+            'mentor_id' => User::factory(),
             'status' => 'aktif',
         ];
     }

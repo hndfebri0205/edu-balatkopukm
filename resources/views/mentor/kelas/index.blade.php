@@ -7,7 +7,7 @@
 
     <div class="py-12 bg-slate-50 h-full">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between overflow-hidden rounded-none bg-gradient-to-r from-sky-700 to-sky-600 p-8 shadow-xl shadow-sky-400/20">
+            <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between overflow-hidden rounded-none bg-linear-to-r from-sky-700 to-sky-600 p-8 shadow-xl shadow-sky-400/20">
                 <div class="space-y-3 text-white">
                     <p class="text-xs font-semibold uppercase tracking-[0.32em] text-sky-200/80">Kelas Saya</p>
                     <h3 class="text-3xl font-bold">Kelola Kelas Anda</h3>
@@ -35,7 +35,7 @@
                     @endphp
                     <article class="flex flex-col h-full overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm ring-1 ring-slate-900/5 transition-all hover:shadow-md">
                         <!-- Top Image Area -->
-                        <div class="relative h-36 w-full bg-gradient-to-br {{ $bgClass }}">
+                        <div class="relative h-36 w-full bg-linear-to-br {{ $bgClass }}">
                             <div class="absolute inset-0 opacity-10" style="background-image: repeating-linear-gradient(45deg, #000 25%, transparent 25%, transparent 75%, #000 75%, #000), repeating-linear-gradient(45deg, #000 25%, white 25%, white 75%, #000 75%, #000); background-position: 0 0, 10px 10px; background-size: 20px 20px;"></div>
                             
                             <div class="absolute right-3 top-3 flex items-center justify-center rounded-full bg-white/20 px-3 py-1 text-xs font-semibold text-white shadow-sm backdrop-blur-sm">

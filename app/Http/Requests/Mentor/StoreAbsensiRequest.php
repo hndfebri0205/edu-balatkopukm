@@ -16,7 +16,11 @@ class StoreAbsensiRequest extends FormRequest
     {
         $kelas = Kelas::find($this->input('kelas_id'));
 
-        return auth()->user()?->role === 'mentor' && $kelas?->mentor_id === auth()->id();
+        if (auth()->user()?->isAdmin()) {
+            return true;
+        }
+
+        return auth()->user()?->isMentor() && $kelas?->mentor_id === auth()->id();
     }
 
     /**

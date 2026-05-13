@@ -56,6 +56,12 @@
                         <flux:navlist.item icon="book-open" :href="route('admin.kelas.index')" :current="request()->routeIs('admin.kelas.*')" class="text-sm" wire:navigate>
                             Kelas
                         </flux:navlist.item>
+                        <flux:navlist.item icon="document" :href="route('admin.materials.index')" :current="request()->routeIs('admin.materials.*')" class="text-sm" wire:navigate>
+                            Materi
+                        </flux:navlist.item>
+                        <flux:navlist.item icon="clipboard" :href="route('admin.tasks.index')" :current="request()->routeIs('admin.tasks.*')" class="text-sm" wire:navigate>
+                            Tugas
+                        </flux:navlist.item>
                         <flux:navlist.item icon="megaphone" :href="route('admin.announcements.index')" :current="request()->routeIs('admin.announcements.*')" class="text-sm" wire:navigate>
                             Pengumuman
                         </flux:navlist.item>
@@ -66,7 +72,7 @@
                             Laporan
                         </flux:navlist.item>
                     </flux:navlist.group>
-                @elseif (auth()->user()->role === 'mentor')
+                @elseif (auth()->user()->canActAsMentor())
                     <flux:navlist.group heading="Fitur Mentor" class="mt-4 grid">
                         <flux:navlist.item icon="book-open" :href="route('mentor.kelas.index')" :current="request()->routeIs('mentor.kelas.index')" class="text-sm" wire:navigate>
                             Kelas
