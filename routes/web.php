@@ -17,7 +17,6 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\Peserta\AbsensiController as PesertaAbsensiController;
 use App\Http\Controllers\Peserta\AnnouncementController as PesertaAnnouncementController;
 use App\Http\Controllers\Peserta\DashboardController as PesertaDashboardController;
-use App\Http\Controllers\Peserta\PresensiController;
 use App\Http\Controllers\Peserta\TestimonialController as PesertaTestimonialController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -131,9 +130,7 @@ require __DIR__.'/auth.php';
 
 Route::middleware(['auth', 'verified', 'role:mentor'])->prefix('mentor')->name('mentor.')->group(function () {
     Route::get('kelas', [MentorKelasController::class, 'index'])->name('kelas.index');
-    Route::get('kelas/create', [MentorKelasController::class, 'create'])->name('kelas.create');
     Route::get('kelas/{kelas}', [MentorKelasController::class, 'show'])->name('kelas.show');
-    Route::post('kelas', [MentorKelasController::class, 'store'])->name('kelas.store');
     Route::post('kelas/{kelas}/materi', [MentorKelasController::class, 'storeMateri'])->name('kelas.materi.store');
     Route::post('kelas/{kelas}/tugas', [MentorKelasController::class, 'storeTugas'])->name('kelas.tugas.store');
     Route::post('kelas/{kelas}/quiz', [MentorKelasController::class, 'storeQuiz'])->name('kelas.quiz.store');

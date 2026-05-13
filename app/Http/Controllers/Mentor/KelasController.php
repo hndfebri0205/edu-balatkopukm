@@ -34,16 +34,7 @@ class KelasController extends Controller
         ]);
     }
 
-    public function create(): View
-    {
-        return view('mentor.kelas.create-kelas', [
-            'myClasses' => Kelas::where('mentor_id', Auth::id())
-                ->with(['program', 'enrollments'])
-                ->latest()
-                ->get(),
-            'programs' => Program::orderBy('nama')->get(),
-        ]);
-    }
+
 
     public function show(Kelas $kelas): View
     {
@@ -226,22 +217,5 @@ class KelasController extends Controller
         return back()->with('status', 'Tugas berhasil dihapus.');
     }
 
-    public function store(StoreKelasRequest $request): RedirectResponse
-    {
-        $data = $request->validated();
 
-        Kelas::create([
-            'program_id' => $data['program_id'],
-            'nama' => $data['nama'],
-            'deskripsi' => $data['deskripsi'] ?? null,
-            'mentor_id' => Auth::id(),
-            'mulai' => $data['mulai'] ?? null,
-            'selesai' => $data['selesai'] ?? null,
-            'kapasitas' => $data['kapasitas'],
-            'peserta_terdaftar' => 0,
-            'status' => $data['status'],
-        ]);
-
-        return back()->with('status', 'Kelas baru berhasil dibuat.');
-    }
 }

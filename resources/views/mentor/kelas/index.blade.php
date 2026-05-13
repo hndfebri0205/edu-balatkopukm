@@ -11,13 +11,7 @@
                 <div class="space-y-3 text-white">
                     <p class="text-xs font-semibold uppercase tracking-[0.32em] text-sky-200/80">Kelas Saya</p>
                     <h3 class="text-3xl font-bold">Kelola Kelas Anda</h3>
-                    <p class="max-w-2xl text-sm text-sky-100/90">Buat, lihat, dan kelola kelas yang Anda tangani sebagai mentor.</p>
-                </div>
-                <div>
-                    <a href="{{ route('mentor.kelas.create') }}" class="inline-flex items-center justify-center rounded-none bg-white px-4 py-3 text-sm font-semibold text-sky-700 transition hover:bg-slate-100">
-                        <flux:icon.plus />
-                        <span class="ml-2">Buat Kelas Baru</span>
-                    </a>
+                    <p class="max-w-2xl text-sm text-sky-100/90">Lihat dan kelola materi, tugas, serta peserta di kelas yang Anda tangani sebagai mentor.</p>
                 </div>
             </div>
 

@@ -45,7 +45,7 @@
 
             <!-- Akses Cepat -->
             <section class="grid gap-4 lg:grid-cols-4">
-                <a href="{{ route('peserta.presensi.index') }}" class="rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+                <a href="{{ route('peserta.absensi.index') }}" class="rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
                     Konfirmasi Kehadiran
                 </a>
                 <a href="{{ route('peserta.kelas.index') }}" class="rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
