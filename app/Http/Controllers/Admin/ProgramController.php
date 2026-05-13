@@ -16,7 +16,7 @@ class ProgramController extends Controller
     {
         $editingProgram = $request->integer('edit') ? Program::findOrFail($request->integer('edit')) : null;
 
-        return view('admin.programs', [
+        return view('admin.program.index', [
             'programs' => Program::withCount('kelas')->latest()->get(),
             'editingProgram' => $editingProgram,
         ]);

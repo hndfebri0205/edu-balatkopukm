@@ -24,8 +24,8 @@
                     <p class="text-sm text-slate-500">CSV siap dibuka di Excel. PDF bisa dibuat lewat print browser dari halaman ini.</p>
                 </div>
                 <div class="flex flex-wrap gap-3">
-                    <a href="{{ route('admin.reports.export-users') }}" class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800">Export User CSV</a>
-                    <a href="{{ route('admin.reports.export-classes') }}" class="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">Export Kelas CSV</a>
+                    <a href="{{ route('admin.laporan.export-users') }}" class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800">Export User CSV</a>
+                    <a href="{{ route('admin.laporan.export-classes') }}" class="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">Export Kelas CSV</a>
                 </div>
             </div>
         </div>

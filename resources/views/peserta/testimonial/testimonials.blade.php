@@ -31,7 +31,7 @@
                 <p class="text-sm text-slate-500">Nama dan instansi diambil dari profil akun Anda.</p>
             </div>
 
-            <form method="POST" action="{{ route('peserta.testimonials.store') }}" class="grid gap-4 md:grid-cols-2">
+            <form method="POST" action="{{ route('peserta.testimonial.store') }}" class="grid gap-4 md:grid-cols-2">
                 @csrf
 
                 <div class="block">

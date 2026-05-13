@@ -43,7 +43,7 @@ class PesertaAnnouncementTest extends TestCase
         ]);
 
         $this->actingAs($peserta)
-            ->get(route('peserta.announcements.index'))
+            ->get(route('peserta.pengumuman.index'))
             ->assertOk()
             ->assertSee('Pengumuman')
             ->assertSee('Info Peserta')
@@ -77,12 +77,12 @@ class PesertaAnnouncementTest extends TestCase
         $announcement->targetedUsers()->attach($selectedPeserta->id);
 
         $this->actingAs($selectedPeserta)
-            ->get(route('peserta.announcements.index'))
+            ->get(route('peserta.pengumuman.index'))
             ->assertOk()
             ->assertSee('Info Khusus');
 
         $this->actingAs($nonSelectedPeserta)
-            ->get(route('peserta.announcements.index'))
+            ->get(route('peserta.pengumuman.index'))
             ->assertOk()
             ->assertDontSee('Info Khusus');
     }

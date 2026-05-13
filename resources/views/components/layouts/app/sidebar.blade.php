@@ -47,28 +47,28 @@
 
                 @if (auth()->user()->role === 'admin')
                     <flux:navlist.group heading="Manajemen" class="mt-4 grid">
-                        <flux:navlist.item :href="route('admin.users.index')" :current="request()->routeIs('admin.users.*')" class="text-sm" wire:navigate>
+                        <flux:navlist.item icon="user" :href="route('admin.akun.index')" :current="request()->routeIs('admin.akun.*')" class="text-sm" wire:navigate>
                             Akun
                         </flux:navlist.item>
-                        <flux:navlist.item :href="route('admin.programs.index')" :current="request()->routeIs('admin.programs.*')" class="text-sm" wire:navigate>
+                        <flux:navlist.item icon="briefcase" :href="route('admin.program.index')" :current="request()->routeIs('admin.program.*')" class="text-sm" wire:navigate>
                             Program
                         </flux:navlist.item>
                         <flux:navlist.item icon="book-open" :href="route('admin.kelas.index')" :current="request()->routeIs('admin.kelas.*')" class="text-sm" wire:navigate>
                             Kelas
                         </flux:navlist.item>
-                        <flux:navlist.item icon="document" :href="route('admin.materials.index')" :current="request()->routeIs('admin.materials.*')" class="text-sm" wire:navigate>
+                        <flux:navlist.item icon="document" :href="route('admin.materi.index')" :current="request()->routeIs('admin.materi.*')" class="text-sm" wire:navigate>
                             Materi
                         </flux:navlist.item>
-                        <flux:navlist.item icon="clipboard" :href="route('admin.tasks.index')" :current="request()->routeIs('admin.tasks.*')" class="text-sm" wire:navigate>
+                        <flux:navlist.item icon="clipboard" :href="route('admin.tugas.index')" :current="request()->routeIs('admin.tugas.*')" class="text-sm" wire:navigate>
                             Tugas
                         </flux:navlist.item>
-                        <flux:navlist.item icon="megaphone" :href="route('admin.announcements.index')" :current="request()->routeIs('admin.announcements.*')" class="text-sm" wire:navigate>
+                        <flux:navlist.item icon="megaphone" :href="route('admin.pengumuman.index')" :current="request()->routeIs('admin.pengumuman.*')" class="text-sm" wire:navigate>
                             Pengumuman
                         </flux:navlist.item>
-                        <flux:navlist.item icon="chat-bubble-bottom-center-text" :href="route('admin.testimonials.index')" :current="request()->routeIs('admin.testimonials.*')" class="text-sm" wire:navigate>
+                        <flux:navlist.item icon="chat-bubble-bottom-center-text" :href="route('admin.testimoni.index')" :current="request()->routeIs('admin.testimoni.*')" class="text-sm" wire:navigate>
                             Testimoni
                         </flux:navlist.item>
-                        <flux:navlist.item icon="chart-bar" :href="route('admin.reports.index')" :current="request()->routeIs('admin.reports.*')" class="text-sm" wire:navigate>
+                        <flux:navlist.item icon="chart-bar" :href="route('admin.laporan.index')" :current="request()->routeIs('admin.laporan.*')" class="text-sm" wire:navigate>
                             Laporan
                         </flux:navlist.item>
                     </flux:navlist.group>
@@ -77,7 +77,7 @@
                         <flux:navlist.item icon="book-open" :href="route('mentor.kelas.index')" :current="request()->routeIs('mentor.kelas.index')" class="text-sm" wire:navigate>
                             Kelas
                         </flux:navlist.item>
-                        <flux:navlist.item icon="megaphone" :href="route('mentor.announcements.index').'#pengumuman'" :current="request()->routeIs('mentor.announcements.index')" class="text-sm" wire:navigate>
+                        <flux:navlist.item icon="megaphone" :href="route('mentor.pengumuman.index').'#pengumuman'" :current="request()->routeIs('mentor.pengumuman.index')" class="text-sm" wire:navigate>
                             Pengumuman
                         </flux:navlist.item>
                         <flux:navlist.item icon="check-circle" :href="route('mentor.absensi.index')" :current="request()->routeIs('mentor.absensi.index')" class="text-sm" wire:navigate>
@@ -93,10 +93,10 @@
                         <flux:navlist.item icon="check-circle" :href="route('peserta.absensi.index')" :current="request()->routeIs('peserta.absensi.*')" class="text-sm" wire:navigate>
                             Presensi
                         </flux:navlist.item>
-                        <flux:navlist.item icon="megaphone" :href="route('peserta.announcements.index').'#pengumuman'" :current="request()->routeIs('peserta.announcements.index')" class="text-sm" wire:navigate>
+                        <flux:navlist.item icon="megaphone" :href="route('peserta.pengumuman.index').'#pengumuman'" :current="request()->routeIs('peserta.pengumuman.index')" class="text-sm" wire:navigate>
                             Pengumuman
                         </flux:navlist.item>
-                        <flux:navlist.item icon="chat-bubble-bottom-center-text" :href="route('peserta.testimonials.index')" :current="request()->routeIs('peserta.testimonials.*')" class="text-sm" wire:navigate>
+                        <flux:navlist.item icon="chat-bubble-bottom-center-text" :href="route('peserta.testimonial.index')" :current="request()->routeIs('peserta.testimonial.*')" class="text-sm" wire:navigate>
                             Testimoni
                         </flux:navlist.item>
                     </flux:navlist.group>

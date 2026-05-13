@@ -21,11 +21,11 @@
                     <p class="text-sm text-slate-500">Contoh: Pelatihan Digital Marketing, Pemrograman, Multimedia.</p>
                 </div>
                 @if ($editingProgram)
-                    <a href="{{ route('admin.programs.index') }}" class="text-sm font-semibold text-blue-600 hover:text-blue-700">Batal edit</a>
+                    <a href="{{ route('admin.program.index') }}" class="text-sm font-semibold text-blue-600 hover:text-blue-700">Batal edit</a>
                 @endif
             </div>
 
-            <form method="POST" action="{{ $editingProgram ? route('admin.programs.update', $editingProgram) : route('admin.programs.store') }}" class="grid gap-4 md:grid-cols-2">
+            <form method="POST" action="{{ $editingProgram ? route('admin.program.update', $editingProgram) : route('admin.program.store') }}" class="grid gap-4 md:grid-cols-2">
                 @csrf
                 @if ($editingProgram)
                     @method('PUT')
@@ -66,8 +66,8 @@
                             <p class="mt-1 text-xs text-slate-500">{{ $program->kelas_count }} kelas</p>
                         </div>
                         <div class="flex gap-2">
-                            <a href="{{ route('admin.programs.index', ['edit' => $program->id]) }}" class="rounded-lg border border-blue-200 px-3 py-1.5 text-sm font-semibold text-blue-700 hover:bg-blue-50">Edit</a>
-                            <form method="POST" action="{{ route('admin.programs.destroy', $program) }}" onsubmit="return confirm('Hapus program ini?')">
+                            <a href="{{ route('admin.program.index', ['edit' => $program->id]) }}" class="rounded-lg border border-blue-200 px-3 py-1.5 text-sm font-semibold text-blue-700 hover:bg-blue-50">Edit</a>
+                            <form method="POST" action="{{ route('admin.program.destroy', $program) }}" onsubmit="return confirm('Hapus program ini?')">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="rounded-lg border border-rose-200 px-3 py-1.5 text-sm font-semibold text-rose-700 hover:bg-rose-50">Hapus</button>

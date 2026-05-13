@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Livewire\Volt\Volt;
 
-Route::get('/', [PageController::class, 'landing'])->name('home');
+Route::get('/', [PageController::class, 'welcome'])->name('home');
 
 // Dashboard routes with role-based access
 Route::middleware(['auth', 'verified'])->group(function () {
@@ -47,50 +47,51 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/peserta/dashboard', PesertaDashboardController::class)->name('peserta.dashboard')->middleware('role:peserta');
 
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
-        Route::get('users', [AdminUserController::class, 'index'])->name('users.index');
-        Route::post('users', [AdminUserController::class, 'store'])->name('users.store');
-        Route::put('users/{user}', [AdminUserController::class, 'update'])->name('users.update');
-        Route::post('users/{user}/reset-password', [AdminUserController::class, 'resetPassword'])->name('users.reset-password');
-        Route::delete('users/{user}', [AdminUserController::class, 'destroy'])->name('users.destroy');
+        Route::get('akun', [AdminUserController::class, 'index'])->name('akun.index');
+        Route::post('akun', [AdminUserController::class, 'store'])->name('akun.store');
+        Route::put('akun/{user}', [AdminUserController::class, 'update'])->name('akun.update');
+        Route::post('akun/{user}/reset-password', [AdminUserController::class, 'resetPassword'])->name('akun.reset-password');
+        Route::delete('akun/{user}', [AdminUserController::class, 'destroy'])->name('akun.destroy');
 
-        Route::get('programs', [AdminProgramController::class, 'index'])->name('programs.index');
-        Route::post('programs', [AdminProgramController::class, 'store'])->name('programs.store');
-        Route::put('programs/{program}', [AdminProgramController::class, 'update'])->name('programs.update');
-        Route::delete('programs/{program}', [AdminProgramController::class, 'destroy'])->name('programs.destroy');
+        Route::get('program', [AdminProgramController::class, 'index'])->name('program.index');
+        Route::post('program', [AdminProgramController::class, 'store'])->name('program.store');
+        Route::put('program/{program}', [AdminProgramController::class, 'update'])->name('program.update');
+        Route::delete('program/{program}', [AdminProgramController::class, 'destroy'])->name('program.destroy');
 
         Route::get('kelas', [AdminKelasController::class, 'index'])->name('kelas.index');
+        Route::get('kelas/create', [AdminKelasController::class, 'create'])->name('kelas.create');
         Route::post('kelas', [AdminKelasController::class, 'store'])->name('kelas.store');
         Route::put('kelas/{kelas}', [AdminKelasController::class, 'update'])->name('kelas.update');
         Route::delete('kelas/{kelas}', [AdminKelasController::class, 'destroy'])->name('kelas.destroy');
 
-        Route::get('announcements', [AdminAnnouncementController::class, 'index'])->name('announcements.index');
-        Route::post('announcements', [AdminAnnouncementController::class, 'store'])->name('announcements.store');
-        Route::put('announcements/{announcement}', [AdminAnnouncementController::class, 'update'])->name('announcements.update');
-        Route::delete('announcements/{announcement}', [AdminAnnouncementController::class, 'destroy'])->name('announcements.destroy');
+        Route::get('pengumuman', [AdminAnnouncementController::class, 'index'])->name('pengumuman.index');
+        Route::post('pengumuman', [AdminAnnouncementController::class, 'store'])->name('pengumuman.store');
+        Route::put('pengumuman/{announcement}', [AdminAnnouncementController::class, 'update'])->name('pengumuman.update');
+        Route::delete('pengumuman/{announcement}', [AdminAnnouncementController::class, 'destroy'])->name('pengumuman.destroy');
 
-        Route::get('testimonials', [AdminTestimonialController::class, 'index'])->name('testimonials.index');
-        Route::put('testimonials/{testimonial}', [AdminTestimonialController::class, 'update'])->name('testimonials.update');
-        Route::delete('testimonials/{testimonial}', [AdminTestimonialController::class, 'destroy'])->name('testimonials.destroy');
+        Route::get('testimoni', [AdminTestimonialController::class, 'index'])->name('testimoni.index');
+        Route::put('testimoni/{testimonial}', [AdminTestimonialController::class, 'update'])->name('testimoni.update');
+        Route::delete('testimoni/{testimonial}', [AdminTestimonialController::class, 'destroy'])->name('testimoni.destroy');
 
-        Route::get('materials', [AdminMaterialController::class, 'index'])->name('materials.index');
-        Route::get('materials/create', [AdminMaterialController::class, 'create'])->name('materials.create');
-        Route::post('materials', [AdminMaterialController::class, 'store'])->name('materials.store');
-        Route::get('materials/{material}/edit', [AdminMaterialController::class, 'edit'])->name('materials.edit');
-        Route::put('materials/{material}', [AdminMaterialController::class, 'update'])->name('materials.update');
-        Route::delete('materials/{material}', [AdminMaterialController::class, 'destroy'])->name('materials.destroy');
-        Route::post('materials/bulk-destroy', [AdminMaterialController::class, 'bulkDestroy'])->name('materials.bulk-destroy');
+        Route::get('materi', [AdminMaterialController::class, 'index'])->name('materi.index');
+        Route::get('materi/create', [AdminMaterialController::class, 'create'])->name('materi.create');
+        Route::post('materi', [AdminMaterialController::class, 'store'])->name('materi.store');
+        Route::get('materi/{material}/edit', [AdminMaterialController::class, 'edit'])->name('materi.edit');
+        Route::put('materi/{material}', [AdminMaterialController::class, 'update'])->name('materi.update');
+        Route::delete('materi/{material}', [AdminMaterialController::class, 'destroy'])->name('materi.destroy');
+        Route::post('materi/bulk-destroy', [AdminMaterialController::class, 'bulkDestroy'])->name('materi.bulk-destroy');
 
-        Route::get('tasks', [AdminTaskController::class, 'index'])->name('tasks.index');
-        Route::get('tasks/create', [AdminTaskController::class, 'create'])->name('tasks.create');
-        Route::post('tasks', [AdminTaskController::class, 'store'])->name('tasks.store');
-        Route::get('tasks/{task}/edit', [AdminTaskController::class, 'edit'])->name('tasks.edit');
-        Route::put('tasks/{task}', [AdminTaskController::class, 'update'])->name('tasks.update');
-        Route::delete('tasks/{task}', [AdminTaskController::class, 'destroy'])->name('tasks.destroy');
-        Route::post('tasks/bulk-destroy', [AdminTaskController::class, 'bulkDestroy'])->name('tasks.bulk-destroy');
+        Route::get('tugas', [AdminTaskController::class, 'index'])->name('tugas.index');
+        Route::get('tugas/create', [AdminTaskController::class, 'create'])->name('tugas.create');
+        Route::post('tugas', [AdminTaskController::class, 'store'])->name('tugas.store');
+        Route::get('tugas/{task}/edit', [AdminTaskController::class, 'edit'])->name('tugas.edit');
+        Route::put('tugas/{task}', [AdminTaskController::class, 'update'])->name('tugas.update');
+        Route::delete('tugas/{task}', [AdminTaskController::class, 'destroy'])->name('tugas.destroy');
+        Route::post('tugas/bulk-destroy', [AdminTaskController::class, 'bulkDestroy'])->name('tugas.bulk-destroy');
 
-        Route::get('reports', [AdminReportController::class, 'index'])->name('reports.index');
-        Route::get('reports/export/users', [AdminReportController::class, 'exportUsers'])->name('reports.export-users');
-        Route::get('reports/export/classes', [AdminReportController::class, 'exportClasses'])->name('reports.export-classes');
+        Route::get('laporan', [AdminReportController::class, 'index'])->name('laporan.index');
+        Route::get('laporan/export/users', [AdminReportController::class, 'exportUsers'])->name('laporan.export-users');
+        Route::get('laporan/export/classes', [AdminReportController::class, 'exportClasses'])->name('laporan.export-classes');
     });
 
     Route::redirect('settings', 'settings/profile');
@@ -133,10 +134,10 @@ Route::middleware(['auth', 'verified', 'role:mentor'])->prefix('mentor')->name('
     Route::post('absensi/{absensi}/unlock/{detail}', [MentorAbsensiController::class, 'unlockAttendance'])->name('absensi.unlock');
     Route::delete('absensi/{absensi}/detail/{detail}', [MentorAbsensiController::class, 'destroyDetail'])->name('absensi.detail.destroy');
 
-    Route::get('announcements', [MentorAnnouncementController::class, 'index'])->name('announcements.index');
-    Route::post('announcements', [MentorAnnouncementController::class, 'store'])->name('announcements.store');
-    Route::put('announcements/{announcement}', [MentorAnnouncementController::class, 'update'])->name('announcements.update');
-    Route::delete('announcements/{announcement}', [MentorAnnouncementController::class, 'destroy'])->name('announcements.destroy');
+    Route::get('pengumuman', [MentorAnnouncementController::class, 'index'])->name('pengumuman.index');
+    Route::post('pengumuman', [MentorAnnouncementController::class, 'store'])->name('pengumuman.store');
+    Route::put('pengumuman/{announcement}', [MentorAnnouncementController::class, 'update'])->name('pengumuman.update');
+    Route::delete('pengumuman/{announcement}', [MentorAnnouncementController::class, 'destroy'])->name('pengumuman.destroy');
 });
 
 // Peserta routes
@@ -150,9 +151,9 @@ Route::middleware(['auth', 'verified', 'role:peserta'])->prefix('peserta')->name
     Route::get('jadwal', [PesertaDashboardController::class, 'jadwal'])->name('jadwal');
     Route::get('sertifikat', [PesertaDashboardController::class, 'sertifikat'])->name('sertifikat');
     Route::get('progress', [PesertaDashboardController::class, 'progress'])->name('progress');
-    Route::get('testimonials', [PesertaTestimonialController::class, 'index'])->name('testimonials.index');
-    Route::post('testimonials', [PesertaTestimonialController::class, 'store'])->name('testimonials.store');
-    Route::get('announcements', [PesertaAnnouncementController::class, 'index'])->name('announcements.index');
+    Route::get('testimonial', [PesertaTestimonialController::class, 'index'])->name('testimonial.index');
+    Route::post('testimonial', [PesertaTestimonialController::class, 'store'])->name('testimonial.store');
+    Route::get('pengumuman', [PesertaAnnouncementController::class, 'index'])->name('pengumuman.index');
     Route::get('presensi', [PresensiController::class, 'index'])->name('presensi.index');
     Route::post('presensi', [PresensiController::class, 'store'])->name('presensi.store');
     Route::post('kelas/presensi', [PesertaDashboardController::class, 'confirmAttendance'])->name('kelas.presensi');

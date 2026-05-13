@@ -15,7 +15,7 @@ class AnnouncementController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        return view('peserta.announcements.index', [
+        return view('peserta.pengumuman.index', [
             'announcements' => Announcement::with('creator')
                 ->visibleTo($user)
                 ->latest()

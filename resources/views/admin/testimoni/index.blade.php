@@ -21,10 +21,10 @@
                         <h2 class="text-xl font-semibold text-slate-900">Edit Testimoni</h2>
                         <p class="text-sm text-slate-500">Admin dapat memperbaiki isi atau rating testimoni peserta.</p>
                     </div>
-                    <a href="{{ route('admin.testimonials.index') }}" class="text-sm font-semibold text-blue-600 hover:text-blue-700">Batal edit</a>
+                    <a href="{{ route('admin.testimoni.index') }}" class="text-sm font-semibold text-blue-600 hover:text-blue-700">Batal edit</a>
                 </div>
 
-                <form method="POST" action="{{ route('admin.testimonials.update', $editingTestimonial) }}" class="grid gap-4 md:grid-cols-2">
+                <form method="POST" action="{{ route('admin.testimoni.update', $editingTestimonial) }}" class="grid gap-4 md:grid-cols-2">
                     @csrf
                     @method('PUT')
 
@@ -78,8 +78,8 @@
                                 <p class="mt-3 text-sm leading-6 text-slate-600">{{ $testimonial->isi }}</p>
                             </div>
                             <div class="flex gap-2">
-                                <a href="{{ route('admin.testimonials.index', ['edit' => $testimonial->id]) }}" class="rounded-lg border border-blue-200 px-3 py-1.5 text-sm font-semibold text-blue-700 hover:bg-blue-50">Edit</a>
-                                <form method="POST" action="{{ route('admin.testimonials.destroy', $testimonial) }}" onsubmit="return confirm('Hapus testimoni ini?')">
+                                <a href="{{ route('admin.testimoni.index', ['edit' => $testimonial->id]) }}" class="rounded-lg border border-blue-200 px-3 py-1.5 text-sm font-semibold text-blue-700 hover:bg-blue-50">Edit</a>
+                                <form method="POST" action="{{ route('admin.testimoni.destroy', $testimonial) }}" onsubmit="return confirm('Hapus testimoni ini?')">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="rounded-lg border border-rose-200 px-3 py-1.5 text-sm font-semibold text-rose-700 hover:bg-rose-50">Hapus</button>

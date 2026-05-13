@@ -15,7 +15,7 @@ class ReportController extends Controller
 {
     public function index(): View
     {
-        return view('admin.reports', [
+        return view('admin.laporan.reports', [
             'totalUsers' => User::count(),
             'totalMentors' => User::where('role', 'mentor')->count(),
             'totalPeserta' => User::where('role', 'peserta')->count(),

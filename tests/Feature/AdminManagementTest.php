@@ -23,11 +23,11 @@ class AdminManagementTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->get(route('admin.users.index'))
+            ->get(route('admin.akun.index'))
             ->assertOk();
 
         $this->actingAs($admin)
-            ->get(route('admin.programs.index'))
+            ->get(route('admin.program.index'))
             ->assertOk();
 
         $this->actingAs($admin)
@@ -35,15 +35,15 @@ class AdminManagementTest extends TestCase
             ->assertOk();
 
         $this->actingAs($admin)
-            ->get(route('admin.announcements.index'))
+            ->get(route('admin.pengumuman.index'))
             ->assertOk();
 
         $this->actingAs($admin)
-            ->get(route('admin.testimonials.index'))
+            ->get(route('admin.testimoni.index'))
             ->assertOk();
 
         $this->actingAs($admin)
-            ->get(route('admin.reports.index'))
+            ->get(route('admin.laporan.index'))
             ->assertOk();
     }
 
@@ -55,12 +55,12 @@ class AdminManagementTest extends TestCase
         ]);
 
         $this->actingAs($mentor)
-            ->get(route('mentor.announcements.index'))
+            ->get(route('mentor.pengumuman.index'))
             ->assertOk()
             ->assertSee('Pengumuman Global');
 
         $this->actingAs($mentor)
-            ->post(route('mentor.announcements.store'), [
+            ->post(route('mentor.pengumuman.store'), [
                 'judul' => 'Info Mentor',
                 'isi' => 'Pengumuman untuk peserta dari mentor.',
                 'target' => 'peserta',
@@ -81,7 +81,7 @@ class AdminManagementTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->post(route('admin.programs.store'), [
+            ->post(route('admin.program.store'), [
                 'nama' => 'Pelatihan Digital Marketing',
                 'deskripsi' => 'Program marketing digital',
                 'icon' => 'chart-line',
@@ -93,7 +93,7 @@ class AdminManagementTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->post(route('admin.announcements.store'), [
+            ->post(route('admin.pengumuman.store'), [
                 'judul' => 'Jadwal Pelatihan Baru',
                 'isi' => 'Pelatihan dimulai Senin depan.',
                 'target' => 'all',
@@ -120,7 +120,7 @@ class AdminManagementTest extends TestCase
         $announcementImage = UploadedFile::fake()->create('pengumuman.png', 200, 'image/png');
 
         $this->actingAs($admin)
-            ->post(route('admin.announcements.store'), [
+            ->post(route('admin.pengumuman.store'), [
                 'judul' => 'Info Khusus Peserta Terpilih',
                 'isi' => 'Pengumuman ini hanya untuk user tertentu.',
                 'target' => 'all',
@@ -147,7 +147,7 @@ class AdminManagementTest extends TestCase
         ]);
 
         $this->actingAs($peserta)
-            ->post(route('peserta.testimonials.store'), [
+            ->post(route('peserta.testimonial.store'), [
                 'rating' => 5,
                 'isi' => 'Programnya sangat membantu untuk pengembangan skill saya.',
             ])
@@ -182,7 +182,7 @@ class AdminManagementTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->put(route('admin.testimonials.update', $testimonial), [
+            ->put(route('admin.testimoni.update', $testimonial), [
                 'rating' => 5,
                 'isi' => 'Testimoni sudah diperbarui oleh admin.',
             ])
@@ -195,7 +195,7 @@ class AdminManagementTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->delete(route('admin.testimonials.destroy', $testimonial))
+            ->delete(route('admin.testimoni.destroy', $testimonial))
             ->assertSessionHas('status');
 
         $this->assertDatabaseMissing('testimonials', [
@@ -214,7 +214,7 @@ class AdminManagementTest extends TestCase
         $fotoProfil = UploadedFile::fake()->create('mentor-baru.jpg', 120, 'image/jpeg');
 
         $this->actingAs($admin)
-            ->post(route('admin.users.store'), [
+            ->post(route('admin.akun.store'), [
                 'name' => 'Mentor Baru',
                 'email' => 'mentor.baru@example.com',
                 'username' => 'mentor_baru',
@@ -231,7 +231,7 @@ class AdminManagementTest extends TestCase
         Storage::disk('public')->assertExists($user->foto_profil);
 
         $this->actingAs($admin)
-            ->post(route('admin.users.reset-password', $user))
+            ->post(route('admin.akun.reset-password', $user))
             ->assertSessionHas('status');
 
         $user->refresh();
@@ -247,7 +247,7 @@ class AdminManagementTest extends TestCase
         ]);
 
         $this->actingAs($mentor)
-            ->get(route('admin.users.index'))
+            ->get(route('admin.akun.index'))
             ->assertStatus(403);
     }
 
@@ -259,7 +259,7 @@ class AdminManagementTest extends TestCase
         ]);
 
         $this->actingAs($mentor)
-            ->get(route('admin.testimonials.index'))
+            ->get(route('admin.testimoni.index'))
             ->assertStatus(403);
     }
 }

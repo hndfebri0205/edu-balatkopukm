@@ -20,18 +20,18 @@ class RoleFeatureCoverageTest extends TestCase
         ]);
 
         $this->actingAs($admin)
-            ->get(route('admin.reports.index'))
+            ->get(route('admin.laporan.index'))
             ->assertOk()
             ->assertSee('Total User');
 
-        $usersExport = $this->actingAs($admin)->get(route('admin.reports.export-users'));
+        $usersExport = $this->actingAs($admin)->get(route('admin.laporan.export-users'));
         $usersExport->assertOk()->assertDownload();
         $this->assertStringContainsString(
             'Nama',
             $usersExport->streamedContent(),
         );
 
-        $classesExport = $this->actingAs($admin)->get(route('admin.reports.export-classes'));
+        $classesExport = $this->actingAs($admin)->get(route('admin.laporan.export-classes'));
         $classesExport->assertOk()->assertDownload();
         $this->assertStringContainsString(
             'Kelas,Program,Mentor,Status',
@@ -158,7 +158,7 @@ class RoleFeatureCoverageTest extends TestCase
             ->assertOk();
 
         $this->actingAs($peserta)
-            ->get(route('peserta.announcements.index'))
+            ->get(route('peserta.pengumuman.index'))
             ->assertOk();
     }
 }

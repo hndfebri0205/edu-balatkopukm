@@ -19,14 +19,14 @@ class MaterialController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        return view('admin.materials', compact('materials'));
+        return view('admin.materi.index', compact('materials'));
     }
 
     public function create()
     {
         $kelas = Kelas::orderBy('nama')->get();
 
-        return view('admin.materials-create', compact('kelas'));
+        return view('admin.materi.create', compact('kelas'));
     }
 
     public function store(\App\Http\Requests\Admin\StoreMaterialRequest $request): RedirectResponse
@@ -48,14 +48,14 @@ class MaterialController extends Controller
 
         Materi::create($data);
 
-        return redirect()->route('admin.materials.index')->with('status', 'Materi berhasil dibuat.');
+        return redirect()->route('admin.materi.index')->with('status', 'Materi berhasil dibuat.');
     }
 
     public function edit(Materi $material)
     {
         $kelas = Kelas::orderBy('nama')->get();
 
-        return view('admin.materials-edit', ['material' => $material, 'kelas' => $kelas]);
+        return view('admin.materi.edit', ['material' => $material, 'kelas' => $kelas]);
     }
 
     public function update(\App\Http\Requests\Admin\UpdateMaterialRequest $request, Materi $material): RedirectResponse
@@ -81,7 +81,7 @@ class MaterialController extends Controller
 
         $material->update($data);
 
-        return redirect()->route('admin.materials.index')->with('status', 'Materi berhasil diperbarui.');
+        return redirect()->route('admin.materi.index')->with('status', 'Materi berhasil diperbarui.');
     }
 
     public function destroy(Materi $material): RedirectResponse
@@ -92,7 +92,7 @@ class MaterialController extends Controller
 
         $material->delete();
 
-        return redirect()->route('admin.materials.index')->with('status', 'Materi berhasil dihapus.');
+        return redirect()->route('admin.materi.index')->with('status', 'Materi berhasil dihapus.');
     }
 
     public function bulkDestroy(Request $request): RedirectResponse
@@ -107,6 +107,6 @@ class MaterialController extends Controller
             $m->delete();
         }
 
-        return redirect()->route('admin.materials.index')->with('status', 'Materi terpilih berhasil dihapus.');
+        return redirect()->route('admin.materi.index')->with('status', 'Materi terpilih berhasil dihapus.');
     }
 }

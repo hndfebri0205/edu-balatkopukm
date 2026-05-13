@@ -54,7 +54,7 @@
                 <a href="{{ route('peserta.progress') }}" class="rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
                     Progress Belajar
                 </a>
-                <a href="{{ route('peserta.announcements.index') }}" class="rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+                <a href="{{ route('peserta.pengumuman.index') }}" class="rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
                     Semua Pengumuman
                 </a>
             </section>

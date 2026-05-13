@@ -15,7 +15,7 @@ class TestimonialController extends Controller
     {
         $editingTestimonial = $request->integer('edit') ? Testimonial::findOrFail($request->integer('edit')) : null;
 
-        return view('admin.testimonials', [
+        return view('admin.testimoni.index', [
             'testimonials' => Testimonial::with('user')->latest()->get(),
             'editingTestimonial' => $editingTestimonial,
         ]);

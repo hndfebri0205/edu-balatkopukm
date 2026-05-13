@@ -24,7 +24,7 @@ class TaskController extends Controller
         $activeTasks = Tugas::where('status', 'aktif')->count();
         $completedTasks = Tugas::where('status', 'selesai')->count();
 
-        return view('admin.tasks', compact('tasks', 'totalTasks', 'draftTasks', 'activeTasks', 'completedTasks'));
+        return view('admin.tugas.index', compact('tasks', 'totalTasks', 'draftTasks', 'activeTasks', 'completedTasks'));
     }
 
     public function bulkDestroy(Request $request): RedirectResponse
@@ -33,14 +33,14 @@ class TaskController extends Controller
 
         Tugas::whereIn('id', $ids)->delete();
 
-        return redirect()->route('admin.tasks.index')->with('status', 'Tugas terpilih berhasil dihapus.');
+        return redirect()->route('admin.tugas.index')->with('status', 'Tugas terpilih berhasil dihapus.');
     }
 
     public function create()
     {
         $kelas = Kelas::orderBy('nama')->get();
 
-        return view('admin.tasks-create', compact('kelas'));
+        return view('admin.tugas.create', compact('kelas'));
     }
 
     public function store(\App\Http\Requests\Admin\StoreTaskRequest $request): RedirectResponse
@@ -61,14 +61,14 @@ class TaskController extends Controller
 
         Tugas::create($data);
 
-        return redirect()->route('admin.tasks.index')->with('status', 'Tugas berhasil dibuat.');
+        return redirect()->route('admin.tugas.index')->with('status', 'Tugas berhasil dibuat.');
     }
 
     public function edit(Tugas $task)
     {
         $kelas = Kelas::orderBy('nama')->get();
 
-        return view('admin.tasks-edit', ['task' => $task, 'kelas' => $kelas]);
+        return view('admin.tugas.edit', ['task' => $task, 'kelas' => $kelas]);
     }
 
     public function update(\App\Http\Requests\Admin\UpdateTaskRequest $request, Tugas $task): RedirectResponse
@@ -92,7 +92,7 @@ class TaskController extends Controller
 
         $task->update($data);
 
-        return redirect()->route('admin.tasks.index')->with('status', 'Tugas berhasil diperbarui.');
+        return redirect()->route('admin.tugas.index')->with('status', 'Tugas berhasil diperbarui.');
     }
 
     public function destroy(Tugas $task): RedirectResponse
@@ -103,6 +103,6 @@ class TaskController extends Controller
 
         $task->delete();
 
-        return redirect()->route('admin.tasks.index')->with('status', 'Tugas berhasil dihapus.');
+        return redirect()->route('admin.tugas.index')->with('status', 'Tugas berhasil dihapus.');
     }
 }

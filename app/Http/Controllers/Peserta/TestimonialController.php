@@ -12,7 +12,7 @@ class TestimonialController extends Controller
 {
     public function index(): View
     {
-        return view('peserta.testimonials', [
+        return view('peserta.testimonial.testimonials', [
             'testimonials' => auth()->user()->testimonials()->latest()->get(),
         ]);
     }

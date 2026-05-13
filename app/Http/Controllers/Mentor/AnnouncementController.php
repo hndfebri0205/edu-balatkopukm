@@ -15,7 +15,7 @@ class AnnouncementController extends Controller
     {
         $editingAnnouncement = $request->integer('edit') ? Announcement::findOrFail($request->integer('edit')) : null;
 
-        return view('mentor.announcements.index', [
+        return view('mentor.pengumuman.index', [
             'announcements' => Announcement::with('creator')->latest()->get(),
             'editingAnnouncement' => $editingAnnouncement,
         ]);

@@ -68,7 +68,7 @@
                 </div>
 
                 <div class="grid gap-4 lg:grid-cols-6">
-                    <a href="{{ route('admin.users.index') }}" class="flex items-center rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-blue-50">
+                    <a href="{{ route('admin.akun.index') }}" class="flex items-center rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-blue-50">
                         <flux:icon name="users" class="mr-2 size-4 text-blue-600" />
                         Kelola Pengguna
                     </a>
@@ -76,19 +76,19 @@
                         <flux:icon name="academic-cap" class="mr-2 size-4 text-indigo-600" />
                         Kelola Kelas
                     </a>
-                    <a href="{{ route('admin.programs.index') }}" class="flex items-center rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-blue-50">
+                    <a href="{{ route('admin.program.index') }}" class="flex items-center rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-blue-50">
                         <flux:icon name="book-open" class="mr-2 size-4 text-emerald-600" />
                         Kelola Program
                     </a>
-                    <a href="{{ route('admin.materials.index') }}" class="flex items-center rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-blue-50">
+                    <a href="{{ route('admin.materi.index') }}" class="flex items-center rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-blue-50">
                         <flux:icon name="document" class="mr-2 size-4 text-sky-600" />
                         Kelola Materi
                     </a>
-                    <a href="{{ route('admin.tasks.index') }}" class="flex items-center rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-blue-50">
+                    <a href="{{ route('admin.tugas.index') }}" class="flex items-center rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-blue-50">
                         <flux:icon name="clipboard" class="mr-2 size-4 text-violet-600" />
                         Kelola Tugas
                     </a>
-                    <a href="{{ route('admin.reports.index') }}" class="flex items-center rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-blue-50">
+                    <a href="{{ route('admin.laporan.index') }}" class="flex items-center rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-blue-50">
                         <flux:icon name="chart-bar" class="mr-2 size-4 text-amber-600" />
                         Lihat Laporan
                     </a>

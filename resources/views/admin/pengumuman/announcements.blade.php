@@ -31,7 +31,7 @@
                     <p class="text-sm text-slate-500">Contoh: jadwal pelatihan, sertifikat, atau maintenance sistem.</p>
                 </div>
                 @if ($editingAnnouncement)
-                    <a href="{{ route('admin.announcements.index') }}" class="text-sm font-semibold text-blue-600 hover:text-blue-700">Batal edit</a>
+                    <a href="{{ route('admin.pengumuman.index') }}" class="text-sm font-semibold text-blue-600 hover:text-blue-700">Batal edit</a>
                 @endif
             </div>
 
@@ -41,7 +41,7 @@
                     ->all();
             @endphp
 
-            <form method="POST" enctype="multipart/form-data" action="{{ $editingAnnouncement ? route('admin.announcements.update', $editingAnnouncement) : route('admin.announcements.store') }}" class="grid gap-4 md:grid-cols-2">
+            <form method="POST" enctype="multipart/form-data" action="{{ $editingAnnouncement ? route('admin.pengumuman.update', $editingAnnouncement) : route('admin.pengumuman.store') }}" class="grid gap-4 md:grid-cols-2">
                 @csrf
                 @if ($editingAnnouncement)
                     @method('PUT')
@@ -155,8 +155,8 @@
                                 @endif
                             </div>
                             <div class="flex gap-2">
-                                <a href="{{ route('admin.announcements.index', ['edit' => $announcement->id]) }}" class="rounded-lg border border-blue-200 px-3 py-1.5 text-sm font-semibold text-blue-700 hover:bg-blue-50">Edit</a>
-                                <form method="POST" action="{{ route('admin.announcements.destroy', $announcement) }}" onsubmit="return confirm('Hapus pengumuman ini?')">
+                                <a href="{{ route('admin.pengumuman.index', ['edit' => $announcement->id]) }}" class="rounded-lg border border-blue-200 px-3 py-1.5 text-sm font-semibold text-blue-700 hover:bg-blue-50">Edit</a>
+                                <form method="POST" action="{{ route('admin.pengumuman.destroy', $announcement) }}" onsubmit="return confirm('Hapus pengumuman ini?')">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="rounded-lg border border-rose-200 px-3 py-1.5 text-sm font-semibold text-rose-700 hover:bg-rose-50">Hapus</button>

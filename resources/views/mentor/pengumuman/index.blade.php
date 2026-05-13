@@ -21,11 +21,11 @@
                     <p class="text-sm text-slate-500">Contoh: jadwal pelatihan, sertifikat, atau maintenance sistem.</p>
                 </div>
                 @if ($editingAnnouncement)
-                    <a href="{{ route('mentor.announcements.index') }}" class="text-sm font-semibold text-blue-600 hover:text-blue-700">Batal edit</a>
+                    <a href="{{ route('mentor.pengumuman.index') }}" class="text-sm font-semibold text-blue-600 hover:text-blue-700">Batal edit</a>
                 @endif
             </div>
 
-            <form method="POST" action="{{ $editingAnnouncement ? route('mentor.announcements.update', $editingAnnouncement) : route('mentor.announcements.store') }}" class="grid gap-4 md:grid-cols-2">
+            <form method="POST" action="{{ $editingAnnouncement ? route('mentor.pengumuman.update', $editingAnnouncement) : route('mentor.pengumuman.store') }}" class="grid gap-4 md:grid-cols-2">
                 @csrf
                 @if ($editingAnnouncement)
                     @method('PUT')
@@ -75,8 +75,8 @@
                                 </div>
                             </div>
                             <div class="flex gap-2">
-                                <a href="{{ route('mentor.announcements.index', ['edit' => $announcement->id]) }}" class="rounded-lg border border-blue-200 px-3 py-1.5 text-sm font-semibold text-blue-700 hover:bg-blue-50">Edit</a>
-                                <form method="POST" action="{{ route('mentor.announcements.destroy', $announcement) }}" onsubmit="return confirm('Hapus pengumuman ini?')">
+                                <a href="{{ route('mentor.pengumuman.index', ['edit' => $announcement->id]) }}" class="rounded-lg border border-blue-200 px-3 py-1.5 text-sm font-semibold text-blue-700 hover:bg-blue-50">Edit</a>
+                                <form method="POST" action="{{ route('mentor.pengumuman.destroy', $announcement) }}" onsubmit="return confirm('Hapus pengumuman ini?')">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="rounded-lg border border-rose-200 px-3 py-1.5 text-sm font-semibold text-rose-700 hover:bg-rose-50">Hapus</button>

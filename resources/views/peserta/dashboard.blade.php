@@ -104,7 +104,7 @@
                     <flux:icon name="chart-bar" class="size-4 mr-2 text-purple-600" />
                     Progress Belajar
                 </a>
-                <a href="{{ route('peserta.announcements.index') }}" class="flex rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-blue-50">
+                <a href="{{ route('peserta.pengumuman.index') }}" class="flex rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-blue-50">
                     <flux:icon name="bell" class="size-4 mr-2 text-yellow-600" />
                     Pengumuman
                 </a>

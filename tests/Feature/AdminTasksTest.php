@@ -17,7 +17,7 @@ class AdminTasksTest extends TestCase
         $admin = User::factory()->create(['role' => 'admin']);
         $kelas = Kelas::factory()->create();
 
-        $response = $this->actingAs($admin)->post(route('admin.tasks.store'), [
+        $response = $this->actingAs($admin)->post(route('admin.tugas.store'), [
             'kelas_id' => $kelas->id,
             'judul' => 'Tugas Test',
             'deadline' => now()->addDays(7)->toDateString(),
@@ -25,7 +25,7 @@ class AdminTasksTest extends TestCase
             'status' => 'aktif',
         ]);
 
-        $response->assertRedirect(route('admin.tasks.index'));
+        $response->assertRedirect(route('admin.tugas.index'));
         $this->assertDatabaseHas('tugas', ['judul' => 'Tugas Test']);
     }
 
@@ -36,9 +36,9 @@ class AdminTasksTest extends TestCase
 
         $ids = $tasks->pluck('id')->toArray();
 
-        $response = $this->actingAs($admin)->post(route('admin.tasks.bulk-destroy'), ['ids' => $ids]);
+        $response = $this->actingAs($admin)->post(route('admin.tugas.bulk-destroy'), ['ids' => $ids]);
 
-        $response->assertRedirect(route('admin.tasks.index'));
+        $response->assertRedirect(route('admin.tugas.index'));
         foreach ($ids as $id) {
             $this->assertDatabaseMissing('tugas', ['id' => $id]);
         }

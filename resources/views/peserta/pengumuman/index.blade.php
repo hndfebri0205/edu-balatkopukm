@@ -80,7 +80,7 @@
                                 <span>Progress</span>
                                 <span>→</span>
                             </a>
-                            <a href="{{ route('peserta.testimonials.index') }}" class="flex items-center justify-between rounded-none border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">
+                            <a href="{{ route('peserta.testimonial.index') }}" class="flex items-center justify-between rounded-none border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">
                                 <span>Kirim Testimoni</span>
                                 <span>→</span>
                             </a>

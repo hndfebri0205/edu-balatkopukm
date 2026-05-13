@@ -18,12 +18,31 @@ class KelasController extends Controller
     {
         $editingKelas = $request->integer('edit') ? Kelas::with('enrollments')->findOrFail($request->integer('edit')) : null;
 
-        return view('admin.kelas', [
+        if ($editingKelas) {
+            return view('admin.kelas.create-kelas', [
+                'programs' => Program::orderBy('nama')->get(),
+                'mentors' => User::where('role', 'mentor')->orderBy('name')->get(),
+                'pesertas' => User::where('role', 'peserta')->orderBy('name')->get(),
+                'editingKelas' => $editingKelas,
+            ]);
+        }
+
+        return view('admin.kelas.index', [
             'kelasList' => Kelas::with(['program', 'mentor', 'enrollments.peserta'])->latest()->get(),
             'programs' => Program::orderBy('nama')->get(),
             'mentors' => User::where('role', 'mentor')->orderBy('name')->get(),
             'pesertas' => User::where('role', 'peserta')->orderBy('name')->get(),
-            'editingKelas' => $editingKelas,
+            'editingKelas' => null,
+        ]);
+    }
+
+    public function create(): View
+    {
+        return view('admin.kelas.create-kelas', [
+            'programs' => Program::orderBy('nama')->get(),
+            'mentors' => User::where('role', 'mentor')->orderBy('name')->get(),
+            'pesertas' => User::where('role', 'peserta')->orderBy('name')->get(),
+            'editingKelas' => null,
         ]);
     }
 

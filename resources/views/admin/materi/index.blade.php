@@ -8,9 +8,9 @@
                     <h1 class="text-3xl font-bold text-slate-900">Manajemen Materi Pembelajaran</h1>
                     <p class="mt-2 text-slate-600">Kelola semua materi pembelajaran dari seluruh kelas dan program di satu tempat.</p>
                 </div>
-                <div class="flex items-center gap-2">
-                    <a href="{{ route('admin.materials.create') }}" class="inline-flex items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">Tambah Materi</a>
-                    <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-100">Kembali ke Dashboard</a>
+                <div class=\"flex items-center gap-2\">
+                    <a href=\"{{ route('admin.materi.create') }}\" class=\"inline-flex items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700\">Tambah Materi</a>
+                    <a href=\"{{ route('admin.dashboard') }}\" class=\"inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-100\">Kembali ke Dashboard</a>
                 </div>
             </div>
 
@@ -28,7 +28,7 @@
                         <button type="submit" class="inline-flex items-center justify-center rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700">Cari</button>
                     </form>
 
-                    <form id="bulk-delete-form" method="POST" action="{{ route('admin.materials.bulk-destroy') }}" class="flex flex-col gap-2 sm:flex-row sm:items-center">
+                    <form id=\"bulk-delete-form\" method=\"POST\" action=\"{{ route('admin.materi.bulk-destroy') }}\" class=\"flex flex-col gap-2 sm:flex-row sm:items-center\">
                         @csrf
                         <div class="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600">
                             <span id="bulk-selected-count">0</span>
@@ -78,8 +78,8 @@
                                         <td class="px-6 py-4 text-sm text-slate-600">{{ $material->kelas?->mentor?->name ?? 'Admin' }}</td>
                                         <td class="px-6 py-4 text-sm text-slate-600">{{ $material->created_at->format('d M Y') }}</td>
                                         <td class="px-6 py-4 text-right">
-                                            <div class="flex justify-end gap-2">
-                                                <a href="{{ route('admin.materials.edit', $material) }}" class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50">Edit</a>
+                                            <div class=\"flex justify-end gap-2\">
+                                                <a href=\"{{ route('admin.materi.edit', $material) }}\" class=\"inline-flex items-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50\">Edit</a>
                                             </div>
                                         </td>
                                     </tr>

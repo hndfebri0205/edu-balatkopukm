@@ -17,7 +17,7 @@ class AdminMaterialsTest extends TestCase
         $admin = User::factory()->create(['role' => 'admin']);
         $kelas = Kelas::factory()->create();
 
-        $response = $this->actingAs($admin)->post(route('admin.materials.store'), [
+        $response = $this->actingAs($admin)->post(route('admin.materi.store'), [
             'kelas_id' => $kelas->id,
             'judul' => 'Materi Test',
             'isi' => 'Isi materi test',
@@ -25,7 +25,7 @@ class AdminMaterialsTest extends TestCase
             'tipe' => 'video',
         ]);
 
-        $response->assertRedirect(route('admin.materials.index'));
+        $response->assertRedirect(route('admin.materi.index'));
         $this->assertDatabaseHas('materis', ['judul' => 'Materi Test']);
     }
 
@@ -36,9 +36,9 @@ class AdminMaterialsTest extends TestCase
 
         $ids = $materials->pluck('id')->toArray();
 
-        $response = $this->actingAs($admin)->post(route('admin.materials.bulk-destroy'), ['ids' => $ids]);
+        $response = $this->actingAs($admin)->post(route('admin.materi.bulk-destroy'), ['ids' => $ids]);
 
-        $response->assertRedirect(route('admin.materials.index'));
+        $response->assertRedirect(route('admin.materi.index'));
         foreach ($ids as $id) {
             $this->assertDatabaseMissing('materis', ['id' => $id]);
         }

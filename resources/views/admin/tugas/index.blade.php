@@ -8,7 +8,7 @@
                     <p class="mt-2 text-slate-600">Kelola semua tugas pembelajaran dari seluruh kelas. Edit, hapus, atau pantau pengumpulan tugas.</p>
                 </div>
                 <div class="flex items-center gap-2">
-                    <a href="{{ route('admin.tasks.create') }}" class="inline-flex items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">Tambah Tugas</a>
+                    <a href="{{ route('admin.tugas.create') }}" class="inline-flex items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">Tambah Tugas</a>
                     <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-100">Kembali ke Dashboard</a>
                 </div>
             </div>
@@ -26,7 +26,7 @@
                         <button type="submit" class="inline-flex items-center justify-center rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700">Cari</button>
                     </form>
 
-                    <form id="bulk-delete-form-tasks" method="POST" action="{{ route('admin.tasks.bulk-destroy') }}" class="flex flex-col gap-2 sm:flex-row sm:items-center">
+                    <form id="bulk-delete-form-tasks" method="POST" action="{{ route('admin.tugas.bulk-destroy') }}" class="flex flex-col gap-2 sm:flex-row sm:items-center">
                         @csrf
                         <div class="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-600">
                             <span id="bulk-selected-count-tasks">0</span>
@@ -156,7 +156,7 @@
                                         <td class="px-6 py-4 text-sm font-semibold text-slate-900">{{ $task->nilai_maksimal }}</td>
                                         <td class="px-6 py-4 text-right">
                                             <div class="flex justify-end gap-2">
-                                                <a href="{{ route('admin.tasks.edit', $task) }}" class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50">Edit</a>
+                                                <a href="{{ route('admin.tugas.edit', $task) }}" class="inline-flex items-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm hover:bg-slate-50">Edit</a>
                                             </div>
                                         </td>
                                     </tr>

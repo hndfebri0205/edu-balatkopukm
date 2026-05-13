@@ -19,7 +19,7 @@ class AnnouncementController extends Controller
             ? Announcement::with('targetedUsers')->findOrFail($request->integer('edit'))
             : null;
 
-        return view('admin.announcements', [
+        return view('admin.pengumuman.announcements', [
             'announcements' => Announcement::with(['creator', 'targetedUsers'])->latest()->get(),
             'editingAnnouncement' => $editingAnnouncement,
             'users' => User::orderBy('name')->get(),

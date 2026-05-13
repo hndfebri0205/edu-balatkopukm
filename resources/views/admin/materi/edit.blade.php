@@ -7,7 +7,7 @@
                     <h1 class="text-2xl font-bold text-slate-900">Edit Materi</h1>
                     <p class="mt-1 text-sm text-slate-500">Ubah detail materi.</p>
                 </div>
-                <a href="{{ route('admin.materials.index') }}" class="inline-flex items-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-100">Kembali</a>
+                <a href="{{ route('admin.materi.index') }}" class="inline-flex items-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-100">Kembali</a>
             </div>
 
             @if ($errors->any())
@@ -20,7 +20,7 @@
                 </div>
             @endif
 
-            <form action="{{ route('admin.materials.update', $material) }}" method="POST" enctype="multipart/form-data" class="rounded-xl bg-white p-6 shadow-sm">
+            <form action="{{ route('admin.materi.update', $material) }}" method="POST" enctype="multipart/form-data" class="rounded-xl bg-white p-6 shadow-sm">
                 @csrf
                 @method('PUT')
 
@@ -79,7 +79,7 @@
 
                 <div class="mt-6 flex justify-end gap-2">
                     <button type="submit" class="inline-flex items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">Simpan Perubahan</button>
-                    <form action="{{ route('admin.materials.destroy', $material) }}" method="POST" onsubmit="return confirm('Hapus materi ini?');">
+                    <form action="{{ route('admin.materi.destroy', $material) }}" method="POST" onsubmit="return confirm('Hapus materi ini?');">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="inline-flex items-center rounded-lg border border-rose-200 bg-white px-4 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50">Hapus</button>

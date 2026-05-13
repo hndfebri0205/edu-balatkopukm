@@ -10,7 +10,7 @@ use Illuminate\View\View;
 
 class PageController extends Controller
 {
-    public function landing(): View
+    public function welcome(): View
     {
         $stats = [
             'programs' => Program::count(),
@@ -19,7 +19,7 @@ class PageController extends Controller
             'participants' => User::where('role', 'peserta')->count(),
         ];
 
-        return view('landing', [
+        return view('welcome', [
             'stats' => $stats,
             'testimonials' => Testimonial::with('user')->latest()->limit(3)->get(),
         ]);

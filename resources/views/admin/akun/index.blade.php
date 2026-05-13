@@ -26,11 +26,11 @@
                         <p class="text-sm text-slate-500">Semua field wajib diisi kecuali yang opsional.</p>
                     </div>
                     @if ($editingUser)
-                        <a href="{{ route('admin.users.index') }}" class="text-sm font-semibold text-blue-600 hover:text-blue-700">Batal edit</a>
+                        <a href="{{ route('admin.akun.index') }}" class="text-sm font-semibold text-blue-600 hover:text-blue-700">Batal edit</a>
                     @endif
                 </div>
 
-                <form method="POST" action="{{ $editingUser ? route('admin.users.update', $editingUser) : route('admin.users.store') }}" enctype="multipart/form-data" class="grid gap-4 md:grid-cols-2">
+                <form method="POST" action="{{ $editingUser ? route('admin.akun.update', $editingUser) : route('admin.akun.store') }}" enctype="multipart/form-data" class="grid gap-4 md:grid-cols-2">
                     @csrf
                     @if ($editingUser)
                         @method('PUT')
@@ -117,7 +117,7 @@
                 </form>
 
                 @if ($editingUser)
-                    <form method="POST" action="{{ route('admin.users.reset-password', $editingUser) }}" class="mt-4 flex justify-end">
+                    <form method="POST" action="{{ route('admin.akun.reset-password', $editingUser) }}" class="mt-4 flex justify-end">
                         @csrf
                         <button type="submit" class="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-700 hover:bg-amber-100">Reset Password</button>
                     </form>
@@ -165,12 +165,12 @@
                                 <td class="px-6 py-4 text-slate-600">{{ $user->instansi ?: '-' }}</td>
                                 <td class="px-6 py-4 text-right">
                                     <div class="flex justify-end gap-2">
-                                        <a href="{{ route('admin.users.index', ['edit' => $user->id]) }}" class="rounded-lg border border-blue-200 px-3 py-1.5 text-sm font-semibold text-blue-700 hover:bg-blue-50">Edit</a>
-                                        <form method="POST" action="{{ route('admin.users.reset-password', $user) }}">
+                                        <a href="{{ route('admin.akun.index', ['edit' => $user->id]) }}" class="rounded-lg border border-blue-200 px-3 py-1.5 text-sm font-semibold text-blue-700 hover:bg-blue-50">Edit</a>
+                                        <form method="POST" action="{{ route('admin.akun.reset-password', $user) }}">
                                             @csrf
                                             <button type="submit" class="rounded-lg border border-amber-200 px-3 py-1.5 text-sm font-semibold text-amber-700 hover:bg-amber-50">Reset</button>
                                         </form>
-                                        <form method="POST" action="{{ route('admin.users.destroy', $user) }}" onsubmit="return confirm('Hapus akun ini?')">
+                                        <form method="POST" action="{{ route('admin.akun.destroy', $user) }}" onsubmit="return confirm('Hapus akun ini?')">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="rounded-lg border border-rose-200 px-3 py-1.5 text-sm font-semibold text-rose-700 hover:bg-rose-50">Hapus</button>

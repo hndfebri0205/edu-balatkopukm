@@ -18,7 +18,7 @@ class UserController extends Controller
     {
         $editingUser = $request->integer('edit') ? User::findOrFail($request->integer('edit')) : null;
 
-        return view('admin.users', [
+        return view('admin.akun.index', [
             'users' => User::latest()->get(),
             'editingUser' => $editingUser,
         ]);
