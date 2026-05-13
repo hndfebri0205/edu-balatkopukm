@@ -60,7 +60,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         Route::get('kelas', [AdminKelasController::class, 'index'])->name('kelas.index');
         Route::get('kelas/create', [AdminKelasController::class, 'create'])->name('kelas.create');
+        Route::get('kelas/{kelas}', [AdminKelasController::class, 'show'])->name('kelas.show');
         Route::post('kelas', [AdminKelasController::class, 'store'])->name('kelas.store');
+        Route::post('kelas/{kelas}/materi', [AdminKelasController::class, 'storeMateri'])->name('kelas.materi.store');
+        Route::post('kelas/{kelas}/tugas', [AdminKelasController::class, 'storeTugas'])->name('kelas.tugas.store');
+        Route::post('kelas/{kelas}/quiz', [AdminKelasController::class, 'storeQuiz'])->name('kelas.quiz.store');
+        Route::post('kelas/{kelas}/diskusi', [AdminKelasController::class, 'storeDiskusi'])->name('kelas.diskusi.store');
+        Route::get('kelas/{kelas}/tugas/{tugas}', [AdminKelasController::class, 'showTugas'])->name('kelas.tugas.show');
+        Route::put('kelas/{kelas}/tugas/{tugas}/submissions/{submission}', [AdminKelasController::class, 'gradeTugasSubmission'])->name('kelas.tugas.submissions.grade');
+
+        Route::put('kelas/{kelas}/materi/{materi}', [AdminKelasController::class, 'updateMateri'])->name('kelas.materi.update');
+        Route::delete('kelas/{kelas}/materi/{materi}', [AdminKelasController::class, 'destroyMateri'])->name('kelas.materi.destroy');
+        Route::put('kelas/{kelas}/tugas/{tugas}', [AdminKelasController::class, 'updateTugas'])->name('kelas.tugas.update');
+        Route::delete('kelas/{kelas}/tugas/{tugas}', [AdminKelasController::class, 'destroyTugas'])->name('kelas.tugas.destroy');
         Route::put('kelas/{kelas}', [AdminKelasController::class, 'update'])->name('kelas.update');
         Route::delete('kelas/{kelas}', [AdminKelasController::class, 'destroy'])->name('kelas.destroy');
 

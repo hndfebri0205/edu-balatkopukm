@@ -21,7 +21,7 @@
             <div class="flex justify-between items-center overflow-hidden rounded-none bg-gradient-to-r from-sky-700 to-sky-600 p-8 shadow-xl shadow-sky-400/20">
                 <div class="space-y-3 text-white">
                     <p class="text-xs font-semibold uppercase tracking-[0.32em] text-sky-200/80">Presensi</p>
-                    <h3 class="text-3xl font-bold">Lakukan Presensi dengan Selfie</h3>
+                    <h3 class="text-3xl font-bold">Silahkan Lakukan Presensi</h3>
                     <p class="max-w-2xl text-sm text-sky-100/90">Ambil foto selfie Anda untuk mencatat kehadiran di kelas. Pastikan wajah Anda terlihat jelas.</p>
                 </div>
             </div>
