@@ -33,16 +33,27 @@
         <div class="border-b border-slate-200 bg-white shadow-sm">
             <div class="mx-auto flex items-center justify-between max-w-7xl px-4 sm:px-6 md:px-8 lg:px-12">
                 <div class="flex gap-4 overflow-x-auto">
-                    <button @click="tab = 'konten'" :class="tab === 'konten' ? 'border-b-2 border-sky-600 text-sky-700' : 'text-slate-500 hover:text-slate-700'" class="px-4 py-4 text-sm font-semibold whitespace-nowrap">Konten Kursus</button>
+                    <button @click="tab = 'konten'" :class="tab === 'konten' ? 'border-b-2 border-sky-600 text-sky-700' : 'text-slate-500 hover:text-slate-700'" class="px-4 py-4 text-sm font-semibold whitespace-nowrap">Konten</button>
                     <button @click="tab = 'kelola'" :class="tab === 'kelola' ? 'border-b-2 border-sky-600 text-sky-700' : 'text-slate-500 hover:text-slate-700'" class="px-4 py-4 text-sm font-semibold whitespace-nowrap">Kelola &amp; Upload</button>
                     <button @click="tab = 'peserta'" :class="tab === 'peserta' ? 'border-b-2 border-sky-600 text-sky-700' : 'text-slate-500 hover:text-slate-700'" class="px-4 py-4 text-sm font-semibold whitespace-nowrap">Peserta ({{ $kelas->enrollments->count() }})</button>
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <button @click="tab = 'kelola'" class="hidden sm:inline-flex items-center gap-2 rounded bg-sky-600 px-3 py-2 text-sm font-semibold text-white hover:bg-sky-700">Tambah Materi</button>
-                    <button @click="tab = 'kelola'" class="hidden sm:inline-flex items-center gap-2 rounded bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-700">Tambah Tugas</button>
-                    <button @click="tab = 'kelola'" class="hidden sm:inline-flex items-center gap-2 rounded bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Tambah Quiz</button>
-                    <button @click="tab = 'peserta'" class="inline-flex items-center gap-2 rounded border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Kelola Peserta</button>
+                    <!-- Mobile icon buttons -->
+                    <div class="flex gap-2 sm:hidden">
+                        <button @click="tab = 'kelola'" aria-label="Tambah Materi" title="Tambah Materi" class="inline-flex items-center justify-center w-9 h-9 rounded bg-sky-600 text-white hover:bg-sky-700">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                        </button>
+                        <button @click="tab = 'kelola'" aria-label="Tambah Tugas" title="Tambah Tugas" class="inline-flex items-center justify-center w-9 h-9 rounded bg-emerald-600 text-white hover:bg-emerald-700">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m2 0a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.5a2 2 0 0 0-1.415.586L12 9l-1.085-1.414A2 2 0 0 0 9.5 7H6a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h2"/></svg>
+                        </button>
+                        <button @click="tab = 'kelola'" aria-label="Tambah Quiz" title="Tambah Quiz" class="inline-flex items-center justify-center w-9 h-9 rounded bg-indigo-600 text-white hover:bg-indigo-700">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6M12 9v6M21 12a9 9 0 1 0-18 0 9 9 0 0 0 18 0z"/></svg>
+                        </button>
+                        <button @click="tab = 'peserta'" aria-label="Kelola Peserta" title="Kelola Peserta" class="inline-flex items-center justify-center w-9 h-9 rounded border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 0 0-4-4h-1M9 20H4v-2a4 4 0 0 1 4-4h1m8-4a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"/></svg>
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -72,567 +83,226 @@
                     @php
                         $materiPembelajaran = $kelas->materis->reject(fn ($materi) => str_starts_with(strtolower($materi->judul), 'diskusi:'))->values();
                         $diskusiKelas = $kelas->materis->filter(fn ($materi) => str_starts_with(strtolower($materi->judul), 'diskusi:'))->values();
+                        $pretests = $kelas->quizzes->where('tipe', 'pretest')->values();
+                        $posttests = $kelas->quizzes->where('tipe', 'posttest')->values();
                     @endphp
-                    <div class="h-auto bg-white py-8 sm:py-10 min-h-screen" x-data="{ refreshTimer: null }" x-init="refreshTimer = setInterval(() => window.location.reload(), 20000)">
-        <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
-
-            @if (session('status'))
-                <div class="rounded border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-                    {{ session('status') }}
-                </div>
-            @endif
-
-            @if (! ($materialAccess['can_access'] ?? true))
-                <div class="rounded border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-                    <p class="font-semibold">Materi Pembelajaran Terkunci</p>
-                    <p class="mt-1">{{ $materialAccess['reason'] ?? 'Silakan lakukan presensi terlebih dahulu pada section General di bawah agar dapat membuka materi.' }}</p>
-                </div>
-            @endif
-
-            @php
-                $pretests = $kelas->quizzes->where('tipe', 'pretest')->values();
-                $posttests = $kelas->quizzes->where('tipe', 'posttest')->values();
-            @endphp
-
-            <details class="group mb-5" open>
-                <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
-                    <div class="flex items-center gap-4">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5 transition-transform group-open:rotate-180 text-slate-500">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-                        </svg>
-                        <h2 class="text-xl font-medium tracking-tight">Presensi</h2>
-                    </div>
-                </summary>
-                
-                <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-5">
-                    
-                    <!-- Area Presensi -->
-                    @if ($attendanceSessions->isEmpty())
-                        <div class="text-sm text-slate-500 pl-11">Belum ada sesi presensi untuk kelas ini.</div>
-                    @else
-                        @foreach ($attendanceSessions as $session)
-                            @php
-                                $record = $session->details->first();
-                            @endphp
-                            <div class="flex items-start gap-4 p-2 transition hover:bg-slate-50 rounded-md">
-                                <div class="bg-emerald-100 text-emerald-600 p-2.5 rounded shadow-sm shrink-0">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-6h.008v.008H12v-.008ZM12 15h.008v.008H12V15Zm0 2.25h.008v.008H12v-.008ZM9.75 15h.008v.008H9.75V15Zm0 2.25h.008v.008H9.75v-.008ZM7.5 15h.008v.008H7.5V15Zm0 2.25h.008v.008H7.5v-.008Zm6.75-4.5h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V15Zm0 2.25h.008v.008h-.008v-.008Zm2.25-4.5h.008v.008H16.5v-.008Zm0 2.25h.008v.008H16.5V15Z" />
-                                    </svg>
-                                </div>
-                                <div class="flex-1 min-w-0 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between py-1">
-                                    <div>
-                                        <h3 class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">Pertemuan {{ $session->pertemuan }} · Daftar Hadir</h3>
-                                        <p class="text-sm font-semibold text-slate-600 mt-1">
-                                            Status: <span class="font-normal">{{ $record?->submitted_at ? 'Sudah Presensi' : 'Belum melakukan presensi pada sesi ini.' }}</span>
-                                        </p>
-                                        <p class="text-xs text-slate-500 mt-0.5">Waktu sesi: {{ $session->mulai?->format('d M Y H:i') ?? '-' }}</p>
+                    <div class="h-auto bg-white py-8 sm:py-10 min-h-screen">
+                        <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">                            
+                            <!-- Presensi -->
+                            <details class="group mb-5" open>
+                                <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
+                                    <div class="flex items-center gap-4">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5 transition-transform group-open:rotate-180 text-slate-500">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                                        </svg>
+                                        <h2 class="text-xl font-medium tracking-tight">Presensi</h2>
                                     </div>
-
-                                    @if (! $record?->submitted_at)
-                                        <div class="mt-2 sm:mt-0">
-                                            <form method="POST" action="{{ route('peserta.absensi.store') }}">
-                                                @csrf
-                                                <input type="hidden" name="absensi_id" value="{{ $session->id }}">
-                                                <button type="submit" class="border border-slate-300 bg-white px-4 py-1.5 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 whitespace-nowrap">
-                                                    Saya Hadir
-                                                </button>
-                                            </form>
-                                        </div>
-                                    @endif
-                                </div>
-                            </div>
-                        @endforeach
-                    @endif
-                </div>
-            </details> 
-
-            <!-- pretest -->
-            <details class="group mb-5" open>
-                <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
-                    <div class="flex items-center gap-4">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5 transition-transform group-open:rotate-180 text-slate-500">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-                        </svg>
-                        <h2 class="text-xl font-medium tracking-tight">Pretest</h2>
-                    </div>
-                </summary>
-                <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-5">
-                    @if ($pretests->isEmpty())
-                        <div class="text-sm text-slate-500 pl-11">Tidak ada Pretest.</div>
-                    @else
-                        @foreach ($pretests as $quiz)
-                            <div class="flex items-start gap-4 p-2 transition hover:bg-slate-50 rounded-md">
-                                <div class="bg-orange-100 text-orange-500 p-2.5 rounded shadow-sm shrink-0">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.75v10.5m0 0L8.25 13.5M12 17.25l3.75-3.75M6.75 19.5h10.5a2.25 2.25 0 0 0 2.25-2.25V6.75a2.25 2.25 0 0 0-2.25-2.25H6.75A2.25 2.25 0 0 0 4.5 6.75v10.5a2.25 2.25 0 0 0 2.25 2.25Z" />
-                                    </svg>
-                                </div>
-                                <div class="flex-1 py-1">
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <h3 class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">{{ $quiz->judul }}</h3>
-                                        <span class="inline-flex items-center rounded-full bg-orange-100 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-orange-700">Pretest</span>
-                                    </div>
-                                    @if ($quiz->deskripsi)
-                                        <p class="text-sm text-slate-600 mt-1 line-clamp-2">{{ $quiz->deskripsi }}</p>
-                                    @endif
-                                    <p class="text-[11px] text-slate-500 mt-0.5">Durasi: {{ $quiz->waktu_pengerjaan }} menit · Nilai maks: {{ $quiz->nilai_maksimal }} · Status: {{ ucfirst($quiz->status) }}</p>
-                                </div>
-                            </div>
-                        @endforeach
-                    @endif
-                </div>
-            </details>
-
-            <!-- Pembelajaran mandiri -->
-            <details class="group mb-5" open>
-                <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
-                    <div class="flex items-center gap-4">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5 transition-transform group-open:rotate-180 text-slate-500">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-                        </svg>
-                        <h2 class="text-xl font-medium tracking-tight">Pembelajaran Mandiri</h2>
-                    </div>
-                </summary>
-
-                <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-4">
-                    @if ($materiPembelajaran->isEmpty())
-                        <div class="text-sm text-slate-500 pl-11">Tidak ada referensi maupun materi yang diunggah.</div>
-                    @else
-                        @foreach ($materiPembelajaran->sortBy('pertemuan') as $materi)
-                            @php
-                                $canAccess = $materialAccessService->canAccessMaterialByPertemuan(auth()->user(), $materi, $kelas);
-                                
-                                // Determine icon and color based on material type
-                                $iconConfig = [
-                                    'pdf' => ['bg' => 'bg-blue-100', 'text' => 'text-blue-600', 'icon' => 'M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z'],
-                                    'ppt' => ['bg' => 'bg-orange-100', 'text' => 'text-orange-600', 'icon' => 'M2.25 7.125C2.25 6.504 2.754 6 3.375 6h6.375c.621 0 1.125.504 1.125 1.125v3.75c0 .621-.504 1.125-1.125 1.125H3.375c-.621 0-1.125-.504-1.125-1.125v-3.75zm0 9.75c0-.621.504-1.125 1.125-1.125h6.375c.621 0 1.125.504 1.125 1.125v3.75c0 .621-.504 1.125-1.125 1.125H3.375c-.621 0-1.125-.504-1.125-1.125v-3.75zm11.25-9.75c0-.621.504-1.125 1.125-1.125h6.375c.621 0 1.125.504 1.125 1.125v3.75c0 .621-.504 1.125-1.125 1.125h-6.375c-.621 0-1.125-.504-1.125-1.125v-3.75zm0 9.75c0-.621.504-1.125 1.125-1.125h6.375c.621 0 1.125.504 1.125 1.125v3.75c0 .621-.504 1.125-1.125 1.125h-6.375c-.621 0-1.125-.504-1.125-1.125v-3.75Z'],
-                                    'video' => ['bg' => 'bg-red-100', 'text' => 'text-red-600', 'icon' => 'M27 6.75C27 5.505 25.995 4.5 24.75 4.5h-21C2.505 4.5 1.5 5.505 1.5 6.75v12c0 1.245 1.005 2.25 2.25 2.25h21c1.245 0 2.25-1.005 2.25-2.25v-12zm-9 6l-6-4.5v9l6-4.5z'],
-                                    'artikel' => ['bg' => 'bg-cyan-100', 'text' => 'text-cyan-600', 'icon' => 'M12 6.253v13m0-13C6.504 6.232 2.118 7.924 2.118 10.319c0 2.396 4.386 4.088 9.882 4.088.9 0 1.769-.066 2.646-.15m0-13c5.496.019 9.882 1.711 9.882 4.088 0 2.376-4.386 4.066-9.882 4.088m.006 5.501c.934.074 1.851.123 2.75.12 5.384 0 9.748-1.595 9.748-3.565 0-2.834-4.716-5.181-10.423-5.181-.243 0-.484.015-.722.04m0 0c-.263-.015-.526-.023-.79-.023C6.36 16.5 2.25 18.82 2.25 21.5c0 3.5 3.612 6.5 8.25 6.5 3.263 0 6.06-1.765 7.346-4.245.673-1.542.972-3.2.972-4.991 0-.188-.007-.375-.022-.56m-4.194-11.604a23.848 23.848 0 003.909 4.882m-7.381 0a23.847 23.847 0 00-4.167-4.604'],
-                                    'link' => ['bg' => 'bg-green-100', 'text' => 'text-green-600', 'icon' => 'M13.19 8.688a4.5 4.5 0 0 1 8.436 0l-3.77 2.192a2.25 2.25 0 0 0-1.897-1.03 2.25 2.25 0 0 0-1.897 1.03l-3.872-2.192zm0 7.776l3.872 2.192a2.25 2.25 0 0 0 1.897 1.03 2.25 2.25 0 0 0 1.897-1.03l3.77 2.192a4.5 4.5 0 0 1-8.436 0zM9.06 9.47l-.47.47a2.25 2.25 0 1 0 3.182 3.182l1.414-1.415M9.172 16.172a4.5 4.5 0 0 1 6.364-6.364l1.414 1.414a7.5 7.5 0 1 1-10.606 0L9.172 9.172zm9.9-3.536a2.25 2.25 0 1 0-3.182-3.182m0 0l-1.414 1.414M15.75 9.75h6m-6 3h6'],
-                                ];
-                                
-                                $currentConfig = $iconConfig[$materi->tipe] ?? $iconConfig['artikel'];
-                            @endphp
-                            
-                            @if ($canAccess)
-                                <!-- Accessible Material Card -->
-                                <div class="mb-4">
-                                    <div class="flex items-start gap-4 p-2 transition hover:bg-slate-50 rounded-md">
-                                        <div class="{{ $currentConfig['bg'] }} {{ $currentConfig['text'] }} p-2.5 rounded shadow-sm shrink-0">
-                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="{{ $currentConfig['icon'] }}" />
-                                            </svg>
-                                        </div>
-                                        <div class="flex-1 py-1">
-                                            <h3 class="text-blue-800 text-base font-semibold leading-tight">{{ $materi->judul }}</h3>
-                                            @if(trim($materi->isi))
-                                                <p class="text-sm text-slate-600 mt-1 line-clamp-2">{{ $materi->isi }}</p>
-                                            @endif
-                                            <p class="text-[11px] text-slate-500 mt-0.5">Pertemuan {{ $materi->pertemuan }} · Tipe: {{ ucfirst($materi->tipe) }}</p>
-                                        </div>
-                                    </div>
-
-                                    <!-- Tampilan Embedded File di bawah card -->
-                                    @if ($materi->file)
-                                        @php
-                                            $fileUrl = asset('storage/' . $materi->file);
-                                            $extension = strtolower(pathinfo($materi->file, PATHINFO_EXTENSION));
-                                        @endphp
-                                        <div class="ml-14 mt-2 overflow-hidden rounded-md border border-slate-200 bg-slate-100 shadow-sm relative">
-                                            @if(in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp']))
-                                                <!-- Menampilkan jika berupa Gambar -->
-                                                <img src="{{ $fileUrl }}" alt="{{ $materi->judul }}" class="w-full h-auto max-h-96 object-contain">
-                                            @elseif(in_array($extension, ['mp4', 'webm', 'ogg']))
-                                                <!-- Menampilkan jika berupa Video -->
-                                                <video controls class="w-full h-auto max-h-96 bg-black">
-                                                    <source src="{{ $fileUrl }}" type="video/{{ $extension == 'mp4' ? 'mp4' : ($extension == 'webm' ? 'webm' : 'ogg') }}">
-                                                    Browser Anda tidak mendukung video HTML5.
-                                                </video>
-                                            @elseif($extension == 'pdf')
-                                                <!-- Menampilkan PDF Iframe Viewer -->
-                                                <iframe src="{{ $fileUrl }}" class="w-full h-96 border-0" title="{{ $materi->judul }}"></iframe>
-                                            @else
-                                                <!-- Fallback: Untuk Dokumen lain dsb -->
-                                                <div class="flex flex-col items-center justify-center p-8 text-slate-500 gap-3">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-12 text-indigo-300">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+                                </summary>
+                                <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-5">
+                                    @if ($kelas->absensis->isEmpty())
+                                        <div class="text-sm text-slate-500 pl-11">Belum ada sesi presensi untuk kelas ini.</div>
+                                    @else
+                                        @foreach ($kelas->absensis as $session)
+                                            <div class="flex items-start gap-4 p-2 transition hover:bg-slate-50 rounded-md">
+                                                <div class="bg-emerald-100 text-emerald-600 p-2.5 rounded shadow-sm shrink-0">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-6h.008v.008H12v-.008ZM12 15h.008v.008H12V15Zm0 2.25h.008v.008H12v-.008ZM9.75 15h.008v.008H9.75V15Zm0 2.25h.008v.008H9.75v-.008ZM7.5 15h.008v.008H7.5V15Zm0 2.25h.008v.008H7.5v-.008Zm6.75-4.5h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V15Zm0 2.25h.008v.008h-.008v-.008Zm2.25-4.5h.008v.008H16.5v-.008Zm0 2.25h.008v.008H16.5V15Z" />
                                                     </svg>
-                                                    <p class="text-sm font-medium">Format file ini membutuhkan aplikasi eksternal</p>
-                                                    <a href="{{ $fileUrl }}" target="_blank" class="inline-flex items-center justify-center rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700">
-                                                        Unduh {{ strtoupper($extension) }}
-                                                    </a>
                                                 </div>
-                                            @endif
-                                        </div>
-                                        
-                                        <div class="ml-14 mt-2 text-left">
-                                            <a href="{{ $fileUrl }}" target="_blank" download class="text-xs font-medium text-blue-600 hover:text-blue-800 hover:underline">
-                                                Unduh file
-                                            </a>
-                                        </div>
+                                                <div class="flex-1 py-1">
+                                                    <h3 class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">Pertemuan {{ $session->pertemuan }} · Daftar Hadir</h3>
+                                                    <p class="text-[11px] text-slate-500 mt-0.5">Waktu sesi: {{ $session->mulai?->format('d M Y H:i') ?? '-' }}</p>
+                                                    <div class="mt-2">
+                                                        <a href="{{ route('mentor.absensi.show', $session) }}" class="text-xs text-sky-600 hover:text-sky-700 font-medium">Lihat Detail & Rekap</a>
+                                                    </div>
+                                                </div>
+                                                <div class="flex flex-col items-end gap-2 shrink-0 pt-1">
+                                                    <a href="{{ route('mentor.absensi.edit', $session) }}" class="text-xs font-medium text-sky-600 hover:text-sky-700">Edit</a>
+                                                    <form method="POST" action="{{ route('mentor.absensi.destroy', $session) }}" onsubmit="return confirm('Yakin ingin menghapus sesi presensi ini?');">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="text-xs font-medium text-rose-600 hover:text-rose-700">Hapus</button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        @endforeach
                                     @endif
                                 </div>
-                            @else
-                                <!-- Locked Material Card -->
-                                <div class="mb-4">
-                                    <div class="flex items-start gap-4 p-3 rounded-md border border-amber-200 bg-amber-50">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6 text-amber-600 shrink-0 mt-0.5">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
-                                        </svg>
-                                        <div class="flex-1">
-                                            <h3 class="text-amber-900 text-base font-semibold">{{ $materi->judul }}</h3>
-                                            <p class="text-sm text-amber-800 mt-1">Materi Pertemuan {{ $materi->pertemuan }} Terkunci</p>
-                                            <p class="text-xs text-amber-700 mt-2">Lakukan presensi pada pertemuan {{ $materi->pertemuan }} terlebih dahulu untuk membuka materi ini.</p>
-                                            @if (!empty($accessiblePertemuan))
-                                                <p class="text-xs text-amber-600 mt-1">Anda sudah menyelesaikan presensi: {{ implode(', ', $accessiblePertemuan) }}</p>
-                                            @endif
-                                        </div>
-                                    </div>
-                                </div>
-                            @endif
-                        @endforeach
-                    @endif
-                </div>
-            </details>
+                            </details>
 
-            <!-- Post Test -->
-            <details class="group mb-5" open>
-                <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
-                    <div class="flex items-center gap-4">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5 transition-transform group-open:rotate-180 text-slate-500">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-                        </svg>
-                        <h2 class="text-xl font-medium tracking-tight">Post Test</h2>
-                    </div>
-                </summary>
-                <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-5">
-                    @if ($posttests->isEmpty())
-                        <div class="text-sm text-slate-500 pl-11">Tidak ada Post Test.</div>
-                    @else
-                        @foreach ($posttests as $quiz)
-                            <div class="flex items-start gap-4 p-2 transition hover:bg-slate-50 rounded-md">
-                                <div class="bg-violet-100 text-violet-600 p-2.5 rounded shadow-sm shrink-0">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-file-text" viewBox="0 0 16 16">
-                                        <path d="M5 4a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1zm-.5 2.5A.5.5 0 0 1 5 6h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5M5 8a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1zm0 2a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1z"/>
-                                        <path d="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm10-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1"/>
-                                    </svg>
-                                </div>
-                                <div class="flex-1 py-1">
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <h3 class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">{{ $quiz->judul }}</h3>
+                            <!-- Pretest -->
+                            <details class="group mb-5" open>
+                                <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
+                                    <div class="flex items-center gap-4">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5 transition-transform group-open:rotate-180 text-slate-500">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                                        </svg>
+                                        <h2 class="text-xl font-medium tracking-tight">Pretest</h2>
                                     </div>
-                                    <span class="inline-flex items-center px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">Post Test</span>
-                                    @if ($quiz->deskripsi)
-                                        <p class="text-sm text-slate-600 mt-1 line-clamp-2">{{ $quiz->deskripsi }}</p>
+                                </summary>
+                                <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-5">
+                                    @if ($pretests->isEmpty())
+                                        <div class="text-sm text-slate-500 pl-11">Tidak ada Pretest.</div>
+                                    @else
+                                        @foreach ($pretests as $quiz)
+                                            <div x-data="{ editing: false }" class="rounded-md p-2 transition hover:bg-slate-50">
+                                                <div x-show="!editing" class="flex items-start gap-4">
+                                                    <div class="bg-orange-100 text-orange-500 p-2.5 rounded shadow-sm shrink-0">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-file-text" viewBox="0 0 16 16">
+                                                            <path d="M5 4a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1zm-.5 2.5A.5.5 0 0 1 5 6h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5M5 8a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1zm0 2a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1z"/>
+                                                            <path d="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm10-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1"/>
+                                                        </svg>
+                                                    </div>
+                                                    <div class="flex-1 py-1">
+                                                        <div class="flex flex-wrap items-center gap-2">
+                                                            <h3 class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">{{ $quiz->judul }}</h3>
+                                                            <span class="inline-flex items-center rounded-full bg-orange-100 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-orange-700">Pretest</span>
+                                                        </div>
+                                                        @if ($quiz->deskripsi)
+                                                            <p class="text-sm text-slate-600 mt-1 line-clamp-2">{{ $quiz->deskripsi }}</p>
+                                                        @endif
+                                                        <p class="text-[11px] text-slate-500 mt-0.5">Durasi: {{ $quiz->waktu_pengerjaan }} menit · Nilai maks: {{ $quiz->nilai_maksimal }} · Status: {{ ucfirst($quiz->status) }}</p>
+                                                    </div>
+                                                    <div class="flex flex-col items-end gap-2 shrink-0 pt-1">
+                                                        <button @click="editing = true" class="text-xs font-medium text-sky-600 hover:text-sky-700">Edit</button>
+                                                        <form method="POST" action="{{ route('mentor.kelas.quiz.destroy', [$kelas, $quiz]) }}" onsubmit="return confirm('Yakin ingin menghapus quiz ini?');">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <button type="submit" class="text-xs font-medium text-rose-600 hover:text-rose-700">Hapus</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+
+                                                <div x-show="editing" style="display: none;" class="mt-3 rounded-md border border-slate-200 bg-slate-50 p-4">
+                                                    <form method="POST" action="{{ route('mentor.kelas.quiz.update', [$kelas, $quiz]) }}" class="grid gap-3">
+                                                        @csrf
+                                                        @method('PUT')
+                                                        <input type="text" name="judul" value="{{ $quiz->judul }}" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                                        <textarea name="deskripsi" rows="3" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500">{{ $quiz->deskripsi }}</textarea>
+                                                        <div class="grid gap-3 sm:grid-cols-2">
+                                                            <select name="tipe" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                                                <option value="pretest" {{ $quiz->tipe === 'pretest' ? 'selected' : '' }}>Pretest</option>
+                                                                <option value="posttest" {{ $quiz->tipe === 'posttest' ? 'selected' : '' }}>Post Test</option>
+                                                            </select>
+                                                            <select name="status" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                                                <option value="draft" {{ $quiz->status === 'draft' ? 'selected' : '' }}>Draft</option>
+                                                                <option value="aktif" {{ $quiz->status === 'aktif' ? 'selected' : '' }}>Aktif</option>
+                                                                <option value="selesai" {{ $quiz->status === 'selesai' ? 'selected' : '' }}>Selesai</option>
+                                                            </select>
+                                                        </div>
+                                                        <div class="grid gap-3 sm:grid-cols-2">
+                                                            <input type="number" name="waktu_pengerjaan" min="5" max="300" value="{{ $quiz->waktu_pengerjaan }}" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                                            <input type="number" name="nilai_maksimal" min="1" max="1000" value="{{ $quiz->nilai_maksimal }}" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                                        </div>
+                                                        <div class="grid gap-3 sm:grid-cols-2">
+                                                            <input type="datetime-local" name="mulai" value="{{ $quiz->mulai?->format('Y-m-d\\TH:i') }}" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500">
+                                                            <input type="datetime-local" name="selesai" value="{{ $quiz->selesai?->format('Y-m-d\\TH:i') }}" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500">
+                                                        </div>
+                                                        <div class="flex justify-end gap-2 pt-2">
+                                                            <button type="button" @click="editing = false" class="rounded bg-slate-100 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-200">Batal</button>
+                                                            <button type="submit" class="rounded bg-sky-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-sky-700">Simpan Perubahan</button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        @endforeach
                                     @endif
-                                    <p class="text-[11px] text-slate-500 mt-0.5">Durasi: {{ $quiz->waktu_pengerjaan }} menit · Nilai maks: {{ $quiz->nilai_maksimal }} · Status: {{ ucfirst($quiz->status) }}</p>
                                 </div>
-                            </div>
-                        @endforeach
-                    @endif
-                </div>
-            </details>
+                            </details>
 
-            <!-- Diskusi -->
-            <details class="group mb-5" open>
-                <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
-                    <div class="flex items-center gap-4">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5 transition-transform group-open:rotate-180 text-slate-500">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-                        </svg>
-                        <h2 class="text-xl font-medium tracking-tight">Diskusi</h2>
-                    </div>
-                </summary>
-                <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-5">
-                    @if ($diskusiKelas->isEmpty())
-                        <div class="text-sm text-slate-500 pl-11">Tidak ada diskusi.</div>
-                    @else
-                        @foreach ($diskusiKelas as $diskusi)
-                            <div class="flex items-start gap-4 p-2 transition hover:bg-slate-50 rounded-md">
-                                <div class="bg-orange-100 text-orange-500 p-2.5 rounded shadow-sm shrink-0">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-                                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z" />
-                                    </svg>
-                                </div>
-                                <div class="flex-1 py-1">
-                                    <h3 class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">{{ str_replace('Diskusi: ', '', $diskusi->judul) }}</h3>
-                                    <p class="text-sm font-semibold text-slate-600 mt-1">Deskripsi: <span class="font-normal">{{ $diskusi->deskripsi }}</span></p>
-                                    <p class="text-[11px] text-slate-500 mt-0.5">Dibuat: {{ $diskusi->created_at?->format('l, d F Y, h:i A') ?? '-' }}</p>
-                                </div>
-                            </div>
-                        @endforeach
-                    @endif
-                </div>
-            </details>
-
-            <!-- Evaluasi -->
-            <details class="group mb-5" open>
-                <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
-                    <div class="flex items-center gap-4">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5 transition-transform group-open:rotate-180 text-slate-500">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-                        </svg>
-                        <h2 class="text-xl font-medium tracking-tight">Evaluasi</h2>
-                    </div>
-                </summary>
-                
-                <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-4">
-                    @if ($kelas->tugas->isEmpty())
-                        <div class="text-sm text-slate-500 pl-11">Tidak ada Evaluasi.</div>
-                    @else
-                        @foreach ($kelas->tugas as $tugas)
-                            @php $submission = $tugas->submissions->first(); @endphp
-                            <div class="flex items-start gap-4 p-2 transition hover:bg-slate-50 rounded-md">
-                                <div class="bg-orange-100 text-orange-600 p-2.5 rounded shadow-sm shrink-0">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
-                                    </svg>
-                                </div>
-                                <div class="flex-1 py-1">
-                                    <h3 class="text-blue-800 text-base font-semibold leading-tight">
-                                        <a href="{{ route('peserta.kelas.tugas.show', [$kelas, $tugas]) }}" class="hover:underline">{{ $tugas->judul }}</a>
-                                    </h3>
-                                    <p class="text-sm text-slate-600 mt-1 line-clamp-3">{{ $tugas->deskripsi }}</p>
-                                    
-                                    <div class="mt-2.5">
-                                        <p class="text-[11px] font-bold text-slate-700">Due: <span class="font-normal">{{ $tugas->deadline?->format('l, d F Y, h:i A') ?? '-' }}</span></p>
-                                        @if ($submission)
-                                            <p class="text-[11px] font-bold text-emerald-600 mt-1">Submitted: <span class="font-normal">Sudah dikumpulkan.</span></p>
-                                        @else
-                                            <p class="text-[11px] font-bold text-amber-600 mt-1">Status: <span class="font-normal">Belum dikumpulkan.</span></p>
-                                        @endif
-                                    </div>
-                                </div>
-                            </div>
-                        @endforeach
-                    @endif
-                </div>
-            </details>
-
-            <!-- Assignment Section -->
-            <details class="group mb-5" open>
-                <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
-                    <div class="flex items-center gap-4">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5 transition-transform group-open:rotate-180 text-slate-500">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-                        </svg>
-                        <h2 class="text-xl font-medium tracking-tight">Penugasan</h2>
-                    </div>
-                </summary>
-                
-                <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-4">
-                    @if ($kelas->tugas->isEmpty())
-                        <div class="text-sm text-slate-500 pl-11">Tidak ada tugas aktif di section ini.</div>
-                        @else
-                            @foreach ($kelas->tugas as $tugas)
-                                @php $submission = $tugas->submissions->first(); @endphp
-                                <div class="flex items-start gap-4 p-2 transition hover:bg-slate-50 rounded-md">
-                                    <div class="bg-orange-100 text-orange-600 p-2.5 rounded shadow-sm shrink-0">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                            <!-- Pembelajaran mandiri -->
+                            <details class="group mb-5" open>
+                                <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
+                                    <div class="flex items-center gap-4">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5 transition-transform group-open:rotate-180 text-slate-500">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
                                         </svg>
+                                        <h2 class="text-xl font-medium tracking-tight">Pembelajaran Mandiri</h2>
                                     </div>
-                                    <div class="flex-1 py-1">
-                                        <h3 class="text-blue-800 text-base font-semibold leading-tight">
-                                            <a href="{{ route('peserta.kelas.tugas.show', [$kelas, $tugas]) }}" class="hover:underline">{{ $tugas->judul }}</a>
-                                        </h3>
-                                        <p class="text-sm text-slate-600 mt-1 line-clamp-3">{{ $tugas->deskripsi }}</p>
-                                        
-                                        <div class="mt-2.5">
-                                            <p class="text-[11px] font-bold text-slate-700">Due: <span class="font-normal">{{ $tugas->deadline?->format('l, d F Y, h:i A') ?? '-' }}</span></p>
-                                            @if ($submission)
-                                                <p class="text-[11px] font-bold text-emerald-600 mt-1">Submitted: <span class="font-normal">Sudah dikumpulkan.</span></p>
-                                            @else
-                                                <p class="text-[11px] font-bold text-amber-600 mt-1">Status: <span class="font-normal">Belum dikumpulkan.</span></p>
-                                            @endif
-                                        </div>
-                                    </div>
-                                </div>
-                            @endforeach
-                    @endif
-                </div>
-                <hr class="border-slate-200 my-5">
-            </details>            
-        </div>
-    </div>
-                    <!-- General Section (Pengumuman/Diskusi) -->
-                    <details class="group mb-5" open>
-                        <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
-                            <div class="flex items-center gap-4">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5 transition-transform group-open:rotate-180 text-slate-500">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-                                </svg>
-                                <h2 class="text-xl font-medium tracking-tight">General</h2>
-                            </div>
-                        </summary>
-                        
-                        <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-5">
-                            <!-- Area Presensi -->
-                            @if ($kelas->absensis->isEmpty())
-                                <div class="text-sm text-slate-500 pl-11">Belum ada sesi presensi untuk kelas ini.</div>
-                            @else
-                                @foreach ($kelas->absensis as $session)
-                                    <div class="flex items-start gap-4 p-2 transition hover:bg-slate-50 rounded-md">
-                                        <div class="bg-emerald-100 text-emerald-600 p-2.5 rounded shadow-sm shrink-0">
-                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-6h.008v.008H12v-.008ZM12 15h.008v.008H12V15Zm0 2.25h.008v.008H12v-.008ZM9.75 15h.008v.008H9.75V15Zm0 2.25h.008v.008H9.75v-.008ZM7.5 15h.008v.008H7.5V15Zm0 2.25h.008v.008H7.5v-.008Zm6.75-4.5h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V15Zm0 2.25h.008v.008h-.008v-.008Zm2.25-4.5h.008v.008H16.5v-.008Zm0 2.25h.008v.008H16.5V15Z" />
-                                            </svg>
-                                        </div>
-                                        <div class="flex-1 py-1">
-                                            <h3 class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">Pertemuan {{ $session->pertemuan }} · Daftar Hadir</h3>
-                                            <p class="text-[11px] text-slate-500 mt-0.5">Waktu sesi: {{ $session->mulai?->format('d M Y H:i') ?? '-' }}</p>
-                                            <div class="mt-2">
-                                                <a href="{{ route('mentor.absensi.show', $session) }}" class="text-xs text-sky-600 hover:text-sky-700 font-medium">Lihat Detail & Rekap</a>
-                                            </div>
-                                        </div>
-                                    </div>
-                                @endforeach
-                            @endif
+                                </summary>
 
-                            <hr class="border-slate-100">
-
-                            @if ($diskusiKelas->isEmpty())
-                                <div class="text-sm text-slate-500 pl-11">Tidak ada diskusi general.</div>
-                            @else
-                                @foreach ($diskusiKelas as $diskusi)
-                                    <div x-data="{ editing: false }" class="p-2 transition hover:bg-slate-50 rounded-md">
-                                        <!-- View Mode -->
-                                        <div x-show="!editing" class="flex items-start gap-4">
-                                            <div class="bg-orange-100 text-orange-500 p-2.5 rounded shadow-sm shrink-0">
-                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z" />
-                                                </svg>
-                                            </div>
-                                            <div class="flex-1 py-1">
-                                                <h3 class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">{{ str_replace('Diskusi: ', '', $diskusi->judul) }}</h3>
-                                                <p class="text-sm font-semibold text-slate-600 mt-1">Deskripsi: <span class="font-normal">{{ $diskusi->deskripsi ?? $diskusi->isi }}</span></p>
-                                                <p class="text-[11px] text-slate-500 mt-0.5">Dibuat: {{ $diskusi->created_at?->format('l, d F Y, h:i A') ?? '-' }}</p>
-                                            </div>
-                                            <div class="flex flex-col items-end gap-2 shrink-0 pt-1">
-                                                <button @click="editing = true" class="text-xs text-sky-600 hover:text-sky-700 font-medium">Edit</button>
-                                                <form method="POST" action="{{ route('mentor.kelas.materi.destroy', [$kelas, $diskusi]) }}" onsubmit="return confirm('Yakin ingin menghapus diskusi ini?');">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="text-xs text-rose-600 hover:text-rose-700 font-medium">Hapus</button>
-                                                </form>
-                                            </div>
-                                        </div>
-
-                                        <!-- Edit Mode -->
-                                        <div x-show="editing" style="display: none;" class="bg-slate-100 p-4 rounded-md border border-slate-200 mt-2">
-                                            <form method="POST" action="{{ route('mentor.kelas.materi.update', [$kelas, $diskusi]) }}" class="grid gap-3">
-                                                @csrf
-                                                @method('PUT')
-                                                <input type="hidden" name="tipe" value="artikel">
-                                                <input type="text" name="judul" value="{{ $diskusi->judul }}" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                                <textarea name="isi" rows="3" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>{{ $diskusi->isi }}</textarea>
-                                                <input type="number" name="pertemuan" value="{{ $diskusi->pertemuan }}" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                                <div class="flex justify-end gap-2 pt-2">
-                                                    <button type="button" @click="editing = false" class="px-3 py-1.5 text-sm font-medium text-slate-600 hover:text-slate-800">Batal</button>
-                                                    <button type="submit" class="rounded bg-sky-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-sky-700">Simpan Perubahan</button>
-                                                </div>
-                                            </form>
-                                        </div>
-                                    </div>
-                                @endforeach
-                            @endif
-                        </div>
-                    </details>
-
-                    <!-- Pendahuluan Section (Materi) -->
-                    <details class="group mb-5" open>
-                        <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
-                            <div class="flex items-center gap-4">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5 transition-transform group-open:rotate-180 text-slate-500">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-                                </svg>
-                                <h2 class="text-xl font-medium tracking-tight">Pendahuluan (Materi Modul)</h2>
-                            </div>
-                        </summary>
-                        
-                        <div class="bg-white border-x border-[#f1f1f1] py-8 px-5 space-y-12">
-                            @if ($materiPembelajaran->isEmpty())
-                                <div class="text-sm text-slate-500 pl-11">Belum ada materi pembelajaran yang diunggah.</div>
-                            @else
-                                @foreach ($materiPembelajaran->sortBy('pertemuan') as $materi)
-                                    <div x-data="{ editing: false }" class="mb-10 text-center relative group/materi">
-                                        <!-- View Mode -->
-                                        <div x-show="!editing">
-                                            <!-- Action Buttons Absolute -->
-                                            <div class="absolute right-0 top-0 flex items-center gap-2 opacity-0 group-hover/materi:opacity-100 transition-opacity bg-white/80 p-2 rounded shadow-sm">
-                                                <button @click="editing = true" class="text-sm text-sky-600 hover:text-sky-700 font-medium px-2 border-r border-slate-300">Edit</button>
-                                                <form method="POST" action="{{ route('mentor.kelas.materi.destroy', [$kelas, $materi]) }}" onsubmit="return confirm('Yakin ingin menghapus materi ini?');">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="text-sm text-rose-600 hover:text-rose-700 font-medium px-2">Hapus</button>
-                                                </form>
-                                            </div>
-
-                                            <h3 class="mb-6 text-xl font-bold uppercase tracking-wide text-slate-800">
-                                                {{ $materi->judul }}
-                                            </h3>
-
-                                            @if(trim($materi->isi))
-                                                <div class="mx-auto mb-6 max-w-4xl text-base leading-relaxed text-slate-600 bg-slate-50 rounded-md p-4 shadow-sm text-left">
-                                                    {{ $materi->isi }}
-                                                </div>
-                                            @endif
-
+                                <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-4">
+                                    @if ($materiPembelajaran->isEmpty())
+                                        <div class="text-sm text-slate-500 pl-11">Tidak ada referensi maupun materi yang diunggah.</div>
+                                    @else
+                                        @foreach ($materiPembelajaran->sortBy('pertemuan') as $materi)
                                             @php
-                                                $fileUrl = $materi->file ? asset('storage/' . $materi->file) : null;
-                                                $extension = $materi->file ? strtolower(pathinfo($materi->file, PATHINFO_EXTENSION)) : null;
-                                                $youtubeVideoId = null;
-                                                $youtubeSource = trim((string) ($materi->url ?: $materi->isi));
-
-                                                if ($youtubeSource && preg_match('/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/', $youtubeSource, $matches)) {
-                                                    $youtubeVideoId = $matches[1];
-                                                }
+                                                // Determine icon and color based on material type
+                                                $iconConfig = [
+                                                    'pdf' => ['bg' => 'bg-blue-100', 'text' => 'text-blue-600', 'icon' => 'M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z'],
+                                                    'ppt' => ['bg' => 'bg-orange-100', 'text' => 'text-orange-600', 'icon' => 'M2.25 7.125C2.25 6.504 2.754 6 3.375 6h6.375c.621 0 1.125.504 1.125 1.125v3.75c0 .621-.504 1.125-1.125 1.125H3.375c-.621 0-1.125-.504-1.125-1.125v-3.75zm0 9.75c0-.621.504-1.125 1.125-1.125h6.375c.621 0 1.125.504 1.125 1.125v3.75c0 .621-.504 1.125-1.125 1.125H3.375c-.621 0-1.125-.504-1.125-1.125v-3.75zm11.25-9.75c0-.621.504-1.125 1.125-1.125h6.375c.621 0 1.125.504 1.125 1.125v3.75c0 .621-.504 1.125-1.125 1.125h-6.375c-.621 0-1.125-.504-1.125-1.125v-3.75zm0 9.75c0-.621.504-1.125 1.125-1.125h6.375c.621 0 1.125.504 1.125 1.125v3.75c0 .621-.504 1.125-1.125 1.125h-6.375c-.621 0-1.125-.504-1.125-1.125v-3.75Z'],
+                                                    'video' => ['bg' => 'bg-red-100', 'text' => 'text-red-600', 'icon' => 'M27 6.75C27 5.505 25.995 4.5 24.75 4.5h-21C2.505 4.5 1.5 5.505 1.5 6.75v12c0 1.245 1.005 2.25 2.25 2.25h21c1.245 0 2.25-1.005 2.25-2.25v-12zm-9 6l-6-4.5v9l6-4.5z'],
+                                                    'artikel' => ['bg' => 'bg-cyan-100', 'text' => 'text-cyan-600', 'icon' => 'M12 6.253v13m0-13C6.504 6.232 2.118 7.924 2.118 10.319c0 2.396 4.386 4.088 9.882 4.088.9 0 1.769-.066 2.646-.15m0-13c5.496.019 9.882 1.711 9.882 4.088 0 2.376-4.386 4.066-9.882 4.088m.006 5.501c.934.074 1.851.123 2.75.12 5.384 0 9.748-1.595 9.748-3.565 0-2.834-4.716-5.181-10.423-5.181-.243 0-.484.015-.722.04m0 0c-.263-.015-.526-.023-.79-.023C6.36 16.5 2.25 18.82 2.25 21.5c0 3.5 3.612 6.5 8.25 6.5 3.263 0 6.06-1.765 7.346-4.245.673-1.542.972-3.2.972-4.991 0-.188-.007-.375-.022-.56m-4.194-11.604a23.848 23.848 0 003.909 4.882m-7.381 0a23.847 23.847 0 00-4.167-4.604'],
+                                                    'link' => ['bg' => 'bg-green-100', 'text' => 'text-green-600', 'icon' => 'M13.19 8.688a4.5 4.5 0 0 1 8.436 0l-3.77 2.192a2.25 2.25 0 0 0-1.897-1.03 2.25 2.25 0 0 0-1.897 1.03l-3.872-2.192zm0 7.776l3.872 2.192a2.25 2.25 0 0 0 1.897 1.03 2.25 2.25 0 0 0 1.897-1.03l3.77 2.192a4.5 4.5 0 0 1-8.436 0zM9.06 9.47l-.47.47a2.25 2.25 0 1 0 3.182 3.182l1.414-1.415M9.172 16.172a4.5 4.5 0 0 1 6.364-6.364l1.414 1.414a7.5 7.5 0 1 1-10.606 0L9.172 9.172zm9.9-3.536a2.25 2.25 0 1 0-3.182-3.182m0 0l-1.414 1.414M15.75 9.75h6m-6 3h6'],
+                                                ];
+                                                $currentConfig = $iconConfig[$materi->tipe] ?? $iconConfig['artikel'];
                                             @endphp
-
-                                            @if ($youtubeVideoId)
-                                                <div class="mx-auto max-w-4xl overflow-hidden rounded-md border border-slate-200 bg-black shadow-sm">
-                                                    <iframe src="https://www.youtube.com/embed/{{ $youtubeVideoId }}" class="aspect-video w-full border-0" title="{{ $materi->judul }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-                                                </div>
-                                            @elseif ($materi->file)
-                                                <div class="mx-auto max-w-4xl overflow-hidden rounded-md border border-slate-200 bg-slate-100 shadow-sm relative">
-                                                    @if(in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp']))
-                                                        <img src="{{ $fileUrl }}" alt="{{ $materi->judul }}" class="w-full h-auto max-h-150 object-contain">
-                                                    @elseif(in_array($extension, ['mp4', 'webm', 'ogg']))
-                                                        <video controls class="w-full h-auto max-h-150 bg-black">
-                                                            <source src="{{ $fileUrl }}" type="video/{{ $extension == 'mp4' ? 'mp4' : ($extension == 'webm' ? 'webm' : 'ogg') }}">
-                                                        </video>
-                                                    @elseif($extension == 'pdf')
-                                                        <iframe src="{{ $fileUrl }}" class="w-full h-125 sm:h-150 border-0" title="{{ $materi->judul }}"></iframe>
-                                                    @elseif(in_array($extension, ['ppt', 'pptx']))
-                                                        <iframe src="https://view.officeapps.live.com/op/embed.aspx?src={{ urlencode($fileUrl) }}" class="w-full h-125 sm:h-150 border-0" title="{{ $materi->judul }}"></iframe>
-                                                        <div class="border-t border-slate-200 bg-white px-4 py-3 text-center text-xs text-slate-500">
-                                                            Jika preview tidak muncul, gunakan tombol buka file di bawah.
-                                                        </div>
-                                                    @else
-                                                        <div class="flex flex-col items-center justify-center p-12 text-slate-500 gap-4">
-                                                            <p class="text-sm font-medium">Format file ini membutuhkan aplikasi eksternal (Unduh untuk melihat).</p>
-                                                            <a href="{{ $fileUrl }}" target="_blank" class="inline-flex items-center justify-center rounded bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700">
-                                                                Unduh / Buka {{ strtoupper($extension) }}
-                                                            </a>
-                                                        </div>
-                                                    @endif
-                                                </div>
-                                            @elseif ($materi->url)
-                                                <div class="mx-auto max-w-4xl overflow-hidden rounded-md border border-slate-200 bg-white shadow-sm">
-                                                    <div class="border-b border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700">
-                                                        {{ $materi->url }}
+                                            <div class="mb-4">
+                                                <div class="flex items-start gap-4 p-2 transition hover:bg-slate-50 rounded-md">
+                                                    <div class="{{ $currentConfig['bg'] }} {{ $currentConfig['text'] }} p-2.5 rounded shadow-sm shrink-0">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" d="{{ $currentConfig['icon'] }}" />
+                                                        </svg>
                                                     </div>
-                                                    <div class="px-4 py-6 text-center text-sm text-slate-500">
-                                                        Tautan tersedia, tetapi tidak memiliki file untuk ditampilkan langsung.
-                                                        <div class="mt-3">
-                                                            <a href="{{ $materi->url }}" target="_blank" class="inline-flex items-center justify-center rounded bg-sky-600 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-700">Buka Tautan</a>
+                                                    <div class="flex-1 py-1">
+                                                        <h3 class="text-blue-800 text-base font-semibold leading-tight">{{ $materi->judul }}</h3>
+                                                        @if(trim($materi->isi))
+                                                            <p class="text-sm text-slate-600 mt-1 line-clamp-2">{{ $materi->isi }}</p>
+                                                        @endif
+                                                        <p class="text-[11px] text-slate-500 mt-0.5">Pertemuan {{ $materi->pertemuan }} · Tipe: {{ ucfirst($materi->tipe) }}</p>
+                                                    </div>
+                                                    <div class="flex flex-col items-end gap-2 shrink-0 pt-1">
+                                                        <div class="flex items-center gap-2">
+                                                            <button @click="editing = true" class="text-xs font-medium text-sky-600 hover:text-sky-700">Edit</button>
+                                                            <form method="POST" action="{{ route('mentor.kelas.materi.destroy', [$kelas, $materi]) }}" onsubmit="return confirm('Yakin ingin menghapus materi ini?');">
+                                                                @csrf
+                                                                @method('DELETE')
+                                                                <button type="submit" class="text-xs font-medium text-rose-600 hover:text-rose-700">Hapus</button>
+                                                            </form>
                                                         </div>
                                                     </div>
                                                 </div>
-                                            @endif
-                                        </div>
 
+                                                <!-- Tampilan Embedded File di bawah card -->
+                                                @if ($materi->file)
+                                                    @php
+                                                        $fileUrl = asset('storage/' . $materi->file);
+                                                        $extension = strtolower(pathinfo($materi->file, PATHINFO_EXTENSION));
+                                                    @endphp
+                                                    <div class="ml-14 mt-2 overflow-hidden rounded-md border border-slate-200 bg-slate-100 shadow-sm relative">
+                                                        @if(in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp']))
+                                                            <!-- Menampilkan jika berupa Gambar -->
+                                                            <img src="{{ $fileUrl }}" alt="{{ $materi->judul }}" class="w-full h-auto max-h-96 object-contain">
+                                                        @elseif(in_array($extension, ['mp4', 'webm', 'ogg']))
+                                                            <!-- Menampilkan jika berupa Video -->
+                                                            <video controls class="w-full h-auto max-h-96 bg-black">
+                                                                <source src="{{ $fileUrl }}" type="video/{{ $extension == 'mp4' ? 'mp4' : ($extension == 'webm' ? 'webm' : 'ogg') }}">
+                                                                Browser Anda tidak mendukung video HTML5.
+                                                            </video>
+                                                        @elseif($extension == 'pdf')
+                                                            <!-- Menampilkan PDF Iframe Viewer -->
+                                                            <iframe src="{{ $fileUrl }}" class="w-full h-96 border-0" title="{{ $materi->judul }}"></iframe>
+                                                        @else
+                                                            <!-- Fallback: Untuk Dokumen lain dsb -->
+                                                            <div class="flex flex-col items-center justify-center p-8 text-slate-500 gap-3">
+                                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-12 text-indigo-300">
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+                                                                </svg>
+                                                                <p class="text-sm font-medium">Format file ini membutuhkan aplikasi eksternal</p>
+                                                                <a href="{{ $fileUrl }}" target="_blank" class="inline-flex items-center justify-center rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700">
+                                                                    Unduh {{ strtoupper($extension) }}
+                                                                </a>
+                                                            </div>
+                                                        @endif
+                                                    </div>
+                                                    
+                                                    <div class="ml-14 mt-2 text-left">
+                                                        <a href="{{ $fileUrl }}" target="_blank" download class="text-xs font-medium text-blue-600 hover:text-blue-800 hover:underline">
+                                                            Unduh file
+                                                        </a>
+                                                    </div>
+                                                @endif
+                                            </div>
                                         <!-- Edit Mode -->
                                         <div x-show="editing" style="display: none;" class="bg-slate-50 p-6 rounded-md border border-slate-200 max-w-4xl mx-auto mt-4 text-left shadow-sm">
                                             <h4 class="text-lg font-semibold text-slate-800 mb-4 border-b pb-2">Edit Materi Pembelajaran</h4>
@@ -684,14 +354,248 @@
                                                 </div>
                                             </form>
                                         </div>
-                                    </div>
-                                    @if(!$loop->last)
-                                        <hr class="border-t border-slate-200 max-w-2xl mx-auto mb-10">
+                                        @endforeach
                                     @endif
-                                @endforeach
-                            @endif
+                                </div>
+                            </details>
+
+                            <!-- Post Test -->
+                            <details class="group mb-5" open>
+                                <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
+                                    <div class="flex items-center gap-4">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5 transition-transform group-open:rotate-180 text-slate-500">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                                        </svg>
+                                        <h2 class="text-xl font-medium tracking-tight">Post Test</h2>
+                                    </div>
+                                </summary>
+                                <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-5">
+                                    @if ($posttests->isEmpty())
+                                        <div class="text-sm text-slate-500 pl-11">Tidak ada Post Test.</div>
+                                    @else
+                                        @foreach ($posttests as $quiz)
+                                            <div x-data="{ editing: false }" class="rounded-md p-2 transition hover:bg-slate-50">
+                                                <div x-show="!editing" class="flex items-start gap-4">
+                                                    <div class="bg-violet-100 text-violet-600 p-2.5 rounded shadow-sm shrink-0">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-file-text" viewBox="0 0 16 16">
+                                                            <path d="M5 4a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1zm-.5 2.5A.5.5 0 0 1 5 6h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5M5 8a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1zm0 2a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1z"/>
+                                                            <path d="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm10-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1"/>
+                                                        </svg>
+                                                    </div>
+                                                    <div class="flex-1 py-1">
+                                                        <div class="flex flex-wrap items-center gap-2">
+                                                            <h3 class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">{{ $quiz->judul }}</h3>
+                                                        </div>
+                                                        <span class="inline-flex items-center px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">Post Test</span>
+                                                        @if ($quiz->deskripsi)
+                                                            <p class="text-sm text-slate-600 mt-1 line-clamp-2">{{ $quiz->deskripsi }}</p>
+                                                        @endif
+                                                        <p class="text-[11px] text-slate-500 mt-0.5">Durasi: {{ $quiz->waktu_pengerjaan }} menit · Nilai maks: {{ $quiz->nilai_maksimal }} · Status: {{ ucfirst($quiz->status) }}</p>
+                                                    </div>
+                                                    <div class="flex flex-col items-end gap-2 shrink-0 pt-1">
+                                                        <button @click="editing = true" class="text-xs font-medium text-sky-600 hover:text-sky-700">Edit</button>
+                                                        <form method="POST" action="{{ route('mentor.kelas.quiz.destroy', [$kelas, $quiz]) }}" onsubmit="return confirm('Yakin ingin menghapus quiz ini?');">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <button type="submit" class="text-xs font-medium text-rose-600 hover:text-rose-700">Hapus</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+
+                                                <div x-show="editing" style="display: none;" class="mt-3 rounded-md border border-slate-200 bg-slate-50 p-4">
+                                                    <form method="POST" action="{{ route('mentor.kelas.quiz.update', [$kelas, $quiz]) }}" class="grid gap-3">
+                                                        @csrf
+                                                        @method('PUT')
+                                                        <input type="text" name="judul" value="{{ $quiz->judul }}" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                                        <textarea name="deskripsi" rows="3" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500">{{ $quiz->deskripsi }}</textarea>
+                                                        <div class="grid gap-3 sm:grid-cols-2">
+                                                            <select name="tipe" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                                                <option value="pretest" {{ $quiz->tipe === 'pretest' ? 'selected' : '' }}>Pretest</option>
+                                                                <option value="posttest" {{ $quiz->tipe === 'posttest' ? 'selected' : '' }}>Post Test</option>
+                                                            </select>
+                                                            <select name="status" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                                                <option value="draft" {{ $quiz->status === 'draft' ? 'selected' : '' }}>Draft</option>
+                                                                <option value="aktif" {{ $quiz->status === 'aktif' ? 'selected' : '' }}>Aktif</option>
+                                                                <option value="selesai" {{ $quiz->status === 'selesai' ? 'selected' : '' }}>Selesai</option>
+                                                            </select>
+                                                        </div>
+                                                        <div class="grid gap-3 sm:grid-cols-2">
+                                                            <input type="number" name="waktu_pengerjaan" min="5" max="300" value="{{ $quiz->waktu_pengerjaan }}" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                                            <input type="number" name="nilai_maksimal" min="1" max="1000" value="{{ $quiz->nilai_maksimal }}" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                                        </div>
+                                                        <div class="grid gap-3 sm:grid-cols-2">
+                                                            <input type="datetime-local" name="mulai" value="{{ $quiz->mulai?->format('Y-m-d\\TH:i') }}" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500">
+                                                            <input type="datetime-local" name="selesai" value="{{ $quiz->selesai?->format('Y-m-d\\TH:i') }}" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500">
+                                                        </div>
+                                                        <div class="flex justify-end gap-2 pt-2">
+                                                            <button type="button" @click="editing = false" class="rounded bg-slate-100 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-200">Batal</button>
+                                                            <button type="submit" class="rounded bg-sky-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-sky-700">Simpan Perubahan</button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    @endif
+                                </div>
+                            </details>
+
+                            <!-- Diskusi -->
+                            <details class="group mb-5" open>
+                                <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
+                                    <div class="flex items-center gap-4">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5 transition-transform group-open:rotate-180 text-slate-500">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                                        </svg>
+                                        <h2 class="text-xl font-medium tracking-tight">Diskusi</h2>
+                                    </div>
+                                </summary>
+                                <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-5">
+                                    @if ($diskusiKelas->isEmpty())
+                                        <div class="text-sm text-slate-500 pl-11">Tidak ada diskusi general.</div>
+                                    @else
+                                        @foreach ($diskusiKelas as $diskusi)
+                                            <div x-data="{ editing: false }" class="p-2 transition hover:bg-slate-50 rounded-md">
+                                                <!-- View Mode -->
+                                                <div x-show="!editing" class="flex items-start gap-4">
+                                                    <div class="bg-orange-100 text-orange-500 p-2.5 rounded shadow-sm shrink-0">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z" />
+                                                        </svg>
+                                                    </div>
+                                                    <div class="flex-1 py-1">
+                                                        <h3 class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">{{ str_replace('Diskusi: ', '', $diskusi->judul) }}</h3>
+                                                        <p class="text-sm font-semibold text-slate-600 mt-1">Deskripsi: <span class="font-normal">{{ $diskusi->deskripsi ?? $diskusi->isi }}</span></p>
+                                                        <p class="text-[11px] text-slate-500 mt-0.5">Dibuat: {{ $diskusi->created_at?->format('l, d F Y, h:i A') ?? '-' }}</p>
+                                                    </div>
+                                                    <div class="flex flex-col items-end gap-2 shrink-0 pt-1">
+                                                        <button @click="editing = true" class="text-xs text-sky-600 hover:text-sky-700 font-medium">Edit</button>
+                                                        <form method="POST" action="{{ route('mentor.kelas.materi.destroy', [$kelas, $diskusi]) }}" onsubmit="return confirm('Yakin ingin menghapus diskusi ini?');">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <button type="submit" class="text-xs text-rose-600 hover:text-rose-700 font-medium">Hapus</button>
+                                                        </form>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Edit Mode -->
+                                                <div x-show="editing" style="display: none;" class="bg-slate-100 p-4 rounded-md border border-slate-200 mt-2">
+                                                    <form method="POST" action="{{ route('mentor.kelas.materi.update', [$kelas, $diskusi]) }}" class="grid gap-3">
+                                                        @csrf
+                                                        @method('PUT')
+                                                        <input type="hidden" name="tipe" value="artikel">
+                                                        <input type="text" name="judul" value="{{ $diskusi->judul }}" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                                        <textarea name="isi" rows="3" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>{{ $diskusi->isi }}</textarea>
+                                                        <input type="number" name="pertemuan" value="{{ $diskusi->pertemuan }}" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                                        <div class="flex justify-end gap-2 pt-2">
+                                                            <button type="button" @click="editing = false" class="px-3 py-1.5 text-sm font-medium text-slate-600 hover:text-slate-800">Batal</button>
+                                                            <button type="submit" class="rounded bg-sky-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-sky-700">Simpan Perubahan</button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    @endif
+                                </div>
+                            </details>
+
+                            <!-- Evaluasi -->
+                            <details class="group mb-5" open>
+                                <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
+                                    <div class="flex items-center gap-4">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5 transition-transform group-open:rotate-180 text-slate-500">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                                        </svg>
+                                        <h2 class="text-xl font-medium tracking-tight">Evaluasi</h2>
+                                    </div>
+                                </summary>
+                                
+                                <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-4">
+                                    @if ($kelas->tugas->isEmpty())
+                                        <div class="text-sm text-slate-500 pl-11">Tidak ada Evaluasi.</div>
+                                    @else
+                                        @foreach ($kelas->tugas as $tugas)
+                                            @php $submission = $tugas->submissions->first(); @endphp
+                                            <div class="flex items-start gap-4 p-2 transition hover:bg-slate-50 rounded-md">
+                                                <div class="bg-orange-100 text-orange-600 p-2.5 rounded shadow-sm shrink-0">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                                                    </svg>
+                                                </div>
+                                                <div class="flex-1 py-1">
+                                                    <h3 class="text-blue-800 text-base font-semibold leading-tight">
+                                                        <a href="{{ route('peserta.kelas.tugas.show', [$kelas, $tugas]) }}" class="hover:underline">{{ $tugas->judul }}</a>
+                                                    </h3>
+                                                    <p class="text-sm text-slate-600 mt-1 line-clamp-3">{{ $tugas->deskripsi }}</p>
+                                                    
+                                                    <div class="mt-2.5">
+                                                        <p class="text-[11px] font-bold text-slate-700">Due: <span class="font-normal">{{ $tugas->deadline?->format('l, d F Y, h:i A') ?? '-' }}</span></p>
+                                                        @if ($submission)
+                                                            <p class="text-[11px] font-bold text-emerald-600 mt-1">Submitted: <span class="font-normal">Sudah dikumpulkan.</span></p>
+                                                        @else
+                                                            <p class="text-[11px] font-bold text-amber-600 mt-1">Status: <span class="font-normal">Belum dikumpulkan.</span></p>
+                                                        @endif
+                                                    </div>
+                                                </div>
+                                                <div class="flex flex-col items-end gap-2 shrink-0 pt-1">
+                                                    <a href="#tugas-edit-{{ $tugas->id }}" class="text-xs font-medium text-sky-600 hover:text-sky-700">Edit</a>
+                                                    <form method="POST" action="{{ route('mentor.kelas.tugas.destroy', [$kelas, $tugas]) }}" onsubmit="return confirm('Yakin ingin menghapus tugas ini?');">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="text-xs font-medium text-rose-600 hover:text-rose-700">Hapus</button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    @endif
+                                </div>
+                            </details>
+
+                            <!-- Assignment Section -->
+                            <details class="group mb-5" open>
+                                <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
+                                    <div class="flex items-center gap-4">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5 transition-transform group-open:rotate-180 text-slate-500">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                                        </svg>
+                                        <h2 class="text-xl font-medium tracking-tight">Penugasan</h2>
+                                    </div>
+                                </summary>
+                                
+                                <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-4">
+                                    @if ($kelas->tugas->isEmpty())
+                                        <div class="text-sm text-slate-500 pl-11">Tidak ada tugas aktif di section ini.</div>
+                                        @else
+                                            @foreach ($kelas->tugas as $tugas)
+                                                @php $submission = $tugas->submissions->first(); @endphp
+                                                <div class="flex items-start gap-4 p-2 transition hover:bg-slate-50 rounded-md">
+                                                    <div class="bg-orange-100 text-orange-600 p-2.5 rounded shadow-sm shrink-0">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                                                        </svg>
+                                                    </div>
+                                                    <div class="flex-1 py-1">
+                                                        <h3 class="text-blue-800 text-base font-semibold leading-tight">
+                                                            <a href="{{ route('peserta.kelas.tugas.show', [$kelas, $tugas]) }}" class="hover:underline">{{ $tugas->judul }}</a>
+                                                        </h3>
+                                                        <p class="text-sm text-slate-600 mt-1 line-clamp-3">{{ $tugas->deskripsi }}</p>
+                                                        
+                                                        <div class="mt-2.5">
+                                                            <p class="text-[11px] font-bold text-slate-700">Due: <span class="font-normal">{{ $tugas->deadline?->format('l, d F Y, h:i A') ?? '-' }}</span></p>
+                                                            @if ($submission)
+                                                                <p class="text-[11px] font-bold text-emerald-600 mt-1">Submitted: <span class="font-normal">Sudah dikumpulkan.</span></p>
+                                                            @else
+                                                                <p class="text-[11px] font-bold text-amber-600 mt-1">Status: <span class="font-normal">Belum dikumpulkan.</span></p>
+                                                            @endif
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            @endforeach
+                                    @endif
+                                </div>
+                                <hr class="border-slate-200 my-5">
+                            </details>            
                         </div>
-                    </details>
+                    </div>
 
                     <!-- Tugas Section -->
                     <details class="group mb-5" open>
@@ -709,7 +613,7 @@
                                 <div class="text-sm text-slate-500 pl-11">Tidak ada modul tugas yang diberikan.</div>
                             @else
                                 @foreach ($kelas->tugas as $tugas)
-                                    <div x-data="{ editing: false }" class="transition border border-pink-200 bg-pink-50/30 rounded-md">
+                                    <div x-data="{ editing: false }" id="tugas-edit-{{ $tugas->id }}" class="transition border border-pink-200 bg-pink-50/30 rounded-md">
                                         <!-- View Mode -->
                                         <div x-show="!editing" class="flex flex-col sm:flex-row items-start gap-4 p-4">
                                             <div class="bg-pink-100 text-pink-600 p-2.5 rounded shadow-sm shrink-0">
@@ -815,7 +719,7 @@
                                 </div>
                                 <input type="file" name="file" class="rounded border border-slate-300 px-3 py-2 text-sm bg-white" accept=".pdf,.ppt,.pptx,.mp4,.mov,.avi,.wmv,.mkv">
                                 <p class="text-xs text-slate-500">Upload file untuk materi PDF, PPT, atau video.</p>
-                                <button type="submit" class="rounded bg-sky-600 px-4 py-2 mt-2 text-sm font-semibold text-white hover:bg-sky-700">Simpan Materi</button>
+                                <button type="submit" class="w-full sm:w-auto rounded bg-sky-600 px-4 py-2 mt-2 text-sm font-semibold text-white hover:bg-sky-700">Simpan Materi</button>
                             </form>
                         </article>
 
@@ -834,7 +738,7 @@
                                         <option value="selesai">Selesai</option>
                                     </select>
                                 </div>
-                                <button type="submit" class="rounded bg-sky-600 px-4 py-2 mt-2 text-sm font-semibold text-white hover:bg-sky-700">Simpan Tugas</button>
+                                <button type="submit" class="w-full sm:w-auto rounded bg-sky-600 px-4 py-2 mt-2 text-sm font-semibold text-white hover:bg-sky-700">Simpan Tugas</button>
                             </form>
                         </article>
 
@@ -845,7 +749,7 @@
                                 <input type="text" name="topik" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Topik diskusi" required>
                                 <textarea name="isi" rows="4" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Pertanyaan pemantik diskusi" required></textarea>
                                 <input type="number" name="pertemuan" min="1" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Pertemuan" required>
-                                <button type="submit" class="rounded bg-sky-600 px-4 py-2 mt-2 text-sm font-semibold text-white hover:bg-sky-700">Publikasikan Diskusi</button>
+                                <button type="submit" class="w-full sm:w-auto rounded bg-sky-600 px-4 py-2 mt-2 text-sm font-semibold text-white hover:bg-sky-700">Publikasikan Diskusi</button>
                             </form>
                         </article>
 
@@ -875,7 +779,7 @@
                                         <option value="selesai">Selesai</option>
                                     </select>
                                 </div>
-                                <button type="submit" class="rounded bg-sky-600 px-4 py-2 mt-2 text-sm font-semibold text-white hover:bg-sky-700">Simpan Quiz</button>
+                                <button type="submit" class="w-full sm:w-auto rounded bg-sky-600 px-4 py-2 mt-2 text-sm font-semibold text-white hover:bg-sky-700">Simpan Quiz</button>
                             </form>
                         </article>
                     </div>
@@ -918,4 +822,3 @@
         </div>
     </div>
 </x-layouts.app>
-

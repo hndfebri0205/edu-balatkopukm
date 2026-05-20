@@ -436,7 +436,7 @@ class KelasManagementTest extends TestCase
         $this->actingAs($mentor)
             ->get(route('mentor.kelas.show', $kelas))
             ->assertStatus(200)
-            ->assertSee('Course Content')
+            ->assertSee('Konten')
             ->assertSee('Kelas Public Speaking');
     }
 

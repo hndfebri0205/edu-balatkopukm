@@ -48,6 +48,31 @@ class KelasController extends Controller
         ]);
     }
 
+    public function create(): View
+    {
+        return view('mentor.kelas.create', [
+            'programs' => Program::orderBy('nama')->get(),
+        ]);
+    }
+
+    public function store(StoreKelasRequest $request): RedirectResponse
+    {
+        $data = $request->validated();
+
+        $kelas = Kelas::create([
+            'program_id' => $data['program_id'],
+            'nama' => $data['nama'],
+            'deskripsi' => $data['deskripsi'] ?? null,
+            'mulai' => $data['mulai'] ?? null,
+            'selesai' => $data['selesai'] ?? null,
+            'kapasitas' => $data['kapasitas'],
+            'mentor_id' => Auth::id(),
+            'status' => $data['status'],
+        ]);
+
+        return redirect()->route('mentor.kelas.show', $kelas)->with('status', 'Kelas berhasil dibuat.');
+    }
+
     public function showTugas(Kelas $kelas, Tugas $tugas): View
     {
         abort_unless(Auth::id() === $kelas->mentor_id, 403);
@@ -135,6 +160,35 @@ class KelasController extends Controller
         ]);
 
         return back()->with('status', 'Quiz baru berhasil ditambahkan. Peserta dapat melihat jadwal quiz secara real-time.');
+    }
+
+    public function updateQuiz(StoreQuizRequest $request, Kelas $kelas, Quiz $quiz): RedirectResponse
+    {
+        abort_unless(Auth::id() === $kelas->mentor_id, 403);
+        abort_unless($quiz->kelas_id === $kelas->id, 403);
+
+        $quiz->update([
+            'judul' => $request->validated('judul'),
+            'deskripsi' => $request->validated('deskripsi'),
+            'tipe' => $request->validated('tipe'),
+            'waktu_pengerjaan' => $request->validated('waktu_pengerjaan'),
+            'nilai_maksimal' => $request->validated('nilai_maksimal'),
+            'mulai' => $request->validated('mulai'),
+            'selesai' => $request->validated('selesai'),
+            'status' => $request->validated('status'),
+        ]);
+
+        return back()->with('status', 'Quiz berhasil diperbarui.');
+    }
+
+    public function destroyQuiz(Kelas $kelas, Quiz $quiz): RedirectResponse
+    {
+        abort_unless(Auth::id() === $kelas->mentor_id, 403);
+        abort_unless($quiz->kelas_id === $kelas->id, 403);
+
+        $quiz->delete();
+
+        return back()->with('status', 'Quiz berhasil dihapus.');
     }
 
     public function storeDiskusi(StoreDiskusiRequest $request, Kelas $kelas): RedirectResponse

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AbsensiController;
 use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\KelasController as AdminKelasController;
@@ -105,18 +106,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('laporan/export/classes', [AdminReportController::class, 'exportClasses'])->name('laporan.export-classes');
 
         // Absensi management for admin
-        Route::get('absensi', [App\Http\Controllers\Admin\AbsensiController::class, 'index'])->name('absensi.index');
-        Route::get('absensi/create', [App\Http\Controllers\Admin\AbsensiController::class, 'create'])->name('absensi.create');
-        Route::post('absensi', [App\Http\Controllers\Admin\AbsensiController::class, 'store'])->name('absensi.store');
-        Route::get('absensi/{absensi}', [App\Http\Controllers\Admin\AbsensiController::class, 'show'])->name('absensi.show');
-        Route::get('absensi/{absensi}/edit', [App\Http\Controllers\Admin\AbsensiController::class, 'edit'])->name('absensi.edit');
-        Route::put('absensi/{absensi}', [App\Http\Controllers\Admin\AbsensiController::class, 'update'])->name('absensi.update');
-        Route::delete('absensi/{absensi}', [App\Http\Controllers\Admin\AbsensiController::class, 'destroy'])->name('absensi.destroy');
-        Route::post('absensi/{absensi}/approve/{detail}', [App\Http\Controllers\Admin\AbsensiController::class, 'approveAttendance'])->name('absensi.approve');
-        Route::post('absensi/{absensi}/reject/{detail}', [App\Http\Controllers\Admin\AbsensiController::class, 'rejectAttendance'])->name('absensi.reject');
-        Route::post('absensi/{absensi}/mark-present/{detail}', [App\Http\Controllers\Admin\AbsensiController::class, 'markPresent'])->name('absensi.mark-present');
-        Route::post('absensi/{absensi}/unlock/{detail}', [App\Http\Controllers\Admin\AbsensiController::class, 'unlockAttendance'])->name('absensi.unlock');
-        Route::delete('absensi/{absensi}/detail/{detail}', [App\Http\Controllers\Admin\AbsensiController::class, 'destroyDetail'])->name('absensi.detail.destroy');
+        Route::get('absensi', [AbsensiController::class, 'index'])->name('absensi.index');
+        Route::get('absensi/create', [AbsensiController::class, 'create'])->name('absensi.create');
+        Route::post('absensi', [AbsensiController::class, 'store'])->name('absensi.store');
+        Route::get('absensi/{absensi}', [AbsensiController::class, 'show'])->name('absensi.show');
+        Route::get('absensi/{absensi}/edit', [AbsensiController::class, 'edit'])->name('absensi.edit');
+        Route::put('absensi/{absensi}', [AbsensiController::class, 'update'])->name('absensi.update');
+        Route::delete('absensi/{absensi}', [AbsensiController::class, 'destroy'])->name('absensi.destroy');
+        Route::post('absensi/{absensi}/approve/{detail}', [AbsensiController::class, 'approveAttendance'])->name('absensi.approve');
+        Route::post('absensi/{absensi}/reject/{detail}', [AbsensiController::class, 'rejectAttendance'])->name('absensi.reject');
+        Route::post('absensi/{absensi}/mark-present/{detail}', [AbsensiController::class, 'markPresent'])->name('absensi.mark-present');
+        Route::post('absensi/{absensi}/unlock/{detail}', [AbsensiController::class, 'unlockAttendance'])->name('absensi.unlock');
+        Route::delete('absensi/{absensi}/detail/{detail}', [AbsensiController::class, 'destroyDetail'])->name('absensi.detail.destroy');
     });
 
     Route::redirect('settings', 'settings/profile');
@@ -130,6 +131,8 @@ require __DIR__.'/auth.php';
 
 Route::middleware(['auth', 'verified', 'role:mentor'])->prefix('mentor')->name('mentor.')->group(function () {
     Route::get('kelas', [MentorKelasController::class, 'index'])->name('kelas.index');
+    Route::get('kelas/create', [MentorKelasController::class, 'create'])->name('kelas.create');
+    Route::post('kelas', [MentorKelasController::class, 'store'])->name('kelas.store');
     Route::get('kelas/{kelas}', [MentorKelasController::class, 'show'])->name('kelas.show');
     Route::post('kelas/{kelas}/materi', [MentorKelasController::class, 'storeMateri'])->name('kelas.materi.store');
     Route::post('kelas/{kelas}/tugas', [MentorKelasController::class, 'storeTugas'])->name('kelas.tugas.store');
@@ -140,6 +143,8 @@ Route::middleware(['auth', 'verified', 'role:mentor'])->prefix('mentor')->name('
 
     Route::put('kelas/{kelas}/materi/{materi}', [MentorKelasController::class, 'updateMateri'])->name('kelas.materi.update');
     Route::delete('kelas/{kelas}/materi/{materi}', [MentorKelasController::class, 'destroyMateri'])->name('kelas.materi.destroy');
+    Route::put('kelas/{kelas}/quiz/{quiz}', [MentorKelasController::class, 'updateQuiz'])->name('kelas.quiz.update');
+    Route::delete('kelas/{kelas}/quiz/{quiz}', [MentorKelasController::class, 'destroyQuiz'])->name('kelas.quiz.destroy');
     Route::put('kelas/{kelas}/tugas/{tugas}', [MentorKelasController::class, 'updateTugas'])->name('kelas.tugas.update');
     Route::delete('kelas/{kelas}/tugas/{tugas}', [MentorKelasController::class, 'destroyTugas'])->name('kelas.tugas.destroy');
 
