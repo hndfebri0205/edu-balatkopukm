@@ -5,20 +5,20 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreKelasRequest;
 use App\Http\Requests\Admin\UpdateKelasRequest;
-use App\Models\Kelas;
-use App\Models\Program;
-use App\Models\User;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use App\Models\Materi;
-use App\Models\Quiz;
-use App\Models\Tugas;
-use App\Models\TugasSubmission;
 use App\Http\Requests\Mentor\StoreDiskusiRequest;
 use App\Http\Requests\Mentor\StoreMateriRequest;
 use App\Http\Requests\Mentor\StoreQuizRequest;
 use App\Http\Requests\Mentor\StoreTugasRequest;
 use App\Http\Requests\Mentor\UpdateTugasSubmissionGradeRequest;
+use App\Models\Kelas;
+use App\Models\Materi;
+use App\Models\Program;
+use App\Models\Quiz;
+use App\Models\Tugas;
+use App\Models\TugasSubmission;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -167,6 +167,7 @@ class KelasController extends Controller
             'kelas_id' => $kelas->id,
             'judul' => $request->validated('judul'),
             'deskripsi' => $request->validated('deskripsi'),
+            'tipe' => $request->validated('tipe'),
             'waktu_pengerjaan' => $request->validated('waktu_pengerjaan'),
             'nilai_maksimal' => $request->validated('nilai_maksimal'),
             'mulai' => $request->validated('mulai'),

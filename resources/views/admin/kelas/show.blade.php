@@ -100,7 +100,7 @@
                             @endif
 
                             <hr class="border-slate-100">
-
+                        
                             @if ($diskusiKelas->isEmpty())
                                 <div class="text-sm text-slate-500 pl-11">Tidak ada diskusi general.</div>
                             @else
@@ -464,6 +464,13 @@
                                 @csrf
                                 <input type="text" name="judul" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Judul quiz" required>
                                 <textarea name="deskripsi" rows="3" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Deskripsi quiz"></textarea>
+                                <div>
+                                    <label class="mb-1 block text-xs font-medium text-slate-700">Tipe Quiz</label>
+                                    <select name="tipe" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                        <option value="pretest">Pretest</option>
+                                        <option value="posttest">Post Test</option>
+                                    </select>
+                                </div>
                                 <div class="grid gap-3 sm:grid-cols-2">
                                     <input type="number" name="waktu_pengerjaan" min="5" max="300" value="60" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Durasi (menit)" required>
                                     <input type="number" name="nilai_maksimal" min="1" max="1000" value="100" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>

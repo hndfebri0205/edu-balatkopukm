@@ -1,7 +1,7 @@
 <x-layouts.app>
     <div class="min-h-full bg-slate-100">
         <div class="space-y-6 p-4 sm:p-6 lg:p-8">
-            <section class="relative overflow-hidden rounded-none border border-blue-900 bg-gradient-to-r from-blue-950 via-blue-900 to-blue-800 px-6 py-8 text-white sm:px-8">
+            <section class="relative overflow-hidden rounded-none border border-blue-900 bg-linear-to-r from-blue-950 via-blue-900 to-blue-800 px-6 py-8 text-white sm:px-8">
                 <div class="absolute -right-20 -top-20 h-52 w-52 rotate-12 rounded-none bg-white/10"></div>
                 <div class="absolute right-28 top-4 h-40 w-40 -rotate-12 rounded-none bg-white/5"></div>
                 <div class="absolute left-1/2 top-3 h-24 w-44 -translate-x-1/2 rotate-6 rounded-none bg-white/10"></div>
@@ -133,7 +133,7 @@
                 </div>
 
                 <div class="overflow-x-auto">
-                    <table class="w-full min-w-[700px] border-separate border-spacing-0 text-center text-sm">
+                    <table class="w-full min-w-175 border-separate border-spacing-0 text-center text-sm">
                         <thead>
                             <tr class="text-slate-700">
                                 <th class="border-b border-slate-200 px-2 py-2">Mon</th>
@@ -228,7 +228,7 @@
                         <flux:icon name="check-badge" class="mr-2 size-4 text-emerald-600" />
                         Manajemen Presensi
                     </a>
-                    <a href="{{ route('mentor.announcements.index') }}" class="flex items-center rounded-none border border-slate-200 bg-white px-4 py-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-blue-50">
+                    <a href="{{ route('mentor.pengumuman.index') }}" class="flex items-center rounded-none border border-slate-200 bg-white px-4 py-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-blue-50">
                         <flux:icon name="bell" class="mr-2 size-4 text-amber-600" />
                         Pengumuman
                     </a>

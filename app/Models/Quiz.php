@@ -17,6 +17,7 @@ class Quiz extends Model
         'kelas_id',
         'judul',
         'deskripsi',
+        'tipe',
         'waktu_pengerjaan',
         'nilai_maksimal',
         'random_soal',

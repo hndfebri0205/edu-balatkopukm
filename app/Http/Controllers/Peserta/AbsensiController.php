@@ -79,7 +79,7 @@ class AbsensiController extends Controller
     }
 
     /**
-     * Store attendance submission with image
+     * Store attendance submission
      */
     public function store(StoreAbsensiDetailRequest $request): RedirectResponse
     {
@@ -109,7 +109,7 @@ class AbsensiController extends Controller
             $hasPassedDeadline = $absensi->deadline && $now->format('H:i:s') > $absensi->deadline;
 
             $errorMessage = $hasPassedDeadline
-                ? "Jendela presensi telah ditutup. Anda terlambat melakukan presensi. Silakan hubungi admin atau mentor agar presensi dibuka khusus untuk Anda."
+                ? 'Jendela presensi telah ditutup. Anda terlambat melakukan presensi. Silakan hubungi admin atau mentor agar presensi dibuka khusus untuk Anda.'
                 : 'Jendela presensi belum dibuka atau sudah ditutup';
 
             return redirect()->route('peserta.absensi.index')

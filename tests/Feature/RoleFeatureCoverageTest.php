@@ -64,10 +64,6 @@ class RoleFeatureCoverageTest extends TestCase
             ->assertOk();
 
         $this->actingAs($mentor)
-            ->get(route('mentor.kelas.create'))
-            ->assertOk();
-
-        $this->actingAs($mentor)
             ->get(route('mentor.kelas.show', $kelas))
             ->assertOk()
             ->assertSee('Kelas Mentor Test');
@@ -76,6 +72,7 @@ class RoleFeatureCoverageTest extends TestCase
             ->post(route('mentor.kelas.quiz.store', $kelas), [
                 'judul' => 'Quiz Dasar',
                 'deskripsi' => 'Quiz untuk mengecek fitur mentor.',
+                'tipe' => 'posttest',
                 'waktu_pengerjaan' => 30,
                 'nilai_maksimal' => 100,
                 'mulai' => now()->addDay()->format('Y-m-d H:i'),
@@ -87,6 +84,7 @@ class RoleFeatureCoverageTest extends TestCase
         $this->assertDatabaseHas('quizzes', [
             'kelas_id' => $kelas->id,
             'judul' => 'Quiz Dasar',
+            'tipe' => 'posttest',
             'status' => 'aktif',
         ]);
 

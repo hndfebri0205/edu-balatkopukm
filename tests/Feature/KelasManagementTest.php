@@ -500,6 +500,7 @@ class KelasManagementTest extends TestCase
             ->post(route('mentor.kelas.quiz.store', $kelas), [
                 'judul' => 'Quiz Dasar',
                 'deskripsi' => 'Quiz pemahaman awal.',
+                'tipe' => 'pretest',
                 'waktu_pengerjaan' => 45,
                 'nilai_maksimal' => 100,
                 'mulai' => now()->format('Y-m-d H:i:s'),
@@ -531,6 +532,7 @@ class KelasManagementTest extends TestCase
         $this->assertDatabaseHas((new Quiz)->getTable(), [
             'kelas_id' => $kelas->id,
             'judul' => 'Quiz Dasar',
+            'tipe' => 'pretest',
         ]);
         $this->assertDatabaseHas((new Materi)->getTable(), [
             'kelas_id' => $kelas->id,
@@ -541,8 +543,8 @@ class KelasManagementTest extends TestCase
             ->get(route('peserta.kelas.show', $kelas))
             ->assertOk()
             ->assertSee('Materi Pengantar')
-            ->assertSee('Pendahuluan (Materi Modul)')
-            ->assertSee('General')
+            ->assertSee('Pembelajaran Mandiri')
+            ->assertSee('Presensi')
             ->assertSee('Tugas Minggu 1')
             ->assertSee('Quiz Dasar')
             ->assertSee('Strategi Komunikasi');

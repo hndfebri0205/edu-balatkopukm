@@ -4,14 +4,12 @@ namespace App\Http\Controllers\Mentor;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Mentor\StoreDiskusiRequest;
-use App\Http\Requests\Mentor\StoreKelasRequest;
 use App\Http\Requests\Mentor\StoreMateriRequest;
 use App\Http\Requests\Mentor\StoreQuizRequest;
 use App\Http\Requests\Mentor\StoreTugasRequest;
 use App\Http\Requests\Mentor\UpdateTugasSubmissionGradeRequest;
 use App\Models\Kelas;
 use App\Models\Materi;
-use App\Models\Program;
 use App\Models\Quiz;
 use App\Models\Tugas;
 use App\Models\TugasSubmission;
@@ -33,8 +31,6 @@ class KelasController extends Controller
                 ->get(),
         ]);
     }
-
-
 
     public function show(Kelas $kelas): View
     {
@@ -128,6 +124,7 @@ class KelasController extends Controller
             'kelas_id' => $kelas->id,
             'judul' => $request->validated('judul'),
             'deskripsi' => $request->validated('deskripsi'),
+            'tipe' => $request->validated('tipe'),
             'waktu_pengerjaan' => $request->validated('waktu_pengerjaan'),
             'nilai_maksimal' => $request->validated('nilai_maksimal'),
             'mulai' => $request->validated('mulai'),
@@ -217,6 +214,4 @@ class KelasController extends Controller
 
         return back()->with('status', 'Tugas berhasil dihapus.');
     }
-
-
 }
