@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Mentor;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Mentor\StoreDiskusiRequest;
+use App\Http\Requests\Mentor\StoreKelasRequest;
 use App\Http\Requests\Mentor\StoreMateriRequest;
 use App\Http\Requests\Mentor\StoreQuizRequest;
 use App\Http\Requests\Mentor\StoreTugasRequest;
@@ -13,6 +14,7 @@ use App\Models\Materi;
 use App\Models\Quiz;
 use App\Models\Tugas;
 use App\Models\TugasSubmission;
+use App\Models\Program;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;

@@ -237,7 +237,7 @@
                                                 ];
                                                 $currentConfig = $iconConfig[$materi->tipe] ?? $iconConfig['artikel'];
                                             @endphp
-                                            <div class="mb-4">
+                                            <div x-data="{editing: false}" class="mb-4">
                                                 <div class="flex items-start gap-4 p-2 transition hover:bg-slate-50 rounded-md">
                                                     <div class="{{ $currentConfig['bg'] }} {{ $currentConfig['text'] }} p-2.5 rounded shadow-sm shrink-0">
                                                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
