@@ -102,6 +102,16 @@ class Kelas extends Model
         return $this->hasMany(Absensi::class);
     }
 
+    public function learningProgresses(): HasMany
+    {
+        return $this->hasMany(LearningProgress::class);
+    }
+
+    public function materialAccessLogs(): HasMany
+    {
+        return $this->hasMany(MaterialAccessLog::class);
+    }
+
     public function nilais(): HasMany
     {
         return $this->hasMany(Nilai::class);

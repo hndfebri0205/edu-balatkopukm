@@ -44,17 +44,66 @@
                 </div>
             @endif
 
-            @if (! ($materialAccess['can_access'] ?? true))
+            @if (! ($flowState['pretest_open'] ?? true))
                 <div class="rounded border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-                    <p class="font-semibold">Materi Pembelajaran Terkunci</p>
-                    <p class="mt-1">{{ $materialAccess['reason'] ?? 'Silakan lakukan presensi terlebih dahulu pada section General di bawah agar dapat membuka materi.' }}</p>
+                    <p class="font-semibold">Pretest Terkunci</p>
+                    <p class="mt-1">Silakan lakukan presensi terlebih dahulu untuk membuka pretest.</p>
                 </div>
             @endif
 
             @php
                 $pretests = $kelas->quizzes->where('tipe', 'pretest')->values();
                 $posttests = $kelas->quizzes->where('tipe', 'posttest')->values();
+                $stageCards = [
+                    [
+                        'label' => 'Presensi',
+                        'value' => $flowState['attendance_completed'] ? 'Selesai' : 'Belum',
+                        'class' => $flowState['attendance_completed'] ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700',
+                    ],
+                    [
+                        'label' => 'Pretest',
+                        'value' => $flowState['pretest_completed'] ? 'Selesai' : ($flowState['pretest_open'] ? 'Terbuka' : 'Terkunci'),
+                        'class' => $flowState['pretest_completed'] ? 'bg-emerald-100 text-emerald-800' : ($flowState['pretest_open'] ? 'bg-orange-100 text-orange-800' : 'bg-slate-100 text-slate-700'),
+                    ],
+                    [
+                        'label' => 'Materi',
+                        'value' => $flowState['material_completed'] ? 'Selesai' : ($flowState['material_open'] ? 'Terbuka' : 'Terkunci'),
+                        'class' => $flowState['material_completed'] ? 'bg-emerald-100 text-emerald-800' : ($flowState['material_open'] ? 'bg-sky-100 text-sky-800' : 'bg-slate-100 text-slate-700'),
+                    ],
+                    [
+                        'label' => 'Post Test',
+                        'value' => $flowState['posttest_completed'] ? 'Selesai' : ($flowState['posttest_open'] ? 'Terbuka' : 'Terkunci'),
+                        'class' => $flowState['posttest_completed'] ? 'bg-emerald-100 text-emerald-800' : ($flowState['posttest_open'] ? 'bg-violet-100 text-violet-800' : 'bg-slate-100 text-slate-700'),
+                    ],
+                    [
+                        'label' => 'Evaluasi',
+                        'value' => $flowState['evaluation_submitted'] ? 'Terkirim' : ($flowState['evaluation_open'] ? 'Terbuka' : 'Terkunci'),
+                        'class' => $flowState['evaluation_submitted'] ? 'bg-emerald-100 text-emerald-800' : ($flowState['evaluation_open'] ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'),
+                    ],
+                    [
+                        'label' => 'Tugas',
+                        'value' => $flowState['assignment_open'] ? 'Terbuka' : 'Terkunci',
+                        'class' => $flowState['assignment_open'] ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-100 text-slate-700',
+                    ],
+                ];
             @endphp
+
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                    <div>
+                        <p class="text-sm font-semibold uppercase tracking-[0.2em] text-sky-700">Learning flow</p>
+                        <h3 class="mt-1 text-lg font-bold text-slate-900">Status belajar Anda di kelas ini</h3>
+                        <p class="mt-1 text-sm text-slate-600">Ikuti urutan belajar dari presensi sampai penugasan agar semua materi terbuka otomatis.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        @foreach ($stageCards as $stage)
+                            <span class="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold {{ $stage['class'] }}">
+                                {{ $stage['label'] }} · {{ $stage['value'] }}
+                            </span>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
 
             <details class="group mb-5" open>
                 <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
@@ -64,6 +113,7 @@
                         </svg>
                         <h2 class="text-xl font-medium tracking-tight">Presensi</h2>
                     </div>
+                    <span class="rounded-full px-3 py-1 text-xs font-semibold {{ $flowState['attendance_completed'] ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700' }}">{{ $flowState['attendance_completed'] ? 'Selesai' : 'Belum selesai' }}</span>
                 </summary>
                 
                 <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-5">
@@ -118,8 +168,12 @@
                         </svg>
                         <h2 class="text-xl font-medium tracking-tight">Pretest</h2>
                     </div>
+                    <span class="rounded-full px-3 py-1 text-xs font-semibold {{ ($flowState['pretest_open'] ?? false) ? 'bg-orange-100 text-orange-800' : 'bg-slate-200 text-slate-700' }}">{{ ($flowState['pretest_open'] ?? false) ? 'Terbuka' : 'Terkunci' }}</span>
                 </summary>
                 <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-5">
+                    @if (! ($flowState['pretest_open'] ?? false))
+                        <div class="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">Pretest akan terbuka setelah presensi selesai.</div>
+                    @endif
                     @if ($pretests->isEmpty())
                         <div class="text-sm text-slate-500 pl-11">Tidak ada Pretest.</div>
                     @else
@@ -139,6 +193,12 @@
                                         <p class="text-sm text-slate-600 mt-1 line-clamp-2">{{ $quiz->deskripsi }}</p>
                                     @endif
                                     <p class="text-[11px] text-slate-500 mt-0.5">Durasi: {{ $quiz->waktu_pengerjaan }} menit · Nilai maks: {{ $quiz->nilai_maksimal }} · Status: {{ ucfirst($quiz->status) }}</p>
+                                    @if ($flowState['pretest_open'] ?? false)
+                                        <form method="POST" action="{{ route('peserta.kelas.quiz.complete', [$kelas, $quiz]) }}" class="mt-3">
+                                            @csrf
+                                            <button type="submit" class="inline-flex items-center rounded bg-orange-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-orange-700">Saya sudah mengerjakan pretest</button>
+                                        </form>
+                                    @endif
                                 </div>
                             </div>
                         @endforeach
@@ -155,6 +215,7 @@
                         </svg>
                         <h2 class="text-xl font-medium tracking-tight">Pembelajaran Mandiri</h2>
                     </div>
+                    <span class="rounded-full px-3 py-1 text-xs font-semibold {{ ($flowState['material_open'] ?? false) ? 'bg-sky-100 text-sky-800' : 'bg-slate-200 text-slate-700' }}">{{ ($flowState['material_open'] ?? false) ? 'Terbuka' : 'Terkunci' }}</span>
                 </summary>
 
                 <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-4">
@@ -163,7 +224,7 @@
                     @else
                         @foreach ($materiPembelajaran->sortBy('pertemuan') as $materi)
                             @php
-                                $canAccess = $materialAccessService->canAccessMaterialByPertemuan(auth()->user(), $materi, $kelas);
+                                $canAccess = $flowState['material_open'] ?? false;
                                 
                                 // Determine icon and color based on material type
                                 $iconConfig = [
@@ -221,33 +282,40 @@
                                                         <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
                                                     </svg>
                                                     <p class="text-sm font-medium">Format file ini membutuhkan aplikasi eksternal</p>
-                                                    <a href="{{ $fileUrl }}" target="_blank" class="inline-flex items-center justify-center rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700">
-                                                        Unduh {{ strtoupper($extension) }}
-                                                    </a>
+                                                    <div class="flex flex-wrap items-center justify-center gap-2">
+                                                        <a href="{{ route('peserta.kelas.materi.view', [$kelas, $materi]) }}" class="inline-flex items-center justify-center rounded bg-slate-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800">Buka materi</a>
+                                                        <a href="{{ route('peserta.kelas.materi.download', [$kelas, $materi]) }}" class="inline-flex items-center justify-center rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700">Unduh {{ strtoupper($extension) }}</a>
+                                                    </div>
                                                 </div>
                                             @endif
                                         </div>
                                         
                                         <div class="ml-14 mt-2 text-left">
-                                            <a href="{{ $fileUrl }}" target="_blank" download class="text-xs font-medium text-blue-600 hover:text-blue-800 hover:underline">
-                                                Unduh file
-                                            </a>
+                                            <div class="flex flex-wrap gap-3">
+                                                <a href="{{ route('peserta.kelas.materi.view', [$kelas, $materi]) }}" class="text-xs font-medium text-slate-700 hover:text-slate-900 hover:underline">Buka materi</a>
+                                                <a href="{{ route('peserta.kelas.materi.download', [$kelas, $materi]) }}" class="text-xs font-medium text-blue-600 hover:text-blue-800 hover:underline">Unduh file</a>
+                                            </div>
                                         </div>
                                     @endif
                                 </div>
                             @else
                                 <!-- Locked Material Card -->
-                                <div class="mb-4">
-                                    <div class="flex items-start gap-4 p-3 rounded-md border border-amber-200 bg-amber-50">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6 text-amber-600 shrink-0 mt-0.5">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
-                                        </svg>
+                                <div class="mb-4 rounded-xl border border-amber-200 bg-linear-to-r from-amber-50 to-white p-4 shadow-sm">
+                                    <div class="flex items-start gap-4">
+                                        <div class="rounded-lg bg-amber-100 p-2.5 text-amber-700">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
+                                            </svg>
+                                        </div>
                                         <div class="flex-1">
-                                            <h3 class="text-amber-900 text-base font-semibold">{{ $materi->judul }}</h3>
-                                            <p class="text-sm text-amber-800 mt-1">Materi Pertemuan {{ $materi->pertemuan }} Terkunci</p>
-                                            <p class="text-xs text-amber-700 mt-2">Lakukan presensi pada pertemuan {{ $materi->pertemuan }} terlebih dahulu untuk membuka materi ini.</p>
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <h3 class="text-amber-950 text-base font-semibold">{{ $materi->judul }}</h3>
+                                                <span class="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-amber-800">Terkunci</span>
+                                            </div>
+                                            <p class="text-sm text-amber-800 mt-1">Materi Pertemuan {{ $materi->pertemuan }} belum dapat dibuka.</p>
+                                            <p class="text-xs text-amber-700 mt-2">Selesaikan langkah sebelumnya agar materi ini otomatis terbuka.</p>
                                             @if (!empty($accessiblePertemuan))
-                                                <p class="text-xs text-amber-600 mt-1">Anda sudah menyelesaikan presensi: {{ implode(', ', $accessiblePertemuan) }}</p>
+                                                <p class="text-xs text-amber-600 mt-1">Presensi yang sudah selesai: {{ implode(', ', $accessiblePertemuan) }}</p>
                                             @endif
                                         </div>
                                     </div>
@@ -267,8 +335,12 @@
                         </svg>
                         <h2 class="text-xl font-medium tracking-tight">Post Test</h2>
                     </div>
+                    <span class="rounded-full px-3 py-1 text-xs font-semibold {{ ($flowState['posttest_open'] ?? false) ? 'bg-violet-100 text-violet-800' : 'bg-slate-200 text-slate-700' }}">{{ ($flowState['posttest_open'] ?? false) ? 'Terbuka' : 'Terkunci' }}</span>
                 </summary>
                 <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-5">
+                    @if (! ($flowState['posttest_open'] ?? false))
+                        <div class="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">Post Test akan terbuka setelah materi selesai dipelajari.</div>
+                    @endif
                     @if ($posttests->isEmpty())
                         <div class="text-sm text-slate-500 pl-11">Tidak ada Post Test.</div>
                     @else
@@ -289,6 +361,12 @@
                                         <p class="text-sm text-slate-600 mt-1 line-clamp-2">{{ $quiz->deskripsi }}</p>
                                     @endif
                                     <p class="text-[11px] text-slate-500 mt-0.5">Durasi: {{ $quiz->waktu_pengerjaan }} menit · Nilai maks: {{ $quiz->nilai_maksimal }} · Status: {{ ucfirst($quiz->status) }}</p>
+                                    @if ($flowState['posttest_open'] ?? false)
+                                        <form method="POST" action="{{ route('peserta.kelas.quiz.complete', [$kelas, $quiz]) }}" class="mt-3">
+                                            @csrf
+                                            <button type="submit" class="inline-flex items-center rounded bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-violet-700">Saya sudah mengerjakan post test</button>
+                                        </form>
+                                    @endif
                                 </div>
                             </div>
                         @endforeach
@@ -305,9 +383,12 @@
                         </svg>
                         <h2 class="text-xl font-medium tracking-tight">Diskusi</h2>
                     </div>
+                    <span class="rounded-full px-3 py-1 text-xs font-semibold {{ ($flowState['discussion_open'] ?? false) ? 'bg-cyan-100 text-cyan-800' : 'bg-slate-200 text-slate-700' }}">{{ ($flowState['discussion_open'] ?? false) ? 'Terbuka' : 'Terkunci' }}</span>
                 </summary>
                 <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-5">
-                    @if ($diskusiKelas->isEmpty())
+                    @if (! ($flowState['discussion_open'] ?? false))
+                        <div class="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">Diskusi akan terbuka setelah materi selesai dipelajari.</div>
+                    @elseif ($diskusiKelas->isEmpty())
                         <div class="text-sm text-slate-500 pl-11">Tidak ada diskusi.</div>
                     @else
                         @foreach ($diskusiKelas as $diskusi)
@@ -337,37 +418,25 @@
                         </svg>
                         <h2 class="text-xl font-medium tracking-tight">Evaluasi</h2>
                     </div>
+                    <span class="rounded-full px-3 py-1 text-xs font-semibold {{ ($flowState['evaluation_open'] ?? false) ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-700' }}">{{ ($flowState['evaluation_submitted'] ?? false) ? 'Terkirim' : (($flowState['evaluation_open'] ?? false) ? 'Terbuka' : 'Terkunci') }}</span>
                 </summary>
                 
                 <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-4">
-                    @if ($kelas->tugas->isEmpty())
-                        <div class="text-sm text-slate-500 pl-11">Tidak ada Evaluasi.</div>
+                    @if (! ($flowState['evaluation_open'] ?? false))
+                        <div class="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">Evaluasi akan terbuka setelah post test selesai.</div>
                     @else
-                        @foreach ($kelas->tugas as $tugas)
-                            @php $submission = $tugas->submissions->first(); @endphp
-                            <div class="flex items-start gap-4 p-2 transition hover:bg-slate-50 rounded-md">
-                                <div class="bg-orange-100 text-orange-600 p-2.5 rounded shadow-sm shrink-0">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
-                                    </svg>
-                                </div>
-                                <div class="flex-1 py-1">
-                                    <h3 class="text-blue-800 text-base font-semibold leading-tight">
-                                        <a href="{{ route('peserta.kelas.tugas.show', [$kelas, $tugas]) }}" class="hover:underline">{{ $tugas->judul }}</a>
-                                    </h3>
-                                    <p class="text-sm text-slate-600 mt-1 line-clamp-3">{{ $tugas->deskripsi }}</p>
-                                    
-                                    <div class="mt-2.5">
-                                        <p class="text-[11px] font-bold text-slate-700">Due: <span class="font-normal">{{ $tugas->deadline?->format('l, d F Y, h:i A') ?? '-' }}</span></p>
-                                        @if ($submission)
-                                            <p class="text-[11px] font-bold text-emerald-600 mt-1">Submitted: <span class="font-normal">Sudah dikumpulkan.</span></p>
-                                        @else
-                                            <p class="text-[11px] font-bold text-amber-600 mt-1">Status: <span class="font-normal">Belum dikumpulkan.</span></p>
-                                        @endif
-                                    </div>
-                                </div>
-                            </div>
-                        @endforeach
+                        <div class="rounded-md border border-amber-200 bg-amber-50 p-4">
+                            <p class="text-sm font-semibold text-amber-900">Evaluasi sudah tersedia.</p>
+                            <p class="mt-1 text-sm text-amber-800">Setelah evaluasi dikirim, penugasan akan terbuka.</p>
+                            @if (! ($flowState['evaluation_submitted'] ?? false))
+                                <form method="POST" action="{{ route('peserta.kelas.evaluasi.submit', $kelas) }}" class="mt-3">
+                                    @csrf
+                                    <button type="submit" class="inline-flex items-center rounded bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">Kirim evaluasi</button>
+                                </form>
+                            @else
+                                <p class="mt-3 text-sm font-semibold text-emerald-700">Evaluasi sudah dikirim.</p>
+                            @endif
+                        </div>
                     @endif
                 </div>
             </details>
@@ -381,10 +450,13 @@
                         </svg>
                         <h2 class="text-xl font-medium tracking-tight">Penugasan</h2>
                     </div>
+                    <span class="rounded-full px-3 py-1 text-xs font-semibold {{ ($flowState['assignment_open'] ?? false) ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-200 text-slate-700' }}">{{ ($flowState['assignment_open'] ?? false) ? 'Terbuka' : 'Terkunci' }}</span>
                 </summary>
                 
                 <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-4">
-                    @if ($kelas->tugas->isEmpty())
+                    @if (! ($flowState['assignment_open'] ?? false))
+                        <div class="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">Penugasan akan terbuka setelah evaluasi dikirim.</div>
+                    @elseif ($kelas->tugas->isEmpty())
                         <div class="text-sm text-slate-500 pl-11">Tidak ada tugas aktif di section ini.</div>
                         @else
                             @foreach ($kelas->tugas as $tugas)

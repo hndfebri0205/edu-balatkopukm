@@ -7,6 +7,7 @@ use App\Http\Requests\Peserta\StoreAbsensiDetailRequest;
 use App\Models\Absensi;
 use App\Models\AbsensiDetail;
 use App\Models\KelasEnrollment;
+use App\Services\MaterialAccessService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -81,7 +82,7 @@ class AbsensiController extends Controller
     /**
      * Store attendance submission
      */
-    public function store(StoreAbsensiDetailRequest $request): RedirectResponse
+    public function store(StoreAbsensiDetailRequest $request, MaterialAccessService $materialAccessService): RedirectResponse
     {
         $pesertaId = auth()->id();
         $absensi = Absensi::findOrFail($request->input('absensi_id'));
@@ -127,6 +128,8 @@ class AbsensiController extends Controller
                 'status' => 'approved',
             ]
         );
+
+        $materialAccessService->markAttendanceCompleted(auth()->user(), $absensi->kelas);
 
         return redirect()->route('peserta.absensi.index')
             ->with('success', 'Presensi berhasil dicatat! Materi kelas sekarang dapat diakses.');

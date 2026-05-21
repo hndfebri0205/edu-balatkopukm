@@ -4,9 +4,12 @@ namespace App\Http\Controllers\Peserta;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Peserta\StoreTugasSubmissionRequest;
+use App\Models\Absensi;
 use App\Models\Announcement;
 use App\Models\Kelas;
 use App\Models\KelasEnrollment;
+use App\Models\Materi;
+use App\Models\Quiz;
 use App\Models\Tugas;
 use App\Models\TugasSubmission;
 use App\Services\MaterialAccessService;
@@ -18,6 +21,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class DashboardController extends Controller
 {
@@ -66,25 +70,25 @@ class DashboardController extends Controller
         });
 
         $enrolledClassIds = $enrolledClasses->pluck('kelas_id');
-        
-        $openAbsensis = \App\Models\Absensi::with('kelas')
+
+        $openAbsensis = Absensi::with('kelas')
             ->whereIn('kelas_id', $enrolledClassIds)
             ->where(function ($query) {
                 $now = now();
                 $query->where('mulai', '<=', $now)
-                      ->where(function($q) use ($now) {
-                          $q->where('selesai', '>=', $now)
+                    ->where(function ($q) use ($now) {
+                        $q->where('selesai', '>=', $now)
                             ->orWhere('deadline', '>=', $now->format('H:i:s'));
-                      });
+                    });
             })
             ->get()
-            ->filter(fn($absensi) => $absensi->isOpen());
+            ->filter(fn ($absensi) => $absensi->isOpen());
 
         $absensiItems = $openAbsensis->map(function ($absensi): array {
             return [
                 'type' => 'Presensi Terbuka',
-                'title' => 'Presensi Pertemuan ' . $absensi->pertemuan . ' - ' . $absensi->kelas->nama,
-                'description' => 'Silakan melakukan presensi sebelum ' . ($absensi->deadline ?? $absensi->selesai?->format('H:i')),
+                'title' => 'Presensi Pertemuan '.$absensi->pertemuan.' - '.$absensi->kelas->nama,
+                'description' => 'Silakan melakukan presensi sebelum '.($absensi->deadline ?? $absensi->selesai?->format('H:i')),
                 'date' => $absensi->mulai?->format('d M Y H:i') ?? '-',
                 'sort_date' => $absensi->mulai ?? now(),
                 'target' => 'Peserta',
@@ -122,18 +126,18 @@ class DashboardController extends Controller
             ->all();
 
         $enrolledClassIds = $enrolledClasses->pluck('kelas_id');
-        
+
         $tugasDeadlines = Tugas::whereIn('kelas_id', $enrolledClassIds)
             ->whereNotNull('deadline')
             ->pluck('deadline')
-            ->map(fn($d) => $d->format('Y-m-d'))
+            ->map(fn ($d) => $d->format('Y-m-d'))
             ->unique()
             ->toArray();
 
-        $presensiDates = \App\Models\Absensi::whereIn('kelas_id', $enrolledClassIds)
+        $presensiDates = Absensi::whereIn('kelas_id', $enrolledClassIds)
             ->whereNotNull('mulai')
             ->pluck('mulai')
-            ->map(fn($d) => $d->format('Y-m-d'))
+            ->map(fn ($d) => $d->format('Y-m-d'))
             ->unique()
             ->toArray();
 
@@ -190,7 +194,7 @@ class DashboardController extends Controller
         $kelas->load([
             'mentor',
             'program',
-            'materis' => fn ($query) => $query->latest(),
+            'materis' => fn ($query) => $query->latest()->with(['accessLogs' => fn ($accessLogQuery) => $accessLogQuery->where('peserta_id', Auth::id())]),
             'tugas' => fn ($query) => $query->latest()->with(['submissions' => fn ($submissionQuery) => $submissionQuery->where('peserta_id', Auth::id())->latest()]),
             'quizzes' => fn ($query) => $query->latest(),
             'absensis' => fn ($query) => $query->latest('mulai')->with(['details' => fn ($detailQuery) => $detailQuery->where('peserta_id', Auth::id())]),
@@ -204,27 +208,22 @@ class DashboardController extends Controller
             return str_starts_with(strtolower($materi->judul), 'diskusi:');
         })->values();
 
-        $materialAccess = $materialAccessService->getMaterialAccessStatus(Auth::user(), $kelas);
+        $flowState = $materialAccessService->getFlowState(Auth::user(), $kelas);
         $accessiblePertemuan = $materialAccessService->getAccessiblePertemuan(Auth::user(), $kelas);
-
-        if (! $materialAccess['can_access']) {
-            $materiPembelajaran = collect();
-            $diskusiKelas = collect();
-        }
 
         return view('peserta.kelas.show', [
             'kelas' => $kelas,
             'materiPembelajaran' => $materiPembelajaran,
             'diskusiKelas' => $diskusiKelas,
             'enrollment' => $enrollment,
-            'materialAccess' => $materialAccess,
+            'flowState' => $flowState,
             'attendanceSessions' => $kelas->absensis,
             'materialAccessService' => $materialAccessService,
             'accessiblePertemuan' => $accessiblePertemuan,
         ]);
     }
 
-    public function showTugas(Kelas $kelas, Tugas $tugas): View
+    public function showTugas(Kelas $kelas, Tugas $tugas, MaterialAccessService $materialAccessService): View
     {
         $enrollment = KelasEnrollment::where('peserta_id', Auth::id())
             ->where('kelas_id', $kelas->id)
@@ -237,6 +236,8 @@ class DashboardController extends Controller
         if ((int) $tugas->kelas_id !== (int) $kelas->id) {
             abort(404);
         }
+
+        abort_unless($materialAccessService->canAccessAssignments(Auth::user(), $kelas), 403, 'Penugasan belum terbuka.');
 
         $submission = TugasSubmission::where('tugas_id', $tugas->id)
             ->where('peserta_id', Auth::id())
@@ -251,7 +252,7 @@ class DashboardController extends Controller
         ]);
     }
 
-    public function submitTugas(StoreTugasSubmissionRequest $request, Kelas $kelas, Tugas $tugas): RedirectResponse
+    public function submitTugas(StoreTugasSubmissionRequest $request, Kelas $kelas, Tugas $tugas, MaterialAccessService $materialAccessService): RedirectResponse
     {
         $enrollment = KelasEnrollment::where('peserta_id', Auth::id())
             ->where('kelas_id', $kelas->id)
@@ -264,6 +265,8 @@ class DashboardController extends Controller
         if ((int) $tugas->kelas_id !== (int) $kelas->id) {
             abort(404);
         }
+
+        abort_unless($materialAccessService->canAccessAssignments(Auth::user(), $kelas), 403, 'Penugasan belum terbuka.');
 
         $existingSubmission = TugasSubmission::where('tugas_id', $tugas->id)
             ->where('peserta_id', Auth::id())
@@ -298,6 +301,99 @@ class DashboardController extends Controller
         return redirect()
             ->route('peserta.kelas.tugas.show', [$kelas, $tugas])
             ->with('status', 'Tugas berhasil dikumpulkan.');
+    }
+
+    public function viewMaterial(Kelas $kelas, Materi $materi, MaterialAccessService $materialAccessService): RedirectResponse
+    {
+        $enrollment = KelasEnrollment::where('peserta_id', Auth::id())
+            ->where('kelas_id', $kelas->id)
+            ->first();
+
+        if (! $enrollment) {
+            abort(403, 'Anda tidak terdaftar di kelas ini.');
+        }
+
+        abort_unless($materi->kelas_id === $kelas->id, 404);
+        abort_unless($materialAccessService->canAccessMaterials(Auth::user(), $kelas), 403, 'Materi belum terbuka.');
+
+        $materialAccessService->recordMaterialViewed(Auth::user(), $kelas, $materi);
+
+        if ($materi->url) {
+            return redirect()->away($materi->url);
+        }
+
+        return back()->with('status', 'Materi ditandai sudah dilihat.');
+    }
+
+    public function downloadMaterial(Kelas $kelas, Materi $materi, MaterialAccessService $materialAccessService): RedirectResponse|BinaryFileResponse
+    {
+        $enrollment = KelasEnrollment::where('peserta_id', Auth::id())
+            ->where('kelas_id', $kelas->id)
+            ->first();
+
+        if (! $enrollment) {
+            abort(403, 'Anda tidak terdaftar di kelas ini.');
+        }
+
+        abort_unless($materi->kelas_id === $kelas->id, 404);
+        abort_unless($materialAccessService->canAccessMaterials(Auth::user(), $kelas), 403, 'Materi belum terbuka.');
+
+        $materialAccessService->recordMaterialDownloaded(Auth::user(), $kelas, $materi);
+
+        if ($materi->file) {
+            return response()->download(
+                Storage::disk('public')->path($materi->file),
+                basename($materi->file),
+            );
+        }
+
+        if ($materi->url) {
+            return redirect()->away($materi->url);
+        }
+
+        return back()->with('error', 'Materi ini tidak memiliki file untuk diunduh.');
+    }
+
+    public function completeQuiz(Kelas $kelas, Quiz $quiz, MaterialAccessService $materialAccessService): RedirectResponse
+    {
+        $enrollment = KelasEnrollment::where('peserta_id', Auth::id())
+            ->where('kelas_id', $kelas->id)
+            ->first();
+
+        if (! $enrollment) {
+            abort(403, 'Anda tidak terdaftar di kelas ini.');
+        }
+
+        abort_unless($quiz->kelas_id === $kelas->id, 404);
+
+        if ($quiz->tipe === 'pretest') {
+            abort_unless($materialAccessService->canAccessPretest(Auth::user(), $kelas), 403, 'Pretest belum terbuka.');
+            $materialAccessService->markPretestCompleted(Auth::user(), $kelas, $quiz);
+
+            return back()->with('status', 'Pretest ditandai selesai. Materi sekarang terbuka.');
+        }
+
+        abort_unless($materialAccessService->canAccessPosttest(Auth::user(), $kelas), 403, 'Post Test belum terbuka.');
+        $materialAccessService->markPosttestCompleted(Auth::user(), $kelas, $quiz);
+
+        return back()->with('status', 'Post Test ditandai selesai. Evaluasi sekarang terbuka.');
+    }
+
+    public function submitEvaluation(Kelas $kelas, MaterialAccessService $materialAccessService): RedirectResponse
+    {
+        $enrollment = KelasEnrollment::where('peserta_id', Auth::id())
+            ->where('kelas_id', $kelas->id)
+            ->first();
+
+        if (! $enrollment) {
+            abort(403, 'Anda tidak terdaftar di kelas ini.');
+        }
+
+        abort_unless($materialAccessService->canAccessEvaluation(Auth::user(), $kelas), 403, 'Evaluasi belum terbuka.');
+
+        $materialAccessService->markEvaluationSubmitted(Auth::user(), $kelas);
+
+        return back()->with('status', 'Evaluasi berhasil dikirim. Penugasan sekarang terbuka.');
     }
 
     public function sertifikat(): View

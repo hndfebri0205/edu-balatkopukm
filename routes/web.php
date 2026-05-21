@@ -178,6 +178,10 @@ Route::middleware(['auth', 'verified', 'role:peserta'])->prefix('peserta')->name
     Route::get('kelas/{kelas}', [PesertaDashboardController::class, 'showKelas'])->name('kelas.show');
     Route::get('kelas/{kelas}/tugas/{tugas}', [PesertaDashboardController::class, 'showTugas'])->name('kelas.tugas.show');
     Route::post('kelas/{kelas}/tugas/{tugas}/submit', [PesertaDashboardController::class, 'submitTugas'])->name('kelas.tugas.submit');
+    Route::get('kelas/{kelas}/materi/{materi}/view', [PesertaDashboardController::class, 'viewMaterial'])->name('kelas.materi.view');
+    Route::get('kelas/{kelas}/materi/{materi}/download', [PesertaDashboardController::class, 'downloadMaterial'])->name('kelas.materi.download');
+    Route::post('kelas/{kelas}/quiz/{quiz}/complete', [PesertaDashboardController::class, 'completeQuiz'])->name('kelas.quiz.complete');
+    Route::post('kelas/{kelas}/evaluasi/submit', [PesertaDashboardController::class, 'submitEvaluation'])->name('kelas.evaluasi.submit');
     Route::get('jadwal', [PesertaDashboardController::class, 'jadwal'])->name('jadwal');
     Route::get('sertifikat', [PesertaDashboardController::class, 'sertifikat'])->name('sertifikat');
     Route::get('progress', [PesertaDashboardController::class, 'progress'])->name('progress');
