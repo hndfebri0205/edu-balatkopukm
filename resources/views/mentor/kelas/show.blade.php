@@ -302,58 +302,59 @@
                                                         </a>
                                                     </div>
                                                 @endif
+
+                                                <!-- Edit Mode -->
+                                                <div x-show="editing" style="display: none;" class="bg-slate-50 p-6 rounded-md border border-slate-200 max-w-4xl mx-auto mt-4 text-left shadow-sm">
+                                                    <h4 class="text-lg font-semibold text-slate-800 mb-4 border-b pb-2">Edit Materi Pembelajaran</h4>
+                                                    <form method="POST" action="{{ route('mentor.kelas.materi.update', [$kelas, $materi]) }}" enctype="multipart/form-data" class="grid gap-4">
+                                                        @csrf
+                                                        @method('PUT')
+                                                        <div class="grid sm:grid-cols-2 gap-4">
+                                                            <div>
+                                                                <label class="block text-xs font-medium text-slate-700 mb-1">Judul Materi</label>
+                                                                <input type="text" name="judul" value="{{ $materi->judul }}" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                                            </div>
+                                                            <div>
+                                                                <label class="block text-xs font-medium text-slate-700 mb-1">Pertemuan Ke-</label>
+                                                                <input type="number" name="pertemuan" min="1" value="{{ $materi->pertemuan }}" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                                            </div>
+                                                        </div>
+                                                        
+                                                        <div>
+                                                            <label class="block text-xs font-medium text-slate-700 mb-1">Isi Materi</label>
+                                                            <textarea name="isi" rows="4" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500">{{ $materi->isi }}</textarea>
+                                                        </div>
+
+                                                        <div class="grid sm:grid-cols-2 gap-4">
+                                                            <div>
+                                                                <label class="block text-xs font-medium text-slate-700 mb-1">Tipe</label>
+                                                                <select name="tipe" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                                                    <option value="artikel" {{ $materi->tipe === 'artikel' ? 'selected' : '' }}>Artikel</option>
+                                                                    <option value="link" {{ $materi->tipe === 'link' ? 'selected' : '' }}>Link</option>
+                                                                    <option value="video" {{ $materi->tipe === 'video' ? 'selected' : '' }}>Video</option>
+                                                                    <option value="pdf" {{ $materi->tipe === 'pdf' ? 'selected' : '' }}>PDF</option>
+                                                                    <option value="ppt" {{ $materi->tipe === 'ppt' ? 'selected' : '' }}>PPT</option>
+                                                                </select>
+                                                            </div>
+                                                            <div>
+                                                                <label class="block text-xs font-medium text-slate-700 mb-1">Ganti File (Opsional)</label>
+                                                                <input type="file" name="file" class="w-full rounded border border-slate-300 px-3 py-2 text-sm bg-white" accept=".pdf,.ppt,.pptx,.mp4,.mov,.avi,.wmv,.mkv">
+                                                                <p class="text-[10px] text-slate-500 mt-1">Kosongkan jika tidak ingin mengganti file lama.</p>
+                                                            </div>
+                                                        </div>
+
+                                                        <div>
+                                                            <label class="block text-xs font-medium text-slate-700 mb-1">URL YouTube / Link</label>
+                                                            <input type="url" name="url" value="{{ $materi->url }}" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="https://www.youtube.com/watch?v=...">
+                                                        </div>
+
+                                                        <div class="flex justify-end gap-3 pt-4 border-t mt-2">
+                                                            <button type="button" @click="editing = false" class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-800 bg-slate-100 rounded hover:bg-slate-200 transition">Batal</button>
+                                                            <button type="submit" class="rounded bg-sky-600 px-6 py-2 text-sm font-semibold text-white hover:bg-sky-700 transition shadow-sm">Simpan Perubahan</button>
+                                                        </div>
+                                                    </form>
+                                                </div>
                                             </div>
-                                        <!-- Edit Mode -->
-                                        <div x-show="editing" style="display: none;" class="bg-slate-50 p-6 rounded-md border border-slate-200 max-w-4xl mx-auto mt-4 text-left shadow-sm">
-                                            <h4 class="text-lg font-semibold text-slate-800 mb-4 border-b pb-2">Edit Materi Pembelajaran</h4>
-                                            <form method="POST" action="{{ route('mentor.kelas.materi.update', [$kelas, $materi]) }}" enctype="multipart/form-data" class="grid gap-4">
-                                                @csrf
-                                                @method('PUT')
-                                                <div class="grid sm:grid-cols-2 gap-4">
-                                                    <div>
-                                                        <label class="block text-xs font-medium text-slate-700 mb-1">Judul Materi</label>
-                                                        <input type="text" name="judul" value="{{ $materi->judul }}" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                                    </div>
-                                                    <div>
-                                                        <label class="block text-xs font-medium text-slate-700 mb-1">Pertemuan Ke-</label>
-                                                        <input type="number" name="pertemuan" min="1" value="{{ $materi->pertemuan }}" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                                    </div>
-                                                </div>
-                                                
-                                                <div>
-                                                    <label class="block text-xs font-medium text-slate-700 mb-1">Isi Materi</label>
-                                                    <textarea name="isi" rows="4" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500">{{ $materi->isi }}</textarea>
-                                                </div>
-
-                                                <div class="grid sm:grid-cols-2 gap-4">
-                                                    <div>
-                                                        <label class="block text-xs font-medium text-slate-700 mb-1">Tipe</label>
-                                                        <select name="tipe" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                                            <option value="artikel" {{ $materi->tipe === 'artikel' ? 'selected' : '' }}>Artikel</option>
-                                                            <option value="link" {{ $materi->tipe === 'link' ? 'selected' : '' }}>Link</option>
-                                                            <option value="video" {{ $materi->tipe === 'video' ? 'selected' : '' }}>Video</option>
-                                                            <option value="pdf" {{ $materi->tipe === 'pdf' ? 'selected' : '' }}>PDF</option>
-                                                            <option value="ppt" {{ $materi->tipe === 'ppt' ? 'selected' : '' }}>PPT</option>
-                                                        </select>
-                                                    </div>
-                                                    <div>
-                                                        <label class="block text-xs font-medium text-slate-700 mb-1">Ganti File (Opsional)</label>
-                                                        <input type="file" name="file" class="w-full rounded border border-slate-300 px-3 py-2 text-sm bg-white" accept=".pdf,.ppt,.pptx,.mp4,.mov,.avi,.wmv,.mkv">
-                                                        <p class="text-[10px] text-slate-500 mt-1">Kosongkan jika tidak ingin mengganti file lama.</p>
-                                                    </div>
-                                                </div>
-
-                                                <div>
-                                                    <label class="block text-xs font-medium text-slate-700 mb-1">URL YouTube / Link</label>
-                                                    <input type="url" name="url" value="{{ $materi->url }}" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="https://www.youtube.com/watch?v=...">
-                                                </div>
-
-                                                <div class="flex justify-end gap-3 pt-4 border-t mt-2">
-                                                    <button type="button" @click="editing = false" class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-800 bg-slate-100 rounded hover:bg-slate-200 transition">Batal</button>
-                                                    <button type="submit" class="rounded bg-sky-600 px-6 py-2 text-sm font-semibold text-white hover:bg-sky-700 transition shadow-sm">Simpan Perubahan</button>
-                                                </div>
-                                            </form>
-                                        </div>
                                         @endforeach
                                     @endif
                                 </div>

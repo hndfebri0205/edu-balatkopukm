@@ -180,6 +180,24 @@ class KelasController extends Controller
         return back()->with('status', 'Quiz baru berhasil ditambahkan.');
     }
 
+    public function updateQuiz(StoreQuizRequest $request, Kelas $kelas, Quiz $quiz): RedirectResponse
+    {
+        abort_unless($quiz->kelas_id === $kelas->id, 403);
+
+        $quiz->update($request->validated());
+
+        return back()->with('status', 'Quiz berhasil diperbarui.');
+    }
+
+    public function destroyQuiz(Kelas $kelas, Quiz $quiz): RedirectResponse
+    {
+        abort_unless($quiz->kelas_id === $kelas->id, 403);
+
+        $quiz->delete();
+
+        return back()->with('status', 'Quiz berhasil dihapus.');
+    }
+
     public function storeDiskusi(StoreDiskusiRequest $request, Kelas $kelas): RedirectResponse
     {
         Materi::create([

@@ -207,6 +207,73 @@ class KelasManagementTest extends TestCase
         $this->assertSame($mentor->id, $kelas->mentor_id);
     }
 
+    public function test_admin_can_update_and_delete_quiz_from_kelas(): void
+    {
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'email_verified_at' => now(),
+        ]);
+        $mentor = User::factory()->create([
+            'role' => 'mentor',
+            'email_verified_at' => now(),
+        ]);
+        $program = Program::create([
+            'nama' => 'Program Product Knowledge',
+            'deskripsi' => 'Program untuk pengujian quiz admin.',
+        ]);
+        $kelas = Kelas::create([
+            'program_id' => $program->id,
+            'nama' => 'Kelas Product Knowledge',
+            'deskripsi' => 'Kelas untuk menguji edit quiz oleh admin.',
+            'mentor_id' => $mentor->id,
+            'kapasitas' => 30,
+            'peserta_terdaftar' => 0,
+            'status' => 'aktif',
+        ]);
+        $quiz = Quiz::create([
+            'kelas_id' => $kelas->id,
+            'judul' => 'Quiz Awal',
+            'deskripsi' => 'Quiz versi pertama.',
+            'tipe' => 'pretest',
+            'waktu_pengerjaan' => 30,
+            'nilai_maksimal' => 100,
+            'mulai' => now(),
+            'selesai' => now()->addDay(),
+            'status' => 'draft',
+            'random_soal' => false,
+            'auto_grade' => true,
+        ]);
+
+        $this->actingAs($admin)
+            ->put(route('admin.kelas.quiz.update', [$kelas, $quiz]), [
+                'judul' => 'Quiz Awal Diperbarui',
+                'deskripsi' => 'Quiz sudah diperbarui admin.',
+                'tipe' => 'posttest',
+                'waktu_pengerjaan' => 45,
+                'nilai_maksimal' => 120,
+                'mulai' => now()->format('Y-m-d H:i:s'),
+                'selesai' => now()->addDays(2)->format('Y-m-d H:i:s'),
+                'status' => 'aktif',
+            ])
+            ->assertSessionHas('status');
+
+        $this->assertDatabaseHas('quizzes', [
+            'id' => $quiz->id,
+            'judul' => 'Quiz Awal Diperbarui',
+            'tipe' => 'posttest',
+            'waktu_pengerjaan' => 45,
+            'status' => 'aktif',
+        ]);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.kelas.quiz.destroy', [$kelas, $quiz]))
+            ->assertSessionHas('status');
+
+        $this->assertDatabaseMissing('quizzes', [
+            'id' => $quiz->id,
+        ]);
+    }
+
     public function test_peserta_can_see_kelas_schedule_in_dashboard_and_schedule_page(): void
     {
         $peserta = User::factory()->create([

@@ -71,6 +71,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         Route::put('kelas/{kelas}/materi/{materi}', [AdminKelasController::class, 'updateMateri'])->name('kelas.materi.update');
         Route::delete('kelas/{kelas}/materi/{materi}', [AdminKelasController::class, 'destroyMateri'])->name('kelas.materi.destroy');
+        Route::put('kelas/{kelas}/quiz/{quiz}', [AdminKelasController::class, 'updateQuiz'])->name('kelas.quiz.update');
+        Route::delete('kelas/{kelas}/quiz/{quiz}', [AdminKelasController::class, 'destroyQuiz'])->name('kelas.quiz.destroy');
         Route::put('kelas/{kelas}/tugas/{tugas}', [AdminKelasController::class, 'updateTugas'])->name('kelas.tugas.update');
         Route::delete('kelas/{kelas}/tugas/{tugas}', [AdminKelasController::class, 'destroyTugas'])->name('kelas.tugas.destroy');
         Route::put('kelas/{kelas}', [AdminKelasController::class, 'update'])->name('kelas.update');
