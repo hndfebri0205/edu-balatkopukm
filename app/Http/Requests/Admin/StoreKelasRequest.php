@@ -28,13 +28,13 @@ class StoreKelasRequest extends FormRequest
             'status' => ['required', 'in:aktif,draft,selesai'],
             'peserta_ids' => ['nullable', 'array'],
             'peserta_ids.*' => ['distinct', Rule::exists('users', 'id')->where(fn ($query) => $query->where('role', 'peserta'))],
-                'learning_flow' => ['nullable', 'array'],
-                'learning_flow.attendance' => ['nullable', 'boolean'],
-                'learning_flow.pretest' => ['nullable', 'boolean'],
-                'learning_flow.materials' => ['nullable', 'boolean'],
-                'learning_flow.discussion' => ['nullable', 'boolean'],
-                'learning_flow.posttest' => ['nullable', 'boolean'],
-                'learning_flow.evaluation' => ['nullable', 'boolean'],
+            'learning_flow' => ['nullable', 'array'],
+            'learning_flow.attendance' => ['nullable', 'boolean'],
+            'learning_flow.pretest' => ['nullable', 'boolean'],
+            'learning_flow.materials' => ['nullable', 'boolean'],
+            'learning_flow.discussion' => ['nullable', 'boolean'],
+            'learning_flow.posttest' => ['nullable', 'boolean'],
+            'learning_flow.evaluation' => ['nullable', 'boolean'],
         ];
     }
 }

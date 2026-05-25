@@ -58,7 +58,9 @@ class Kelas extends Model
 
     public function flowConfig(): array
     {
-        return array_replace(self::DEFAULT_LEARNING_FLOW, $this->learning_flow ?? []);
+        $flowConfig = array_replace(self::DEFAULT_LEARNING_FLOW, $this->learning_flow ?? []);
+
+        return array_map(static fn ($value): bool => (bool) $value, $flowConfig);
     }
 
     public function requiresAttendance(): bool

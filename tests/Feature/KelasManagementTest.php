@@ -144,6 +144,14 @@ class KelasManagementTest extends TestCase
                 'kapasitas' => 30,
                 'status' => 'aktif',
                 'peserta_ids' => [$pesertaB->id, $pesertaC->id],
+                'learning_flow' => [
+                    'attendance' => 0,
+                    'pretest' => 0,
+                    'materials' => 1,
+                    'discussion' => 1,
+                    'posttest' => 0,
+                    'evaluation' => 1,
+                ],
             ])
             ->assertSessionHas('status');
 
@@ -152,6 +160,16 @@ class KelasManagementTest extends TestCase
             'mentor_id' => $mentorBaru->id,
             'peserta_terdaftar' => 2,
         ]);
+
+        $kelas->refresh();
+        $this->assertSame([
+            'attendance' => false,
+            'pretest' => false,
+            'materials' => true,
+            'discussion' => true,
+            'posttest' => false,
+            'evaluation' => true,
+        ], $kelas->flowConfig());
 
         $this->assertDatabaseMissing('kelas_enrollments', [
             'kelas_id' => $kelas->id,
@@ -252,6 +270,37 @@ class KelasManagementTest extends TestCase
             'posttest' => false,
             'evaluation' => true,
         ], $kelas->flowConfig());
+    }
+
+    public function test_admin_can_open_edit_form_for_existing_kelas_flow(): void
+    {
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'email_verified_at' => now(),
+        ]);
+        $mentor = User::factory()->create([
+            'role' => 'mentor',
+            'email_verified_at' => now(),
+        ]);
+        $program = Program::create([
+            'nama' => 'Program Edit Flow',
+            'deskripsi' => 'Program untuk menguji form edit flow kelas.',
+        ]);
+        $kelas = Kelas::create([
+            'program_id' => $program->id,
+            'nama' => 'Kelas Edit Flow',
+            'deskripsi' => 'Kelas untuk diuji form edit-nya.',
+            'mentor_id' => $mentor->id,
+            'kapasitas' => 20,
+            'peserta_terdaftar' => 0,
+            'status' => 'aktif',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.kelas.index', ['edit' => $kelas->id]))
+            ->assertOk()
+            ->assertSee('Alur Pembelajaran Peserta')
+            ->assertSee('Edit Kelas');
     }
 
     public function test_admin_can_update_and_delete_quiz_from_kelas(): void

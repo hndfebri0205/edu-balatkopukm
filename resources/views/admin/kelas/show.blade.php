@@ -8,10 +8,16 @@
     <!-- Header Profiling Banner (Moodle style dark blue) -->
     <div class="bg-[#0b2158] px-4 py-8 sm:py-10 text-white sm:px-6 md:px-8 lg:px-12">
         <div class="max-w-7xl mx-auto space-y-4">
-            <h1 class="flex items-center gap-3 text-2xl font-bold sm:text-3xl lg:text-4xl">
-                <span class="text-white/60">&raquo;</span> 
-                {{ $kelas->nama }} @if($kelas->program) ({{ $kelas->program->nama }}) @endif
-            </h1>
+            <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                <h1 class="flex items-center gap-3 text-2xl font-bold sm:text-3xl lg:text-4xl">
+                    <span class="text-white/60">&raquo;</span>
+                    {{ $kelas->nama }} @if($kelas->program) ({{ $kelas->program->nama }}) @endif
+                </h1>
+
+                <a href="{{ route('admin.kelas.index', ['edit' => $kelas->id]) }}" class="inline-flex items-center justify-center rounded-none bg-white px-4 py-2 text-sm font-semibold text-[#0b2158] transition hover:bg-slate-100">
+                    Edit Kelas & Alur
+                </a>
+            </div>
             
             <div class="flex items-center gap-2 text-sm text-white/80 font-medium">
                 <a href="{{ route('admin.dashboard') }}" class="hover:underline flex items-center shrink-0">

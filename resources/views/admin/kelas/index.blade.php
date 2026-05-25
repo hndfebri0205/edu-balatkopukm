@@ -75,6 +75,10 @@
                                     Kelola Detail Kelas
                                 </a>
 
+                                <a href="{{ route('admin.kelas.index', ['edit' => $kelas->id]) }}" class="flex w-full items-center justify-center rounded-sm border border-blue-200 bg-blue-50 px-4 py-2 font-semibold text-blue-700 transition hover:bg-blue-100">
+                                    Edit Kelas & Alur
+                                </a>
+
                                 <div>
                                     <div class="mb-1 text-xs text-slate-600 font-medium">
                                         Status: {{ ucfirst($kelas->status) }}
