@@ -14,6 +14,15 @@ class Kelas extends Model
 {
     use HasFactory;
 
+    public const DEFAULT_LEARNING_FLOW = [
+        'attendance' => true,
+        'pretest' => true,
+        'materials' => true,
+        'discussion' => true,
+        'posttest' => true,
+        'evaluation' => true,
+    ];
+
     protected static function booted(): void
     {
         static::creating(function (Kelas $kelas): void {
@@ -30,6 +39,7 @@ class Kelas extends Model
         'nama',
         'kode_kelas',
         'deskripsi',
+        'learning_flow',
         'jadwal_hari',
         'jadwal_jam',
         'mentor_id',
@@ -41,9 +51,45 @@ class Kelas extends Model
     ];
 
     protected $casts = [
+        'learning_flow' => 'array',
         'mulai' => 'datetime',
         'selesai' => 'datetime',
     ];
+
+    public function flowConfig(): array
+    {
+        return array_replace(self::DEFAULT_LEARNING_FLOW, $this->learning_flow ?? []);
+    }
+
+    public function requiresAttendance(): bool
+    {
+        return (bool) $this->flowConfig()['attendance'];
+    }
+
+    public function requiresPretest(): bool
+    {
+        return (bool) $this->flowConfig()['pretest'];
+    }
+
+    public function requiresMaterials(): bool
+    {
+        return (bool) $this->flowConfig()['materials'];
+    }
+
+    public function requiresDiscussion(): bool
+    {
+        return (bool) $this->flowConfig()['discussion'];
+    }
+
+    public function requiresPosttest(): bool
+    {
+        return (bool) $this->flowConfig()['posttest'];
+    }
+
+    public function requiresEvaluation(): bool
+    {
+        return (bool) $this->flowConfig()['evaluation'];
+    }
 
     public function program(): BelongsTo
     {

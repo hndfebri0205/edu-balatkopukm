@@ -44,10 +44,10 @@
                 </div>
             @endif
 
-            @if (! ($flowState['pretest_open'] ?? true))
+            @if (($flowState['requirements']['pretest'] ?? true) && ! ($flowState['pretest_open'] ?? true))
                 <div class="rounded border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
                     <p class="font-semibold">Pretest Terkunci</p>
-                    <p class="mt-1">Silakan lakukan presensi terlebih dahulu untuk membuka pretest.</p>
+                    <p class="mt-1">Silakan selesaikan tahap sebelumnya terlebih dahulu untuk membuka pretest.</p>
                 </div>
             @endif
 
@@ -57,28 +57,57 @@
                 $stageCards = [
                     [
                         'label' => 'Presensi',
-                        'value' => $flowState['attendance_completed'] ? 'Selesai' : 'Belum',
-                        'class' => $flowState['attendance_completed'] ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700',
+                        'value' => ($flowState['requirements']['attendance'] ?? true)
+                            ? ($flowState['attendance_completed'] ? 'Selesai' : 'Belum')
+                            : 'Dilewati',
+                        'class' => ($flowState['requirements']['attendance'] ?? true)
+                            ? ($flowState['attendance_completed'] ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700')
+                            : 'bg-slate-100 text-slate-700',
                     ],
                     [
                         'label' => 'Pretest',
-                        'value' => $flowState['pretest_completed'] ? 'Selesai' : ($flowState['pretest_open'] ? 'Terbuka' : 'Terkunci'),
-                        'class' => $flowState['pretest_completed'] ? 'bg-emerald-100 text-emerald-800' : ($flowState['pretest_open'] ? 'bg-orange-100 text-orange-800' : 'bg-slate-100 text-slate-700'),
+                        'value' => ($flowState['requirements']['pretest'] ?? true)
+                            ? ($flowState['pretest_completed'] ? 'Selesai' : ($flowState['pretest_open'] ? 'Terbuka' : 'Terkunci'))
+                            : 'Dilewati',
+                        'class' => ($flowState['requirements']['pretest'] ?? true)
+                            ? ($flowState['pretest_completed'] ? 'bg-emerald-100 text-emerald-800' : ($flowState['pretest_open'] ? 'bg-orange-100 text-orange-800' : 'bg-slate-100 text-slate-700'))
+                            : 'bg-slate-100 text-slate-700',
                     ],
                     [
                         'label' => 'Materi',
-                        'value' => $flowState['material_completed'] ? 'Selesai' : ($flowState['material_open'] ? 'Terbuka' : 'Terkunci'),
-                        'class' => $flowState['material_completed'] ? 'bg-emerald-100 text-emerald-800' : ($flowState['material_open'] ? 'bg-sky-100 text-sky-800' : 'bg-slate-100 text-slate-700'),
+                        'value' => ($flowState['requirements']['materials'] ?? true)
+                            ? ($flowState['material_completed'] ? 'Selesai' : ($flowState['material_open'] ? 'Terbuka' : 'Terkunci'))
+                            : 'Dilewati',
+                        'class' => ($flowState['requirements']['materials'] ?? true)
+                            ? ($flowState['material_completed'] ? 'bg-emerald-100 text-emerald-800' : ($flowState['material_open'] ? 'bg-sky-100 text-sky-800' : 'bg-slate-100 text-slate-700'))
+                            : 'bg-slate-100 text-slate-700',
+                    ],
+                    [
+                        'label' => 'Diskusi',
+                        'value' => ($flowState['requirements']['discussion'] ?? true)
+                            ? ($flowState['discussion_completed'] ? 'Selesai' : ($flowState['discussion_open'] ? 'Terbuka' : 'Terkunci'))
+                            : 'Dilewati',
+                        'class' => ($flowState['requirements']['discussion'] ?? true)
+                            ? ($flowState['discussion_completed'] ? 'bg-emerald-100 text-emerald-800' : ($flowState['discussion_open'] ? 'bg-cyan-100 text-cyan-800' : 'bg-slate-100 text-slate-700'))
+                            : 'bg-slate-100 text-slate-700',
                     ],
                     [
                         'label' => 'Post Test',
-                        'value' => $flowState['posttest_completed'] ? 'Selesai' : ($flowState['posttest_open'] ? 'Terbuka' : 'Terkunci'),
-                        'class' => $flowState['posttest_completed'] ? 'bg-emerald-100 text-emerald-800' : ($flowState['posttest_open'] ? 'bg-violet-100 text-violet-800' : 'bg-slate-100 text-slate-700'),
+                        'value' => ($flowState['requirements']['posttest'] ?? true)
+                            ? ($flowState['posttest_completed'] ? 'Selesai' : ($flowState['posttest_open'] ? 'Terbuka' : 'Terkunci'))
+                            : 'Dilewati',
+                        'class' => ($flowState['requirements']['posttest'] ?? true)
+                            ? ($flowState['posttest_completed'] ? 'bg-emerald-100 text-emerald-800' : ($flowState['posttest_open'] ? 'bg-violet-100 text-violet-800' : 'bg-slate-100 text-slate-700'))
+                            : 'bg-slate-100 text-slate-700',
                     ],
                     [
                         'label' => 'Evaluasi',
-                        'value' => $flowState['evaluation_submitted'] ? 'Terkirim' : ($flowState['evaluation_open'] ? 'Terbuka' : 'Terkunci'),
-                        'class' => $flowState['evaluation_submitted'] ? 'bg-emerald-100 text-emerald-800' : ($flowState['evaluation_open'] ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'),
+                        'value' => ($flowState['requirements']['evaluation'] ?? true)
+                            ? ($flowState['evaluation_submitted'] ? 'Terkirim' : ($flowState['evaluation_open'] ? 'Terbuka' : 'Terkunci'))
+                            : 'Dilewati',
+                        'class' => ($flowState['requirements']['evaluation'] ?? true)
+                            ? ($flowState['evaluation_submitted'] ? 'bg-emerald-100 text-emerald-800' : ($flowState['evaluation_open'] ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'))
+                            : 'bg-slate-100 text-slate-700',
                     ],
                     [
                         'label' => 'Tugas',
@@ -93,7 +122,7 @@
                     <div>
                         <p class="text-sm font-semibold uppercase tracking-[0.2em] text-sky-700">Learning flow</p>
                         <h3 class="mt-1 text-lg font-bold text-slate-900">Status belajar Anda di kelas ini</h3>
-                        <p class="mt-1 text-sm text-slate-600">Ikuti urutan belajar dari presensi sampai penugasan agar semua materi terbuka otomatis.</p>
+                        <p class="mt-1 text-sm text-slate-600">Ikuti urutan belajar sesuai konfigurasi kelas agar langkah berikutnya terbuka otomatis.</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
                         @foreach ($stageCards as $stage)
@@ -171,8 +200,10 @@
                     <span class="rounded-full px-3 py-1 text-xs font-semibold {{ ($flowState['pretest_open'] ?? false) ? 'bg-orange-100 text-orange-800' : 'bg-slate-200 text-slate-700' }}">{{ ($flowState['pretest_open'] ?? false) ? 'Terbuka' : 'Terkunci' }}</span>
                 </summary>
                 <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-5">
-                    @if (! ($flowState['pretest_open'] ?? false))
-                        <div class="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">Pretest akan terbuka setelah presensi selesai.</div>
+                    @if (($flowState['requirements']['pretest'] ?? true) && ! ($flowState['pretest_open'] ?? false))
+                        <div class="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">Pretest akan terbuka setelah tahap sebelumnya selesai.</div>
+                    @elseif (! ($flowState['requirements']['pretest'] ?? true))
+                        <div class="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">Pretest tidak diwajibkan pada alur kelas ini.</div>
                     @endif
                     @if ($pretests->isEmpty())
                         <div class="text-sm text-slate-500 pl-11">Tidak ada Pretest.</div>
@@ -219,7 +250,11 @@
                 </summary>
 
                 <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-4">
-                    @if ($materiPembelajaran->isEmpty())
+                    @if (($flowState['requirements']['materials'] ?? true) && ! ($flowState['material_open'] ?? false))
+                        <div class="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">Materi akan terbuka setelah pretest selesai.</div>
+                    @elseif (! ($flowState['requirements']['materials'] ?? true))
+                        <div class="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">Materi tidak diwajibkan pada alur kelas ini.</div>
+                    @elseif ($materiPembelajaran->isEmpty())
                         <div class="text-sm text-slate-500 pl-11">Tidak ada referensi maupun materi yang diunggah.</div>
                     @else
                         @foreach ($materiPembelajaran->sortBy('pertemuan') as $materi)
@@ -338,8 +373,10 @@
                     <span class="rounded-full px-3 py-1 text-xs font-semibold {{ ($flowState['posttest_open'] ?? false) ? 'bg-violet-100 text-violet-800' : 'bg-slate-200 text-slate-700' }}">{{ ($flowState['posttest_open'] ?? false) ? 'Terbuka' : 'Terkunci' }}</span>
                 </summary>
                 <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-5">
-                    @if (! ($flowState['posttest_open'] ?? false))
-                        <div class="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">Post Test akan terbuka setelah materi selesai dipelajari.</div>
+                    @if (($flowState['requirements']['posttest'] ?? true) && ! ($flowState['posttest_open'] ?? false))
+                        <div class="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">Post Test akan terbuka setelah tahap sebelumnya selesai.</div>
+                    @elseif (! ($flowState['requirements']['posttest'] ?? true))
+                        <div class="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">Post Test tidak diwajibkan pada alur kelas ini.</div>
                     @endif
                     @if ($posttests->isEmpty())
                         <div class="text-sm text-slate-500 pl-11">Tidak ada Post Test.</div>
@@ -386,8 +423,10 @@
                     <span class="rounded-full px-3 py-1 text-xs font-semibold {{ ($flowState['discussion_open'] ?? false) ? 'bg-cyan-100 text-cyan-800' : 'bg-slate-200 text-slate-700' }}">{{ ($flowState['discussion_open'] ?? false) ? 'Terbuka' : 'Terkunci' }}</span>
                 </summary>
                 <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-5">
-                    @if (! ($flowState['discussion_open'] ?? false))
+                    @if (($flowState['requirements']['discussion'] ?? true) && ! ($flowState['discussion_open'] ?? false))
                         <div class="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">Diskusi akan terbuka setelah materi selesai dipelajari.</div>
+                    @elseif (! ($flowState['requirements']['discussion'] ?? true))
+                        <div class="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">Diskusi tidak diwajibkan pada alur kelas ini.</div>
                     @elseif ($diskusiKelas->isEmpty())
                         <div class="text-sm text-slate-500 pl-11">Tidak ada diskusi.</div>
                     @else
@@ -402,6 +441,20 @@
                                     <h3 class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">{{ str_replace('Diskusi: ', '', $diskusi->judul) }}</h3>
                                     <p class="text-sm font-semibold text-slate-600 mt-1">Deskripsi: <span class="font-normal">{{ $diskusi->deskripsi }}</span></p>
                                     <p class="text-[11px] text-slate-500 mt-0.5">Dibuat: {{ $diskusi->created_at?->format('l, d F Y, h:i A') ?? '-' }}</p>
+                                    @if ($flowState['discussion_open'] ?? false)
+                                        <div class="mt-3 flex flex-wrap gap-2">
+                                            <form method="POST" action="{{ route('peserta.kelas.materi.view', [$kelas, $diskusi]) }}">
+                                                @csrf
+                                                <button type="submit" class="inline-flex items-center rounded bg-cyan-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-cyan-700">Buka diskusi</button>
+                                            </form>
+                                            @if ($diskusi->file)
+                                                <form method="POST" action="{{ route('peserta.kelas.materi.download', [$kelas, $diskusi]) }}">
+                                                    @csrf
+                                                    <button type="submit" class="inline-flex items-center rounded bg-slate-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">Unduh file</button>
+                                                </form>
+                                            @endif
+                                        </div>
+                                    @endif
                                 </div>
                             </div>
                         @endforeach
@@ -422,8 +475,10 @@
                 </summary>
                 
                 <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-4">
-                    @if (! ($flowState['evaluation_open'] ?? false))
-                        <div class="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">Evaluasi akan terbuka setelah post test selesai.</div>
+                    @if (($flowState['requirements']['evaluation'] ?? true) && ! ($flowState['evaluation_open'] ?? false))
+                        <div class="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">Evaluasi akan terbuka setelah tahap sebelumnya selesai.</div>
+                    @elseif (! ($flowState['requirements']['evaluation'] ?? true))
+                        <div class="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">Evaluasi tidak diwajibkan pada alur kelas ini.</div>
                     @else
                         <div class="rounded-md border border-amber-200 bg-amber-50 p-4">
                             <p class="text-sm font-semibold text-amber-900">Evaluasi sudah tersedia.</p>

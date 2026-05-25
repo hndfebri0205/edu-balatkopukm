@@ -48,55 +48,34 @@ class MaterialAccessService
     {
         $flowState = $this->getFlowState($peserta, $kelas);
 
-        if ($flowState['attendance_completed']) {
+        if ($flowState['material_open']) {
             return [
                 'can_access' => true,
-                'reason' => 'Anda telah melakukan presensi',
-                'status' => 'submitted',
-                'submitted_at' => $flowState['progress']->attendance_completed_at,
-            ];
-        }
-
-        $todayAttendance = Absensi::where('kelas_id', $kelas->id)
-            ->whereDate('mulai', today())
-            ->first();
-
-        if (! $todayAttendance) {
-            return [
-                'can_access' => true,
-                'reason' => 'Tidak ada sesi presensi hari ini',
+                'reason' => 'Materi sudah terbuka',
                 'status' => 'open',
             ];
         }
 
-        $submitted = AbsensiDetail::where('absensi_id', $todayAttendance->id)
-            ->where('peserta_id', $peserta->id)
-            ->whereNotNull('submitted_at')
-            ->first();
-
-        if ($submitted) {
+        if (($flowState['requirements']['attendance'] ?? true) && ! $flowState['attendance_completed']) {
             return [
-                'can_access' => true,
-                'reason' => 'Anda telah melakukan presensi',
-                'status' => 'submitted',
-                'submitted_at' => $submitted->submitted_at,
+                'can_access' => false,
+                'reason' => 'Presensi belum selesai. Lakukan presensi untuk membuka pretest dan materi.',
+                'status' => 'pending',
             ];
         }
 
-        if ($todayAttendance->isOpen()) {
+        if (($flowState['requirements']['pretest'] ?? true) && ! $flowState['pretest_completed']) {
             return [
                 'can_access' => false,
-                'reason' => 'Jendela presensi masih terbuka. Lakukan presensi untuk mengakses materi.',
+                'reason' => 'Pretest belum selesai. Selesaikan pretest untuk membuka materi.',
                 'status' => 'pending',
-                'deadline' => $todayAttendance->deadline,
-                'time_remaining' => $todayAttendance->getTimeRemaining(),
             ];
         }
 
         return [
             'can_access' => false,
-            'reason' => 'Jendela presensi telah ditutup. Anda terlambat melakukan presensi. Silakan hubungi admin atau mentor agar presensi dibuka khusus untuk Anda.',
-            'status' => 'deadline_passed',
+            'reason' => 'Materi belum terbuka.',
+            'status' => 'pending',
         ];
     }
 
@@ -129,32 +108,45 @@ class MaterialAccessService
     {
         $progress = $this->refreshProgress($peserta, $kelas);
 
+        $requirements = $kelas->flowConfig();
         $pretestCount = $this->countPretests($kelas);
         $materialCount = $this->countLearningMaterials($kelas);
+        $discussionCount = $this->countDiscussionMaterials($kelas);
         $posttestCount = $this->countPosttests($kelas);
         $assignmentCount = $this->countAssignments($kelas);
 
-        $attendanceCompleted = (bool) $progress->attendance_completed_at;
-        $pretestCompleted = (bool) $progress->pretest_completed_at;
-        $materialCompleted = (bool) $progress->material_completed_at || $materialCount === 0;
-        $posttestCompleted = (bool) $progress->posttest_completed_at;
-        $evaluationSubmitted = (bool) $progress->evaluation_submitted_at;
+        $attendanceCompleted = ! ($requirements['attendance'] ?? true) || (bool) $progress->attendance_completed_at;
+        $pretestCompleted = ! ($requirements['pretest'] ?? true) || (bool) $progress->pretest_completed_at || $pretestCount === 0;
+        $materialCompleted = ! ($requirements['materials'] ?? true) || (bool) $progress->material_completed_at || $materialCount === 0;
+        $discussionCompleted = ! ($requirements['discussion'] ?? true) || (bool) $this->getDiscussionCompletedAt($peserta, $kelas) || $discussionCount === 0;
+        $posttestCompleted = ! ($requirements['posttest'] ?? true) || (bool) $progress->posttest_completed_at || $posttestCount === 0;
+        $evaluationSubmitted = ! ($requirements['evaluation'] ?? true) || (bool) $progress->evaluation_submitted_at;
+
+        $pretestOpen = ($requirements['pretest'] ?? true) && $attendanceCompleted;
+        $materialOpen = ($requirements['materials'] ?? true) && $pretestCompleted;
+        $discussionOpen = ($requirements['discussion'] ?? true) && $materialCompleted;
+        $posttestOpen = ($requirements['posttest'] ?? true) && $discussionCompleted;
+        $evaluationOpen = ($requirements['evaluation'] ?? true) && $posttestCompleted;
+        $assignmentOpen = $evaluationSubmitted;
 
         return [
+            'requirements' => $requirements,
             'attendance_completed' => $attendanceCompleted,
-            'pretest_open' => $attendanceCompleted,
-            'pretest_completed' => $pretestCompleted || $pretestCount === 0,
-            'material_open' => $attendanceCompleted && ($pretestCompleted || $pretestCount === 0),
+            'pretest_open' => $pretestOpen,
+            'pretest_completed' => $pretestCompleted,
+            'material_open' => $materialOpen,
             'material_completed' => $materialCompleted,
-            'discussion_open' => $materialCompleted,
-            'posttest_open' => $materialCompleted,
-            'posttest_completed' => $posttestCompleted || $posttestCount === 0,
-            'evaluation_open' => $posttestCompleted || $posttestCount === 0,
+            'discussion_open' => $discussionOpen,
+            'discussion_completed' => $discussionCompleted,
+            'posttest_open' => $posttestOpen,
+            'posttest_completed' => $posttestCompleted,
+            'evaluation_open' => $evaluationOpen,
             'evaluation_submitted' => $evaluationSubmitted,
-            'assignment_open' => $evaluationSubmitted || $assignmentCount === 0,
+            'assignment_open' => $assignmentOpen,
             'counts' => [
                 'pretest' => $pretestCount,
                 'materials' => $materialCount,
+                'discussion' => $discussionCount,
                 'posttest' => $posttestCount,
                 'assignments' => $assignmentCount,
             ],
@@ -274,6 +266,11 @@ class MaterialAccessService
         return $log;
     }
 
+    private function flowConfig(Kelas $kelas): array
+    {
+        return $kelas->flowConfig();
+    }
+
     public function getMaterialAccessLog(User $peserta, Materi $materi): ?MaterialAccessLog
     {
         return MaterialAccessLog::where('peserta_id', $peserta->id)
@@ -357,6 +354,37 @@ class MaterialAccessService
             ->value('last_accessed_at');
     }
 
+    private function getDiscussionCompletedAt(User $peserta, Kelas $kelas): ?Carbon
+    {
+        $discussionIds = $this->getDiscussionMaterials($kelas)->pluck('id');
+
+        if ($discussionIds->isEmpty()) {
+            return now();
+        }
+
+        $accessedDiscussionCount = MaterialAccessLog::where('peserta_id', $peserta->id)
+            ->whereIn('materi_id', $discussionIds)
+            ->where(function ($query) {
+                $query->whereNotNull('viewed_at')
+                    ->orWhereNotNull('downloaded_at');
+            })
+            ->distinct('materi_id')
+            ->count('materi_id');
+
+        if ($accessedDiscussionCount < $discussionIds->count()) {
+            return null;
+        }
+
+        return MaterialAccessLog::where('peserta_id', $peserta->id)
+            ->whereIn('materi_id', $discussionIds)
+            ->where(function ($query) {
+                $query->whereNotNull('viewed_at')
+                    ->orWhereNotNull('downloaded_at');
+            })
+            ->orderBy('last_accessed_at')
+            ->value('last_accessed_at');
+    }
+
     private function getLearningMaterials(Kelas $kelas): Collection
     {
         return $kelas->materis()
@@ -365,9 +393,22 @@ class MaterialAccessService
             ->get();
     }
 
+    private function getDiscussionMaterials(Kelas $kelas): Collection
+    {
+        return $kelas->materis()
+            ->whereRaw('LOWER(judul) LIKE ?', ['diskusi:%'])
+            ->orderBy('urutan')
+            ->get();
+    }
+
     private function countLearningMaterials(Kelas $kelas): int
     {
         return $this->getLearningMaterials($kelas)->count();
+    }
+
+    private function countDiscussionMaterials(Kelas $kelas): int
+    {
+        return $this->getDiscussionMaterials($kelas)->count();
     }
 
     private function countPretests(Kelas $kelas): int

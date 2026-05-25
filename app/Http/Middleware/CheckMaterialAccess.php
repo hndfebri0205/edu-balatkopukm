@@ -44,7 +44,7 @@ class CheckMaterialAccess
         }
 
         $peserta = auth()->user();
-        $canAccess = $this->accessService->canAccessMaterial($peserta, $kelas);
+        $canAccess = $this->accessService->canAccessMaterials($peserta, $kelas);
 
         if (! $canAccess) {
             $status = $this->accessService->getMaterialAccessStatus($peserta, $kelas);

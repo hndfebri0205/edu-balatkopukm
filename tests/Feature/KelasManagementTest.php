@@ -207,6 +207,53 @@ class KelasManagementTest extends TestCase
         $this->assertSame($mentor->id, $kelas->mentor_id);
     }
 
+    public function test_admin_can_save_learning_flow_configuration_on_kelas(): void
+    {
+        $admin = User::factory()->create([
+            'role' => 'admin',
+            'email_verified_at' => now(),
+        ]);
+        $mentor = User::factory()->create([
+            'role' => 'mentor',
+            'email_verified_at' => now(),
+        ]);
+        $program = Program::create([
+            'nama' => 'Program Alur Fleksibel',
+            'deskripsi' => 'Program untuk konfigurasi alur pembelajaran.',
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('admin.kelas.store'), [
+                'program_id' => $program->id,
+                'nama' => 'Kelas Alur Fleksibel',
+                'deskripsi' => 'Kelas dengan alur yang bisa diubah.',
+                'mentor_id' => $mentor->id,
+                'kapasitas' => 20,
+                'status' => 'aktif',
+                'peserta_ids' => [],
+                'learning_flow' => [
+                    'attendance' => 0,
+                    'pretest' => 0,
+                    'materials' => 1,
+                    'discussion' => 1,
+                    'posttest' => 0,
+                    'evaluation' => 1,
+                ],
+            ])
+            ->assertSessionHas('status');
+
+        $kelas = Kelas::where('nama', 'Kelas Alur Fleksibel')->firstOrFail();
+
+        $this->assertSame([
+            'attendance' => false,
+            'pretest' => false,
+            'materials' => true,
+            'discussion' => true,
+            'posttest' => false,
+            'evaluation' => true,
+        ], $kelas->flowConfig());
+    }
+
     public function test_admin_can_update_and_delete_quiz_from_kelas(): void
     {
         $admin = User::factory()->create([

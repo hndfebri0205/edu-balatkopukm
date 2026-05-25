@@ -33,6 +33,8 @@ class PesertaLearningFlowTest extends TestCase
 
     private Materi $materi;
 
+    private Materi $discussion;
+
     private Tugas $tugas;
 
     protected function setUp(): void
@@ -111,6 +113,15 @@ class PesertaLearningFlowTest extends TestCase
             'urutan' => 1,
         ]);
 
+        $this->discussion = Materi::create([
+            'kelas_id' => $this->kelas->id,
+            'judul' => 'Diskusi: Refleksi',
+            'isi' => 'Isi diskusi refleksi',
+            'pertemuan' => 2,
+            'tipe' => 'artikel',
+            'urutan' => 2,
+        ]);
+
         $this->tugas = Tugas::create([
             'kelas_id' => $this->kelas->id,
             'judul' => 'Tugas Akhir',
@@ -148,6 +159,9 @@ class PesertaLearningFlowTest extends TestCase
             ->assertOk()
             ->assertSee('Diskusi');
 
+        $this->post(route('peserta.kelas.materi.view', [$this->kelas, $this->discussion]))
+            ->assertRedirect();
+
         $this->post(route('peserta.kelas.quiz.complete', [$this->kelas, $this->posttest]))
             ->assertRedirect();
 
@@ -161,6 +175,97 @@ class PesertaLearningFlowTest extends TestCase
         $this->get(route('peserta.kelas.tugas.show', [$this->kelas, $this->tugas]))
             ->assertOk()
             ->assertSee('Tugas Akhir');
+    }
+
+    #[Test]
+    public function configured_flow_can_skip_attendance_pretest_and_posttest(): void
+    {
+        $program = Program::create([
+            'nama' => 'Program Flow Alternatif',
+            'deskripsi' => 'Program dengan alur yang disesuaikan',
+        ]);
+
+        $kelas = Kelas::create([
+            'program_id' => $program->id,
+            'nama' => 'Kelas Flow Alternatif',
+            'deskripsi' => 'Kelas untuk alur yang bisa dilewati',
+            'mentor_id' => $this->mentor->id,
+            'mulai' => now()->subDay(),
+            'selesai' => now()->addDay(),
+            'kapasitas' => 30,
+            'peserta_terdaftar' => 1,
+            'status' => 'aktif',
+            'learning_flow' => [
+                'attendance' => false,
+                'pretest' => false,
+                'materials' => true,
+                'discussion' => true,
+                'posttest' => false,
+                'evaluation' => true,
+            ],
+        ]);
+
+        KelasEnrollment::create([
+            'peserta_id' => $this->peserta->id,
+            'kelas_id' => $kelas->id,
+            'terdaftar_pada' => now(),
+            'status' => 'aktif',
+        ]);
+
+        $materi = Materi::create([
+            'kelas_id' => $kelas->id,
+            'judul' => 'Materi Alternatif',
+            'isi' => 'Isi materi alternatif',
+            'pertemuan' => 1,
+            'tipe' => 'artikel',
+            'urutan' => 1,
+        ]);
+
+        $discussion = Materi::create([
+            'kelas_id' => $kelas->id,
+            'judul' => 'Diskusi: Alternatif',
+            'isi' => 'Isi diskusi alternatif',
+            'pertemuan' => 2,
+            'tipe' => 'artikel',
+            'urutan' => 2,
+        ]);
+
+        $tugas = Tugas::create([
+            'kelas_id' => $kelas->id,
+            'judul' => 'Tugas Alternatif',
+            'deskripsi' => 'Tugas setelah evaluasi',
+            'deadline' => now()->addDay(),
+            'nilai_maksimal' => 100,
+            'status' => 'aktif',
+        ]);
+
+        $this->actingAs($this->peserta);
+
+        $this->get(route('peserta.kelas.show', $kelas))
+            ->assertOk()
+            ->assertSee('Materi Alternatif')
+            ->assertSee('Dilewati');
+
+        $this->get(route('peserta.kelas.materi.view', [$kelas, $materi]))
+            ->assertRedirect();
+
+        $this->get(route('peserta.kelas.show', $kelas))
+            ->assertOk()
+            ->assertSee('Diskusi');
+
+        $this->post(route('peserta.kelas.materi.view', [$kelas, $discussion]))
+            ->assertRedirect();
+
+        $this->get(route('peserta.kelas.show', $kelas))
+            ->assertOk()
+            ->assertSee('Evaluasi');
+
+        $this->post(route('peserta.kelas.evaluasi.submit', $kelas))
+            ->assertRedirect();
+
+        $this->get(route('peserta.kelas.tugas.show', [$kelas, $tugas]))
+            ->assertOk()
+            ->assertSee('Tugas Alternatif');
     }
 
     #[Test]

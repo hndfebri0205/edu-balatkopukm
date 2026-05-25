@@ -32,8 +32,8 @@
                     <form method="POST" action="{{ route('peserta.kelas.join') }}" class="w-full lg:max-w-md">
                         @csrf
                         <div class="grid gap-2 sm:grid-cols-[1fr_auto]">
-                            <input name="kode_kelas" value="{{ old('kode_kelas') }}" placeholder="Contoh: AB12CD34" class="w-full rounded-none border border-slate-300 bg-white px-3 py-2.5 text-slate-900 uppercase placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none" required>
-                            <button type="submit" class="rounded-none bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800">Join</button>
+                            <input name="kode_kelas" value="{{ old('kode_kelas') }}" placeholder="Contoh: AB12CD34" class="w-full rounded-none border border-slate-300 bg-white px-3 py-2.5 text-slate-900 uppercase placeholder:text-slate-400 focus:border-primary-light focus:ring-2 focus:ring-primary-light focus:outline-none" required>
+                            <button type="submit" class="rounded-none theme-btn-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:brightness-110">Join</button>
                         </div>
                     </form>
                 </div>
@@ -99,7 +99,7 @@
                             </div>
 
                             <div class="mt-auto flex flex-col gap-4">
-                                <a href="{{ route('peserta.kelas.show', $enrollment->kelas) }}" class="flex w-full items-center justify-center rounded-sm bg-blue-600 px-4 py-2 font-semibold text-white transition hover:bg-blue-700">
+                                <a href="{{ route('peserta.kelas.show', $enrollment->kelas) }}" class="flex w-full items-center justify-center rounded-sm theme-btn-primary px-4 py-2 font-semibold text-white transition hover:brightness-110">
                                     Masuk Kelas
                                 </a>
 
@@ -120,7 +120,7 @@
                                             {{ $percent }}% complete
                                         </div>
                                         <div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
-                                            <div @style(['width' => $percent . '%']) class="h-full bg-emerald-400"></div>
+                                            <div @style(['width' => $percent . '%']) class="h-full theme-bg-primary"></div>
                                         </div>
                                     @else
                                         <div class="mb-1 text-xs text-slate-600">

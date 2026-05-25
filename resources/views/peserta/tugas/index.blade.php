@@ -139,7 +139,7 @@
 					<div class="mt-6 flex justify-center gap-2 text-center">
 						<form action="{{ route('peserta.kelas.tugas.show', [$kelas, $tugas]) }}" method="GET">
 							<input type="hidden" name="action" value="edit">
-							<button type="submit" class="rounded bg-blue-600 px-5 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-blue-700">
+							<button type="submit" class="rounded theme-btn-primary px-5 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:brightness-110">
 								{{ $submission ? 'Edit submission' : 'Add submission' }}
 							</button>
 						</form>
@@ -166,9 +166,9 @@
 									<div class="rounded border border-slate-300 bg-white">
 										<!-- File manager toolbar simulation -->
 										<div class="flex items-center gap-1 border-b border-slate-200 bg-slate-50 p-2">
-											<div class="flex rounded bg-blue-600 p-1 text-white"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg></div>
-											<div class="flex rounded bg-blue-600 p-1 text-white"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path></svg></div>
-											<div class="flex rounded bg-blue-600 p-1 text-white"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg></div>
+											<div class="flex rounded theme-bg-primary p-1 text-white"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg></div>
+											<div class="flex rounded theme-bg-primary p-1 text-white"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path></svg></div>
+											<div class="flex rounded theme-bg-primary p-1 text-white"><svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg></div>
 										</div>
 										<div class="relative m-2 rounded border-2 border-dashed border-slate-200 bg-slate-50 p-8 text-center text-slate-500 transition-colors hover:bg-slate-100">
 											<svg class="mx-auto h-12 w-12 text-slate-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
@@ -193,9 +193,9 @@
 							</div>
 						</div>
 
-						<div class="flex justify-center gap-2 border-t border-slate-200 bg-white px-6 py-4">
-							<button type="submit" class="rounded bg-red-600 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-red-700">Save changes</button>
-							<a href="{{ route('peserta.kelas.tugas.show', [$kelas, $tugas]) }}" class="rounded bg-red-500 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-red-600">Cancel</a>
+						<div class="flex justify-center gap-2 border-t theme-border-primary-soft bg-white px-6 py-4">
+							<button type="submit" class="rounded theme-btn-primary px-5 py-2 text-sm font-medium text-white transition-colors hover:brightness-110">Save changes</button>
+							<a href="{{ route('peserta.kelas.tugas.show', [$kelas, $tugas]) }}" class="rounded theme-bg-primary-light px-5 py-2 text-sm font-medium text-white transition-colors hover:brightness-90">Cancel</a>
 						</div>
 					</form>
 
@@ -211,33 +211,6 @@
 					</script>
 				@endif
 			</div>
-
-			<section class="rounded-none border border-slate-200 bg-white p-6 shadow-sm">
-				<div class="mb-6">
-					<h2 class="text-xl font-semibold text-slate-900">Kumpulkan Tugas</h2>
-					<p class="mt-1 text-sm text-slate-500">Isi salah satu: unggah file, atau tulis jawaban/link pada kolom teks di bawah.</p>
-				</div>
-
-				<form method="POST" action="{{ route('peserta.kelas.tugas.submit', [$kelas, $tugas]) }}" enctype="multipart/form-data" class="grid gap-5">
-					@csrf
-
-					<label class="block">
-						<span class="text-sm font-medium text-slate-700">File Tugas</span>
-						<input type="file" name="file" class="mt-1 block w-full rounded-none border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none">
-						<span class="mt-1 block text-xs text-slate-500">Format yang diterima: pdf, doc, docx, zip, rar, png, jpg, jpeg.</span>
-					</label>
-
-					<label class="block">
-						<span class="text-sm font-medium text-slate-700">Teks / Link</span>
-						<textarea name="komentar" rows="7" class="mt-1 block w-full rounded-none border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:ring-2 focus:ring-sky-200 focus:outline-none" placeholder="Tulis jawaban, link Google Drive, link video, atau catatan pendukung lainnya">{{ old('komentar', $submission?->komentar) }}</textarea>
-					</label>
-
-					<div class="flex items-center justify-between gap-3 border-t border-slate-200 pt-4">
-						<p class="text-xs text-slate-500">Jika mengirim ulang, data pengumpulan sebelumnya akan diganti.</p>
-						<button type="submit" class="inline-flex items-center justify-center rounded-none bg-emerald-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800">Kirim Tugas</button>
-					</div>
-				</form>
-			</section>
 		</div>
 	</div>
 </x-layouts.app>

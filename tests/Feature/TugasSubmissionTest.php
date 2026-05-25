@@ -74,7 +74,7 @@ class TugasSubmissionTest extends TestCase
             ->get(route('peserta.kelas.tugas.show', [$this->kelas, $this->tugas]));
 
         $response->assertOk();
-        $response->assertSee('Kumpulkan Tugas');
+        $response->assertSee('Add Submission');
         $response->assertSee($this->tugas->judul);
     }
 

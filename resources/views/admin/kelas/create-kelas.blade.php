@@ -40,6 +40,15 @@
                 $selectedPesertaIds = collect(old('peserta_ids', $editingKelas?->enrollments?->pluck('peserta_id')->all() ?? []))
                     ->map(fn ($id) => (int) $id)
                     ->all();
+
+                $learningFlow = array_replace([
+                    'attendance' => true,
+                    'pretest' => true,
+                    'materials' => true,
+                    'discussion' => true,
+                    'posttest' => true,
+                    'evaluation' => true,
+                ], old('learning_flow', $editingKelas?->learning_flow ?? []));
             @endphp
 
             <form method="POST" action="{{ $editingKelas ? route('admin.kelas.update', $editingKelas) : route('admin.kelas.store') }}" class="grid gap-4 md:grid-cols-2">
@@ -74,6 +83,36 @@
                     <span class="text-sm font-medium text-slate-700">Deskripsi</span>
                     <textarea name="deskripsi" rows="3" class="mt-1 w-full rounded-none border border-slate-300 bg-white px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none">{{ old('deskripsi', $editingKelas?->deskripsi) }}</textarea>
                 </label>
+
+                <div class="block md:col-span-2 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                    <div class="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+                        <div>
+                            <span class="text-sm font-semibold text-slate-800">Alur Pembelajaran Peserta</span>
+                            <p class="mt-1 text-xs text-slate-500">Matikan langkah yang tidak dipakai. Langkah yang dimatikan akan dilewati oleh peserta.</p>
+                        </div>
+                        <span class="text-xs font-medium text-slate-500">Urutan default: presensi → pretest → materi → diskusi → posttest → evaluasi → tugas</span>
+                    </div>
+
+                    <div class="mt-4 grid gap-3 lg:grid-cols-2">
+                        @foreach ([
+                            'attendance' => ['label' => 'Wajib presensi', 'description' => 'Peserta harus presensi terlebih dahulu sebelum membuka pretest.'],
+                            'pretest' => ['label' => 'Wajib pretest', 'description' => 'Pretest harus selesai untuk membuka materi pembelajaran mandiri.'],
+                            'materials' => ['label' => 'Wajib materi', 'description' => 'Materi harus dibuka/dibaca/diunduh agar diskusi terbuka.'],
+                            'discussion' => ['label' => 'Wajib diskusi', 'description' => 'Diskusi harus dibuka agar evaluasi terbuka.'],
+                            'posttest' => ['label' => 'Wajib posttest', 'description' => 'Posttest harus selesai sebelum evaluasi.'],
+                            'evaluation' => ['label' => 'Wajib evaluasi', 'description' => 'Evaluasi harus dikirim untuk membuka tugas.'],
+                        ] as $key => $setting)
+                            <label class="flex items-start gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
+                                <input type="hidden" name="learning_flow[{{ $key }}]" value="0">
+                                <input type="checkbox" name="learning_flow[{{ $key }}]" value="1" @checked($learningFlow[$key] ?? true) class="mt-1 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                                <span>
+                                    <span class="block text-sm font-semibold text-slate-800">{{ $setting['label'] }}</span>
+                                    <span class="block text-xs text-slate-500">{{ $setting['description'] }}</span>
+                                </span>
+                            </label>
+                        @endforeach
+                    </div>
+                </div>
 
                 <label class="block">
                     <span class="text-sm font-medium text-slate-700">Hari Jadwal</span>
