@@ -403,7 +403,6 @@
                         </svg>
                         <h2 class="text-xl font-medium tracking-tight">Diskusi</h2>
                     </div>
-                    <span class="rounded-full px-3 py-1 text-xs font-semibold {{ ($flowState['discussion_open'] ?? false) ? 'bg-cyan-100 text-cyan-800' : 'bg-slate-200 text-slate-700' }}">{{ ($flowState['discussion_open'] ?? false) ? 'Terbuka' : 'Terkunci' }}</span>
                 </summary>
                 <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-5">
                     @if (($flowState['requirements']['discussion'] ?? true) && ! ($flowState['discussion_open'] ?? false))
@@ -421,17 +420,13 @@
                                     </svg>
                                 </div>
                                 <div class="flex-1 py-1">
-                                    <h3 class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">{{ str_replace('Diskusi: ', '', $diskusi->judul) }}</h3>
+                                    <a href="{{ route('peserta.kelas.diskusi.index', [$kelas, $diskusi]) }}" class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">{{ str_replace('Diskusi: ', '', $diskusi->judul) }}</a>
                                     <p class="text-sm font-semibold text-slate-600 mt-1">Deskripsi: <span class="font-normal">{{ $diskusi->deskripsi }}</span></p>
                                     <p class="text-[11px] text-slate-500 mt-0.5">Dibuat: {{ $diskusi->created_at?->format('l, d F Y, h:i A') ?? '-' }}</p>
                                     @if ($flowState['discussion_open'] ?? false)
                                         <div class="mt-3 flex flex-wrap gap-2">
-                                            <form method="POST" action="{{ route('peserta.kelas.materi.view', [$kelas, $diskusi]) }}">
-                                                @csrf
-                                                <button type="submit" class="inline-flex items-center rounded bg-cyan-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-cyan-700">Buka diskusi</button>
-                                            </form>
                                             @if ($diskusi->file)
-                                                <form method="POST" action="{{ route('peserta.kelas.materi.download', [$kelas, $diskusi]) }}">
+                                                <form method="POST" action="{{ route('pesertakelas.materi.download', [$kelas, $diskusi]) }}">
                                                     @csrf
                                                     <button type="submit" class="inline-flex items-center rounded bg-slate-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">Unduh file</button>
                                                 </form>

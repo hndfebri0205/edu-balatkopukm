@@ -189,6 +189,7 @@ Route::middleware(['auth', 'verified', 'role:peserta'])->prefix('peserta')->name
     Route::post('testimonial', [PesertaTestimonialController::class, 'store'])->name('testimonial.store');
     Route::get('pengumuman', [PesertaAnnouncementController::class, 'index'])->name('pengumuman.index');
     Route::post('kelas/presensi', [PesertaDashboardController::class, 'confirmAttendance'])->name('kelas.presensi');
+    Route::get('kelas/{kelas}/diskusi/{materi}', [PesertaDashboardController::class, 'indexDiskusi'])->name('kelas.diskusi.index');
 
     // New attendance routes
     Route::get('absensi', [PesertaAbsensiController::class, 'index'])->name('absensi.index');

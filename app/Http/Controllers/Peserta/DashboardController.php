@@ -462,4 +462,33 @@ class DashboardController extends Controller
 
         return back()->with('status', 'Berhasil bergabung ke kelas '.$kelas->nama.'.');
     }
+
+    public function indexDiskusi(Kelas $kelas, Materi $materi, MaterialAccessService $materialAccessService): View|RedirectResponse
+    {
+        $enrollment = KelasEnrollment::where('peserta_id', Auth::id())
+            ->where('kelas_id', $kelas->id)
+            ->first();
+
+        if (! $enrollment) {
+            abort(403, 'Anda tidak terdaftar di kelas ini.');
+        }
+
+        if ($materi->kelas_id !== $kelas->id) {
+            abort(404, 'Materi diskusi tidak ditemukan di kelas ini.');
+        }
+
+        $flowState = $materialAccessService->getFlowState(Auth::user(), $kelas);
+        if (! ($flowState['discussion_open'] ?? false)) {
+            return redirect()->route('peserta.kelas.show', $kelas)
+                ->with('error', 'Akses diskusi saat ini masih terkunci.');
+        }
+
+        $materialAccessService->recordMaterialViewed(Auth::user(), $kelas, $materi);
+
+        return view('peserta.diskusi.index', [
+            'kelas' => $kelas,
+            'diskusi' => $materi,
+            'flowState' => $flowState,
+        ]);
+    }
 }

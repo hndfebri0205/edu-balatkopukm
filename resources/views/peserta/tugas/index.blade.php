@@ -45,24 +45,24 @@
 
 				@if (! request()->routeIs('*.submit.view*') && ! request()->has('action'))
 					<!-- Submission Status Table -->
-					<h2 class="mb-4 text-2xl font-semibold text-slate-800">Submission status</h2>
+					<h2 class="mb-4 text-2xl font-semibold text-slate-800">Status Pengumpulan</h2>
 
 					<div class="mb-6 overflow-x-auto border border-slate-200">
 						<table class="w-full text-left text-sm">
 							<tbody>
 								<tr class="border-b border-slate-200">
-									<th class="w-1/3 border-r border-slate-200 bg-slate-50 px-4 py-3 font-semibold text-slate-800">Submission status</th>
+									<th class="w-1/3 border-r border-slate-200 bg-slate-50 px-4 py-3 font-semibold text-slate-800">Status Pengumpulan</th>
 									<td class="px-4 py-3 {{ $submission ? 'bg-emerald-100 text-emerald-900' : 'text-slate-700' }}">
-										{{ $submission ? 'Submitted for grading' : 'No attempt' }}
+										{{ $submission ? 'Sudah dikumpulkan' : 'Belum dikumpulkan' }}
 									</td>
 								</tr>
 								<tr class="border-b border-slate-200">
-									<th class="w-1/3 border-r border-slate-200 bg-slate-50 px-4 py-3 font-semibold text-slate-800">Grading status</th>
+									<th class="w-1/3 border-r border-slate-200 bg-slate-50 px-4 py-3 font-semibold text-slate-800">Status Penilaian</th>
 									<td class="px-4 py-3 text-slate-700">
 										@if ($submission && $submission->nilai_mentor !== null)
-											Graded ({{ $submission->nilai_mentor }})
+											Telah Dinilai ({{ $submission->nilai_mentor }})
 										@else
-											Not graded
+											Belum Dinilai
 										@endif
 									</td>
 								</tr>
@@ -76,33 +76,33 @@
 									} elseif ($submission && $submission->submitted_at) {
 									    if ($submission->submitted_at->lt($deadline)) {
 									        $diff = $submission->submitted_at->diffForHumans($deadline, true);
-									        $timeRemainingText = "Assignment was submitted $diff early";
+									        $timeRemainingText = "Tugas telah dikumpulkan $diff lebih awal";
 									    } else {
 									        $diff = $submission->submitted_at->diffForHumans($deadline, true);
-									        $timeRemainingText = "Assignment was submitted $diff late";
+									        $timeRemainingText = "Tugas telah dikumpulkan $diff terlambat";
 									    }
 									} else {
 									    if ($now->lt($deadline)) {
 									        $timeRemainingText = $now->diffForHumans($deadline, true);
 									    } else {
-									        $timeRemainingText = 'Assignment is overdue by ' . $now->diffForHumans($deadline, true);
+									        $timeRemainingText = 'Tugas sudah lewat batas waktu ' . $now->diffForHumans($deadline, true);
 									    }
 									}
 								@endphp
 								<tr class="border-b border-slate-200">
-									<th class="w-1/3 border-r border-slate-200 bg-slate-50 px-4 py-3 font-semibold text-slate-800">Time remaining</th>
+									<th class="w-1/3 border-r border-slate-200 bg-slate-50 px-4 py-3 font-semibold text-slate-800">Sisa Waktu</th>
 									<td class="px-4 py-3 {{ $submission && $submission->submitted_at && $submission->submitted_at->lt($deadline) ? 'bg-emerald-100 text-emerald-900' : ($now->gt($deadline) && ! $submission ? 'bg-rose-100 text-rose-900' : 'text-slate-700') }}">
 										{{ $timeRemainingText }}
 									</td>
 								</tr>
 								<tr class="border-b border-slate-200">
-									<th class="w-1/3 border-r border-slate-200 bg-slate-50 px-4 py-3 font-semibold text-slate-800">Last modified</th>
+									<th class="w-1/3 border-r border-slate-200 bg-slate-50 px-4 py-3 font-semibold text-slate-800">Waktu Pengumpulan</th>
 									<td class="px-4 py-3 text-slate-700">
 										{{ $submission ? $submission->submitted_at->format('l, d F Y, h:i A') : '-' }}
 									</td>
 								</tr>
 								<tr class="border-b border-slate-200">
-									<th class="w-1/3 border-r border-slate-200 bg-slate-50 px-4 py-3 font-semibold text-slate-800">File submissions</th>
+									<th class="w-1/3 border-r border-slate-200 bg-slate-50 px-4 py-3 font-semibold text-slate-800">File yang Dikumpulkan</th>
 									<td class="px-4 py-3 text-slate-700">
 										@if ($submission && $submission->file)
 											<a href="{{ asset('storage/' . $submission->file) }}" target="_blank" class="flex items-center gap-2 text-sky-700 hover:underline">
@@ -120,7 +120,7 @@
 									</td>
 								</tr>
 								<tr>
-									<th class="w-1/3 border-r border-slate-200 bg-slate-50 px-4 py-3 font-semibold text-slate-800">Submission comments</th>
+									<th class="w-1/3 border-r border-slate-200 bg-slate-50 px-4 py-3 font-semibold text-slate-800">Komentar</th>
 									<td class="px-4 py-3 text-slate-700">
 										@if ($submission && $submission->catatan_mentor)
 											<p class="whitespace-pre-wrap">{{ $submission->catatan_mentor }}</p>
@@ -140,7 +140,7 @@
 						<form action="{{ route('peserta.kelas.tugas.show', [$kelas, $tugas]) }}" method="GET">
 							<input type="hidden" name="action" value="edit">
 							<button type="submit" class="rounded theme-btn-primary px-5 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:brightness-110">
-								{{ $submission ? 'Edit submission' : 'Add submission' }}
+								{{ $submission ? 'Edit' : 'Tambah' }}
 							</button>
 						</form>
 					</div>
@@ -149,7 +149,7 @@
 					<div class="flex cursor-pointer items-center justify-between border border-slate-200 bg-slate-50 p-3 text-sm font-semibold text-slate-700">
 						<div class="flex items-center gap-2">
 							<svg class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-							File submissions
+							Pengumpulan Tugas
 						</div>
 					</div>
 					<form method="POST" action="{{ route('peserta.kelas.tugas.submit', [$kelas, $tugas]) }}" enctype="multipart/form-data" class="mt-4 border border-slate-200">
@@ -158,7 +158,7 @@
 						<div class="p-6">
 							<div class="flex flex-col gap-6 lg:flex-row">
 								<div class="w-full lg:w-1/4">
-									<label class="block text-sm font-medium text-slate-700">File submissions</label>
+									<label class="block text-sm font-medium text-slate-700">Pengumpulan Tugas</label>
 								</div>
 								<div class="w-full space-y-4 lg:w-3/4">
 									<div class="mb-1 text-right text-[11px] text-slate-500">Maximum file size: 8 MB, maximum number of files: 1</div>

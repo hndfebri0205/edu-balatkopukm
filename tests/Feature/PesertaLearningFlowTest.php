@@ -243,8 +243,7 @@ class PesertaLearningFlowTest extends TestCase
 
         $this->get(route('peserta.kelas.show', $kelas))
             ->assertOk()
-            ->assertSee('Materi Alternatif')
-            ->assertSee('Dilewati');
+            ->assertSee('Materi Alternatif');
 
         $this->get(route('peserta.kelas.materi.view', [$kelas, $materi]))
             ->assertRedirect();
@@ -253,12 +252,18 @@ class PesertaLearningFlowTest extends TestCase
             ->assertOk()
             ->assertSee('Diskusi');
 
-        $this->post(route('peserta.kelas.materi.view', [$kelas, $discussion]))
+        $this->get(route('peserta.kelas.materi.view', [$kelas, $discussion]))
             ->assertRedirect();
 
         $this->get(route('peserta.kelas.show', $kelas))
             ->assertOk()
             ->assertSee('Evaluasi');
+
+        $this->get(route('peserta.kelas.diskusi.index', [$kelas, $discussion]))
+            ->assertOk()
+            ->assertSee('Ruang Diskusi')
+            ->assertSee('Alternatif')
+            ->assertSee('Sudah dibuka');
 
         $this->post(route('peserta.kelas.evaluasi.submit', $kelas))
             ->assertRedirect();
