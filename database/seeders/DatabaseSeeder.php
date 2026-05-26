@@ -51,13 +51,11 @@ class DatabaseSeeder extends Seeder
         $program1 = Program::create([
             'nama' => 'Leadership & Management',
             'deskripsi' => 'Program pelatihan kepemimpinan dan manajemen untuk pengembangan karir profesional.',
-            'icon' => 'briefcase',
         ]);
 
         $program2 = Program::create([
             'nama' => 'Digital Skills',
             'deskripsi' => 'Program pengembangan keterampilan digital dan teknologi informasi modern.',
-            'icon' => 'computer',
         ]);
 
         // Create classes under program 1

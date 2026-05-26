@@ -24,8 +24,6 @@ class KelasFactory extends Factory
             'nama' => $this->faker->word(),
             'kode_kelas' => strtoupper($this->faker->bothify('??##')),
             'deskripsi' => $this->faker->sentence(),
-            'jadwal_hari' => 'Senin',
-            'jadwal_jam' => '08:00 - 10:00',
             'mentor_id' => User::factory(),
             'status' => 'aktif',
         ];

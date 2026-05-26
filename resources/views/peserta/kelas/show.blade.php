@@ -116,24 +116,7 @@
                     ],
                 ];
             @endphp
-
-            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                    <div>
-                        <p class="text-sm font-semibold uppercase tracking-[0.2em] text-sky-700">Learning flow</p>
-                        <h3 class="mt-1 text-lg font-bold text-slate-900">Status belajar Anda di kelas ini</h3>
-                        <p class="mt-1 text-sm text-slate-600">Ikuti urutan belajar sesuai konfigurasi kelas agar langkah berikutnya terbuka otomatis.</p>
-                    </div>
-                    <div class="flex flex-wrap gap-2">
-                        @foreach ($stageCards as $stage)
-                            <span class="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold {{ $stage['class'] }}">
-                                {{ $stage['label'] }} · {{ $stage['value'] }}
-                            </span>
-                        @endforeach
-                    </div>
-                </div>
-            </div>
-
+            
             <details class="group mb-5" open>
                 <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
                     <div class="flex items-center gap-4">

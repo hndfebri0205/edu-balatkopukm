@@ -115,31 +115,6 @@
                 </div>
 
                 <label class="block">
-                    <span class="text-sm font-medium text-slate-700">Hari Jadwal</span>
-                    <select name="jadwal_hari" class="mt-1 w-full rounded-none border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none">
-                        <option value="">Pilih hari</option>
-                        @foreach ([
-                            'senin' => 'Senin',
-                            'selasa' => 'Selasa',
-                            'rabu' => 'Rabu',
-                            'kamis' => 'Kamis',
-                            'jumat' => 'Jumat',
-                            'sabtu' => 'Sabtu',
-                            'minggu' => 'Minggu',
-                        ] as $value => $label)
-                            <option value="{{ $value }}" @selected(old('jadwal_hari', $editingKelas?->jadwal_hari) === $value)>{{ $label }}</option>
-                        @endforeach
-                    </select>
-                    <p class="mt-2 text-xs text-slate-500">Contoh: Kamis jika kelas dimulai setiap hari Kamis.</p>
-                </label>
-
-                <label class="block">
-                    <span class="text-sm font-medium text-slate-700">Jam Jadwal</span>
-                    <input type="time" name="jadwal_jam" value="{{ old('jadwal_jam', $editingKelas?->jadwal_jam ? \Illuminate\Support\Carbon::parse($editingKelas->jadwal_jam)->format('H:i') : null) }}" class="mt-1 w-full rounded-none border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none">
-                    <p class="mt-2 text-xs text-slate-500">Contoh: 09:00.</p>
-                </label>
-
-                <label class="block">
                     <span class="text-sm font-medium text-slate-700">Mentor</span>
                     <select name="mentor_id" class="mt-1 w-full rounded-none border border-slate-300 bg-white px-3 py-2 text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none" required>
                         <option value="">Pilih mentor</option>

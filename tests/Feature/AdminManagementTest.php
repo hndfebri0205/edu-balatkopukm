@@ -84,7 +84,6 @@ class AdminManagementTest extends TestCase
             ->post(route('admin.program.store'), [
                 'nama' => 'Pelatihan Digital Marketing',
                 'deskripsi' => 'Program marketing digital',
-                'icon' => 'chart-line',
             ])
             ->assertSessionHas('status');
 

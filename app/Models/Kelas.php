@@ -103,33 +103,6 @@ class Kelas extends Model
         return $this->belongsTo(User::class, 'mentor_id');
     }
 
-    public function getJadwalHariLabelAttribute(): ?string
-    {
-        if (! $this->jadwal_hari) {
-            return null;
-        }
-
-        return match ($this->jadwal_hari) {
-            'senin' => 'Senin',
-            'selasa' => 'Selasa',
-            'rabu' => 'Rabu',
-            'kamis' => 'Kamis',
-            'jumat' => 'Jumat',
-            'sabtu' => 'Sabtu',
-            'minggu' => 'Minggu',
-            default => Str::headline($this->jadwal_hari),
-        };
-    }
-
-    public function getJadwalJamLabelAttribute(): ?string
-    {
-        if (! $this->jadwal_jam) {
-            return null;
-        }
-
-        return Carbon::parse($this->jadwal_jam)->format('H:i');
-    }
-
     public function materis(): HasMany
     {
         return $this->hasMany(Materi::class);

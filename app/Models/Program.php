@@ -13,7 +13,6 @@ class Program extends Model
     protected $fillable = [
         'nama',
         'deskripsi',
-        'icon',
     ];
 
     public function kelas(): HasMany

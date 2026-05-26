@@ -209,8 +209,6 @@ class KelasManagementTest extends TestCase
                 'program_id' => $program->id,
                 'nama' => 'Desain Dasar',
                 'deskripsi' => 'Kelas desain dasar mingguan.',
-                'jadwal_hari' => 'kamis',
-                'jadwal_jam' => '09:00',
                 'mentor_id' => $mentor->id,
                 'kapasitas' => 20,
                 'status' => 'aktif',
@@ -220,8 +218,6 @@ class KelasManagementTest extends TestCase
 
         $kelas = Kelas::where('nama', 'Desain Dasar')->firstOrFail();
 
-        $this->assertSame('kamis', $kelas->jadwal_hari);
-        $this->assertSame('09:00', Carbon::parse($kelas->jadwal_jam)->format('H:i'));
         $this->assertSame($mentor->id, $kelas->mentor_id);
     }
 
@@ -388,8 +384,6 @@ class KelasManagementTest extends TestCase
             'program_id' => $program->id,
             'nama' => 'Desain Dasar',
             'deskripsi' => 'Kelas desain dasar mingguan.',
-            'jadwal_hari' => 'kamis',
-            'jadwal_jam' => '09:00',
             'mentor_id' => $mentor->id,
             'kapasitas' => 20,
             'peserta_terdaftar' => 1,
@@ -508,8 +502,6 @@ class KelasManagementTest extends TestCase
             'program_id' => $program->id,
             'nama' => 'Desain Rabu',
             'deskripsi' => 'Kelas desain hari Rabu.',
-            'jadwal_hari' => 'rabu',
-            'jadwal_jam' => '09:00',
             'mentor_id' => $mentor->id,
             'kapasitas' => 20,
             'peserta_terdaftar' => 1,
@@ -520,8 +512,6 @@ class KelasManagementTest extends TestCase
             'program_id' => $program->id,
             'nama' => 'Desain Kamis',
             'deskripsi' => 'Kelas desain hari Kamis.',
-            'jadwal_hari' => 'kamis',
-            'jadwal_jam' => '10:00',
             'mentor_id' => $mentor->id,
             'kapasitas' => 20,
             'peserta_terdaftar' => 1,
