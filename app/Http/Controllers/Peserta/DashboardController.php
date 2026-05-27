@@ -491,4 +491,36 @@ class DashboardController extends Controller
             'flowState' => $flowState,
         ]);
     }
+
+    public function indexQuiz(Kelas $kelas, Quiz $quiz, MaterialAccessService $materialAccessService): View|RedirectResponse
+    {
+        $enrollment = KelasEnrollment::where('peserta_id', Auth::id())
+            ->where('kelas_id', $kelas->id)
+            ->first();
+
+        if (! $enrollment) {
+            abort(403, 'Anda tidak terdaftar di kelas ini.');
+        }
+
+        if ($quiz->kelas_id !== $kelas->id) {
+            abort(404, 'Quiz tidak ditemukan di kelas ini.');
+        }
+
+        $flowState = $materialAccessService->getFlowState(Auth::user(), $kelas);
+        if ($quiz->tipe === 'pretest' && ! ($flowState['pretest_open'] ?? false)) {
+            return redirect()->route('peserta.kelas.index', $kelas)
+                ->with('error', 'Akses pretest saat ini masih terkunci.');
+        }
+
+        if ($quiz->tipe === 'posttest' && ! ($flowState['posttest_open'] ?? false)) {
+            return redirect()->route('peserta.kelas.index', $kelas)
+                ->with('error', 'Akses post test saat ini masih terkunci.');
+        }
+
+        return view('peserta.quiz.index', [
+            'kelas' => $kelas,
+            'quiz' => $quiz,
+            'flowState' => $flowState,
+        ]);
+    }
 }

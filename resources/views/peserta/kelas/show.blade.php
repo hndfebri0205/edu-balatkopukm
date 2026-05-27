@@ -374,7 +374,9 @@
                                 </div>
                                 <div class="flex-1 py-1">
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <h3 class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">{{ $quiz->judul }}</h3>
+                                        <a href="{{ route('peserta.kelas.quiz.index', [$kelas, $quiz]) }}">
+                                            <h3 class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">{{ $quiz->judul }}</h3>
+                                        </a>
                                     </div>
                                     <span class="inline-flex items-center px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">Post Test</span>
                                     @if ($quiz->deskripsi)

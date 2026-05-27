@@ -178,6 +178,70 @@ class PesertaLearningFlowTest extends TestCase
     }
 
     #[Test]
+    public function quiz_page_uses_a_card_layout_and_exposes_access_link(): void
+    {
+        $program = Program::create([
+            'nama' => 'Program Quiz Detail',
+            'deskripsi' => 'Program untuk tampilan detail quiz',
+        ]);
+
+        $kelas = Kelas::create([
+            'program_id' => $program->id,
+            'nama' => 'Kelas Quiz Detail',
+            'deskripsi' => 'Kelas untuk pengujian halaman quiz',
+            'mentor_id' => $this->mentor->id,
+            'mulai' => now()->subDay(),
+            'selesai' => now()->addDay(),
+            'kapasitas' => 30,
+            'peserta_terdaftar' => 1,
+            'status' => 'aktif',
+            'learning_flow' => [
+                'attendance' => false,
+                'pretest' => true,
+                'materials' => true,
+                'discussion' => true,
+                'posttest' => true,
+                'evaluation' => true,
+            ],
+        ]);
+
+        KelasEnrollment::create([
+            'peserta_id' => $this->peserta->id,
+            'kelas_id' => $kelas->id,
+            'terdaftar_pada' => now(),
+            'status' => 'aktif',
+        ]);
+
+        $quiz = Quiz::create([
+            'kelas_id' => $kelas->id,
+            'judul' => 'Quiz Pemahaman Dasar',
+            'deskripsi' => 'Gunakan halaman ini untuk membuka quiz.',
+            'tipe' => 'pretest',
+            'waktu_pengerjaan' => 25,
+            'nilai_maksimal' => 100,
+            'random_soal' => true,
+            'auto_grade' => true,
+            'status' => 'aktif',
+        ]);
+
+        $quiz->questions()->create([
+            'pertanyaan' => 'Apa itu quiz?',
+            'tipe' => 'pilgan',
+            'urutan' => 1,
+        ]);
+
+        $this->actingAs($this->peserta);
+
+        $this->get(route('peserta.kelas.quiz.index', [$kelas, $quiz]))
+            ->assertOk()
+            ->assertSee('Ruang Quiz')
+            ->assertSee('Quiz Pemahaman Dasar')
+            ->assertSee('Akses Quiz')
+            ->assertSee('Durasi pengerjaan')
+            ->assertSee('Jumlah soal');
+    }
+
+    #[Test]
     public function configured_flow_can_skip_attendance_pretest_and_posttest(): void
     {
         $program = Program::create([
