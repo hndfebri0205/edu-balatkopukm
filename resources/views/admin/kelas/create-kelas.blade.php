@@ -48,6 +48,7 @@
                     'discussion' => true,
                     'posttest' => true,
                     'evaluation' => true,
+                    'assignment' => true,
                 ], old('learning_flow', $editingKelas?->learning_flow ?? []));
             @endphp
 
@@ -101,6 +102,7 @@
                             'discussion' => ['label' => 'Wajib diskusi', 'description' => 'Diskusi harus dibuka agar evaluasi terbuka.'],
                             'posttest' => ['label' => 'Wajib posttest', 'description' => 'Posttest harus selesai sebelum evaluasi.'],
                             'evaluation' => ['label' => 'Wajib evaluasi', 'description' => 'Evaluasi harus dikirim untuk membuka tugas.'],
+                            'assignment' => ['label' => 'Wajib tugas', 'description' => 'Tugas harus dikumpulkan setelah evaluasi selesai.'],
                         ] as $key => $setting)
                             <label class="flex items-start gap-3 rounded-none border border-slate-200 bg-white px-4 py-3">
                                 <input type="hidden" name="learning_flow[{{ $key }}]" value="0">
