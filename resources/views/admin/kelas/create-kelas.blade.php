@@ -84,7 +84,7 @@
                     <textarea name="deskripsi" rows="3" class="mt-1 w-full rounded-none border border-slate-300 bg-white px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none">{{ old('deskripsi', $editingKelas?->deskripsi) }}</textarea>
                 </label>
 
-                <div class="block md:col-span-2 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <div class="block md:col-span-2 rounded-none border border-slate-200 bg-slate-50 p-4">
                     <div class="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
                         <div>
                             <span class="text-sm font-semibold text-slate-800">Alur Pembelajaran Peserta</span>
@@ -102,9 +102,9 @@
                             'posttest' => ['label' => 'Wajib posttest', 'description' => 'Posttest harus selesai sebelum evaluasi.'],
                             'evaluation' => ['label' => 'Wajib evaluasi', 'description' => 'Evaluasi harus dikirim untuk membuka tugas.'],
                         ] as $key => $setting)
-                            <label class="flex items-start gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
+                            <label class="flex items-start gap-3 rounded-none border border-slate-200 bg-white px-4 py-3">
                                 <input type="hidden" name="learning_flow[{{ $key }}]" value="0">
-                                <input type="checkbox" name="learning_flow[{{ $key }}]" value="1" @checked($learningFlow[$key] ?? true) class="mt-1 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                                <input type="checkbox" name="learning_flow[{{ $key }}]" value="1" @checked($learningFlow[$key] ?? true) class="mt-1 h-4 w-4 rounded border-slate-300 text-emerald-600 accent-emerald-600 focus:ring-emerald-500">
                                 <span>
                                     <span class="block text-sm font-semibold text-slate-800">{{ $setting['label'] }}</span>
                                     <span class="block text-xs text-slate-500">{{ $setting['description'] }}</span>
