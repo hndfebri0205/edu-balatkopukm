@@ -37,7 +37,6 @@
     <!-- Main Content Body -->
     <div class="h-auto bg-white py-8 sm:py-10 min-h-screen" x-data="{ refreshTimer: null }" x-init="refreshTimer = setInterval(() => window.location.reload(), 20000)">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
-
             @if (session('status'))
                 <div class="rounded border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
                     {{ session('status') }}
@@ -194,25 +193,23 @@
                         @foreach ($pretests as $quiz)
                             <div class="flex items-start gap-4 p-2 transition hover:bg-slate-50 rounded-md">
                                 <div class="bg-orange-100 text-orange-500 p-2.5 rounded shadow-sm shrink-0">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.75v10.5m0 0L8.25 13.5M12 17.25l3.75-3.75M6.75 19.5h10.5a2.25 2.25 0 0 0 2.25-2.25V6.75a2.25 2.25 0 0 0-2.25-2.25H6.75A2.25 2.25 0 0 0 4.5 6.75v10.5a2.25 2.25 0 0 0 2.25 2.25Z" />
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-journal-check size-5" viewBox="0 0 16 16">
+                                        <path fill-rule="evenodd" d="M10.854 6.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 8.793l2.646-2.647a.5.5 0 0 1 .708 0"/>
+                                        <path d="M3 0h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-1h1v1a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v1H1V2a2 2 0 0 1 2-2"/>
+                                        <path d="M1 5v-.5a.5.5 0 0 1 1 0V5h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1zm0 3v-.5a.5.5 0 0 1 1 0V8h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1zm0 3v-.5a.5.5 0 0 1 1 0v.5h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1z"/>
                                     </svg>
                                 </div>
                                 <div class="flex-1 py-1">
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <h3 class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">{{ $quiz->judul }}</h3>
-                                        <span class="inline-flex items-center rounded-full bg-orange-100 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-orange-700">Pretest</span>
+                                        <a href="{{ route('peserta.kelas.quiz.index', [$kelas, $quiz]) }}">
+                                            <h3 class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">{{ $quiz->judul }}</h3>
+                                            <span class="inline-flex items-center rounded-full bg-orange-100 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-orange-700">Pretest</span>
+                                        </a>
                                     </div>
                                     @if ($quiz->deskripsi)
                                         <p class="text-sm text-slate-600 mt-1 line-clamp-2">{{ $quiz->deskripsi }}</p>
                                     @endif
                                     <p class="text-[11px] text-slate-500 mt-0.5">Durasi: {{ $quiz->waktu_pengerjaan }} menit · Nilai maks: {{ $quiz->nilai_maksimal }} · Status: {{ ucfirst($quiz->status) }}</p>
-                                    @if ($flowState['pretest_open'] ?? false)
-                                        <form method="POST" action="{{ route('peserta.kelas.quiz.complete', [$kelas, $quiz]) }}" class="mt-3">
-                                            @csrf
-                                            <button type="submit" class="inline-flex items-center rounded bg-orange-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-orange-700">Saya sudah mengerjakan pretest</button>
-                                        </form>
-                                    @endif
                                 </div>
                             </div>
                         @endforeach
@@ -367,7 +364,7 @@
                         @foreach ($posttests as $quiz)
                             <div class="flex items-start gap-4 p-2 transition hover:bg-slate-50 rounded-md">
                                 <div class="bg-violet-100 text-violet-600 p-2.5 rounded shadow-sm shrink-0">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-file-text" viewBox="0 0 16 16">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-file-text size-6" viewBox="0 0 16 16">
                                         <path d="M5 4a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1zm-.5 2.5A.5.5 0 0 1 5 6h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5M5 8a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1zm0 2a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1z"/>
                                         <path d="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm10-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1"/>
                                     </svg>
@@ -383,12 +380,6 @@
                                         <p class="text-sm text-slate-600 mt-1 line-clamp-2">{{ $quiz->deskripsi }}</p>
                                     @endif
                                     <p class="text-[11px] text-slate-500 mt-0.5">Durasi: {{ $quiz->waktu_pengerjaan }} menit · Nilai maks: {{ $quiz->nilai_maksimal }} · Status: {{ ucfirst($quiz->status) }}</p>
-                                    @if ($flowState['posttest_open'] ?? false)
-                                        <form method="POST" action="{{ route('peserta.kelas.quiz.complete', [$kelas, $quiz]) }}" class="mt-3">
-                                            @csrf
-                                            <button type="submit" class="inline-flex items-center rounded bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-violet-700">Saya sudah mengerjakan post test</button>
-                                        </form>
-                                    @endif
                                 </div>
                             </div>
                         @endforeach
@@ -441,8 +432,6 @@
                     @endif
                 </div>
             </details>
-
-            <!-- Evaluasi -->
             <details class="group mb-5" open>
                 <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
                     <div class="flex items-center gap-4">
@@ -451,29 +440,35 @@
                         </svg>
                         <h2 class="text-xl font-medium tracking-tight">Evaluasi</h2>
                     </div>
-                    <span class="rounded-full px-3 py-1 text-xs font-semibold {{ ($flowState['evaluation_open'] ?? false) ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-700' }}">{{ ($flowState['evaluation_submitted'] ?? false) ? 'Terkirim' : (($flowState['evaluation_open'] ?? false) ? 'Terbuka' : 'Terkunci') }}</span>
                 </summary>
-                
-                <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-4">
-                    @if (($flowState['requirements']['evaluation'] ?? true) && ! ($flowState['evaluation_open'] ?? false))
-                        <div class="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">Evaluasi akan terbuka setelah tahap sebelumnya selesai.</div>
-                    @elseif (! ($flowState['requirements']['evaluation'] ?? true))
-                        <div class="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">Evaluasi tidak diwajibkan pada alur kelas ini.</div>
-                    @else
-                        <div class="rounded-md border border-amber-200 bg-amber-50 p-4">
-                            <p class="text-sm font-semibold text-amber-900">Evaluasi sudah tersedia.</p>
-                            <p class="mt-1 text-sm text-amber-800">Setelah evaluasi dikirim, penugasan akan terbuka.</p>
-                            @if (! ($flowState['evaluation_submitted'] ?? false))
-                                <form method="POST" action="{{ route('peserta.kelas.evaluasi.submit', $kelas) }}" class="mt-3">
-                                    @csrf
-                                    <button type="submit" class="inline-flex items-center rounded bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">Kirim evaluasi</button>
-                                </form>
-                            @else
-                                <p class="mt-3 text-sm font-semibold text-emerald-700">Evaluasi sudah dikirim.</p>
-                            @endif
-                        </div>
-                    @endif
-                </div>
+                    <div class="border-t border-x border-slate-200 pt-4 py-4 px-5 space-y-4">
+                        @if (($flowState['requirements']['evaluation'] ?? true) && ! ($flowState['evaluation_open'] ?? false))
+                            <div class="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">Evaluasi akan terbuka setelah tahap sebelumnya selesai.</div>
+                        @elseif (! ($flowState['requirements']['evaluation'] ?? true))
+                            <div class="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">Evaluasi tidak diwajibkan pada alur kelas ini.</div>
+                        @else
+                            <div class="flex items-start gap-4 p-2 transition hover:bg-slate-50 rounded-md">
+                                <div class="bg-blue-100 text-blue-500 p-2.5 rounded shadow-sm shrink-0">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z" />
+                                    </svg>
+                                </div>
+                                <div class="flex-1 py-1">
+                                    <a href="{{ route('peserta.kelas.evaluasi.index', [$kelas, $kelas->id]) }}" class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">Buka evaluasi</a>
+                                    <p class="text-sm text-slate-600 mt-1">Link evaluasi akan diarahkan ke GForm atau ruang lain yang disiapkan mentor.</p>
+                                    <p class="text-[11px] text-slate-500 mt-0.5">Status: {{ ($flowState['evaluation_submitted'] ?? false) ? 'Sudah dikirim' : 'Belum dikirim' }}</p>
+                                    @if (! ($flowState['evaluation_submitted'] ?? false))
+                                        <form method="POST" action="{{ route('peserta.kelas.evaluasi.submit', $kelas) }}" class="mt-3">
+                                            @csrf
+                                            <button type="submit" class="inline-flex items-center rounded bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">Kirim evaluasi</button>
+                                        </form>
+                                    @else
+                                        <p class="mt-3 text-sm font-semibold text-emerald-700">Evaluasi sudah dikirim.</p>
+                                    @endif
+                                </div>
+                            </div>
+                        @endif
+                    </div>
             </details>
 
             <!-- Assignment Section -->

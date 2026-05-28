@@ -191,6 +191,7 @@ Route::middleware(['auth', 'verified', 'role:peserta'])->prefix('peserta')->name
     Route::post('kelas/presensi', [PesertaDashboardController::class, 'confirmAttendance'])->name('kelas.presensi');
     Route::get('kelas/{kelas}/diskusi/{materi}', [PesertaDashboardController::class, 'indexDiskusi'])->name('kelas.diskusi.index');
     Route::get('kelas/{kelas}/quiz/{quiz}', [PesertaDashboardController::class, 'indexQuiz'])->name('kelas.quiz.index');
+    Route::get('kelas/{kelas}/evaluasi/{evaluasi}', [PesertaDashboardController::class, 'indexEvaluation'])->name('kelas.evaluasi.index');
     // New attendance routes
     Route::get('absensi', [PesertaAbsensiController::class, 'index'])->name('absensi.index');
     Route::get('absensi/{absensi}/submit', [PesertaAbsensiController::class, 'create'])->name('absensi.create');

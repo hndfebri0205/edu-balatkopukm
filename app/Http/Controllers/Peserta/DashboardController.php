@@ -523,4 +523,26 @@ class DashboardController extends Controller
             'flowState' => $flowState,
         ]);
     }
+
+    public function indexEvaluation(Kelas $kelas, MaterialAccessService $materialAccessService): View|RedirectResponse
+    {
+        $enrollment = KelasEnrollment::where('peserta_id', Auth::id())
+            ->where('kelas_id', $kelas->id)
+            ->first();
+
+        if (! $enrollment) {
+            abort(403, 'Anda tidak terdaftar di kelas ini.');
+        }
+
+        $flowState = $materialAccessService->getFlowState(Auth::user(), $kelas);
+        if (! ($flowState['evaluation_open'] ?? false)) {
+            return redirect()->route('peserta.kelas.index', $kelas)
+                ->with('error', 'Akses evaluasi saat ini masih terkunci.');
+        }
+
+        return view('peserta.evaluasi.index', [
+            'kelas' => $kelas,
+            'flowState' => $flowState,
+        ]);
+    }
 }
