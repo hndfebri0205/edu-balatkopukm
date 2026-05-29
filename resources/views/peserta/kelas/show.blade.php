@@ -186,33 +186,34 @@
                         <div class="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">Pretest akan terbuka setelah tahap sebelumnya selesai.</div>
                     @elseif (! ($flowState['requirements']['pretest'] ?? true))
                         <div class="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">Pretest tidak diwajibkan pada alur kelas ini.</div>
-                    @endif
-                    @if ($pretests->isEmpty())
-                        <div class="text-sm text-slate-500 pl-11">Tidak ada Pretest.</div>
                     @else
-                        @foreach ($pretests as $quiz)
-                            <div class="flex items-start gap-4 p-2 transition hover:bg-slate-50 rounded-md">
-                                <div class="bg-orange-100 text-orange-500 p-2.5 rounded shadow-sm shrink-0">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-journal-check size-5" viewBox="0 0 16 16">
-                                        <path fill-rule="evenodd" d="M10.854 6.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 8.793l2.646-2.647a.5.5 0 0 1 .708 0"/>
-                                        <path d="M3 0h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-1h1v1a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v1H1V2a2 2 0 0 1 2-2"/>
-                                        <path d="M1 5v-.5a.5.5 0 0 1 1 0V5h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1zm0 3v-.5a.5.5 0 0 1 1 0V8h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1zm0 3v-.5a.5.5 0 0 1 1 0v.5h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1z"/>
-                                    </svg>
-                                </div>
-                                <div class="flex-1 py-1">
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <a href="{{ route('peserta.kelas.quiz.index', [$kelas, $quiz]) }}">
-                                            <h3 class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">{{ $quiz->judul }}</h3>
-                                            <span class="inline-flex items-center rounded-full bg-orange-100 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-orange-700">Pretest</span>
-                                        </a>
+                        @if ($pretests->isEmpty())
+                            <div class="text-sm text-slate-500 pl-11">Tidak ada Pretest.</div>
+                        @else
+                            @foreach ($pretests as $quiz)
+                                <div class="flex items-start gap-4 p-2 transition hover:bg-slate-50 rounded-md">
+                                    <div class="bg-orange-100 text-orange-500 p-2.5 rounded shadow-sm shrink-0">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-journal-check size-5" viewBox="0 0 16 16">
+                                            <path fill-rule="evenodd" d="M10.854 6.146a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708 0l-1.5-1.5a.5.5 0 1 1 .708-.708L7.5 8.793l2.646-2.647a.5.5 0 0 1 .708 0"/>
+                                            <path d="M3 0h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-1h1v1a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v1H1V2a2 2 0 0 1 2-2"/>
+                                            <path d="M1 5v-.5a.5.5 0 0 1 1 0V5h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1zm0 3v-.5a.5.5 0 0 1 1 0V8h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1zm0 3v-.5a.5.5 0 0 1 1 0v.5h.5a.5.5 0 0 1 0 1h-2a.5.5 0 0 1 0-1z"/>
+                                        </svg>
                                     </div>
-                                    @if ($quiz->deskripsi)
-                                        <p class="text-sm text-slate-600 mt-1 line-clamp-2">{{ $quiz->deskripsi }}</p>
-                                    @endif
-                                    <p class="text-[11px] text-slate-500 mt-0.5">Durasi: {{ $quiz->waktu_pengerjaan }} menit · Nilai maks: {{ $quiz->nilai_maksimal }} · Status: {{ ucfirst($quiz->status) }}</p>
+                                    <div class="flex-1 py-1">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <a href="{{ route('peserta.kelas.quiz.index', [$kelas, $quiz]) }}">
+                                                <h3 class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">{{ $quiz->judul }}</h3>
+                                                <span class="inline-flex items-center rounded-full bg-orange-100 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-orange-700">Pretest</span>
+                                            </a>
+                                        </div>
+                                        @if ($quiz->deskripsi)
+                                            <p class="text-sm text-slate-600 mt-1 line-clamp-2">{{ $quiz->deskripsi }}</p>
+                                        @endif
+                                        <p class="text-[11px] text-slate-500 mt-0.5">Durasi: {{ $quiz->waktu_pengerjaan }} menit · Nilai maks: {{ $quiz->nilai_maksimal }} · Status: {{ ucfirst($quiz->status) }}</p>
+                                    </div>
                                 </div>
-                            </div>
-                        @endforeach
+                            @endforeach
+                        @endif
                     @endif
                 </div>
             </details>
@@ -240,8 +241,7 @@
                         @foreach ($materiPembelajaran->sortBy('pertemuan') as $materi)
                             @php
                                 $canAccess = $flowState['material_open'] ?? false;
-                                
-                                // Determine icon and color based on material type
+
                                 $iconConfig = [
                                     'pdf' => ['bg' => 'bg-blue-100', 'text' => 'text-blue-600', 'icon' => 'M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z'],
                                     'ppt' => ['bg' => 'bg-orange-100', 'text' => 'text-orange-600', 'icon' => 'M2.25 7.125C2.25 6.504 2.754 6 3.375 6h6.375c.621 0 1.125.504 1.125 1.125v3.75c0 .621-.504 1.125-1.125 1.125H3.375c-.621 0-1.125-.504-1.125-1.125v-3.75zm0 9.75c0-.621.504-1.125 1.125-1.125h6.375c.621 0 1.125.504 1.125 1.125v3.75c0 .621-.504 1.125-1.125 1.125H3.375c-.621 0-1.125-.504-1.125-1.125v-3.75zm11.25-9.75c0-.621.504-1.125 1.125-1.125h6.375c.621 0 1.125.504 1.125 1.125v3.75c0 .621-.504 1.125-1.125 1.125h-6.375c-.621 0-1.125-.504-1.125-1.125v-3.75zm0 9.75c0-.621.504-1.125 1.125-1.125h6.375c.621 0 1.125.504 1.125 1.125v3.75c0 .621-.504 1.125-1.125 1.125h-6.375c-.621 0-1.125-.504-1.125-1.125v-3.75Z'],
@@ -341,52 +341,6 @@
                 </div>
             </details>
 
-            <!-- Post Test -->
-            <details class="group mb-5" open>
-                <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
-                    <div class="flex items-center gap-4">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5 transition-transform group-open:rotate-180 text-slate-500">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-                        </svg>
-                        <h2 class="text-xl font-medium tracking-tight">Post Test</h2>
-                    </div>
-                    <span class="rounded-full px-3 py-1 text-xs font-semibold {{ ($flowState['posttest_open'] ?? false) ? 'bg-violet-100 text-violet-800' : 'bg-slate-200 text-slate-700' }}">{{ ($flowState['posttest_open'] ?? false) ? 'Terbuka' : 'Terkunci' }}</span>
-                </summary>
-                <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-5">
-                    @if (($flowState['requirements']['posttest'] ?? true) && ! ($flowState['posttest_open'] ?? false))
-                        <div class="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">Post Test akan terbuka setelah tahap sebelumnya selesai.</div>
-                    @elseif (! ($flowState['requirements']['posttest'] ?? true))
-                        <div class="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">Post Test tidak diwajibkan pada alur kelas ini.</div>
-                    @endif
-                    @if ($posttests->isEmpty())
-                        <div class="text-sm text-slate-500 pl-11">Tidak ada Post Test.</div>
-                    @else
-                        @foreach ($posttests as $quiz)
-                            <div class="flex items-start gap-4 p-2 transition hover:bg-slate-50 rounded-md">
-                                <div class="bg-violet-100 text-violet-600 p-2.5 rounded shadow-sm shrink-0">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-file-text size-6" viewBox="0 0 16 16">
-                                        <path d="M5 4a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1zm-.5 2.5A.5.5 0 0 1 5 6h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5M5 8a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1zm0 2a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1z"/>
-                                        <path d="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm10-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1"/>
-                                    </svg>
-                                </div>
-                                <div class="flex-1 py-1">
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <a href="{{ route('peserta.kelas.quiz.index', [$kelas, $quiz]) }}">
-                                            <h3 class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">{{ $quiz->judul }}</h3>
-                                        </a>
-                                    </div>
-                                    <span class="inline-flex items-center px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">Post Test</span>
-                                    @if ($quiz->deskripsi)
-                                        <p class="text-sm text-slate-600 mt-1 line-clamp-2">{{ $quiz->deskripsi }}</p>
-                                    @endif
-                                    <p class="text-[11px] text-slate-500 mt-0.5">Durasi: {{ $quiz->waktu_pengerjaan }} menit · Nilai maks: {{ $quiz->nilai_maksimal }} · Status: {{ ucfirst($quiz->status) }}</p>
-                                </div>
-                            </div>
-                        @endforeach
-                    @endif
-                </div>
-            </details>
-
             <!-- Diskusi -->
             <details class="group mb-5" open>
                 <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
@@ -432,6 +386,54 @@
                     @endif
                 </div>
             </details>
+
+            <!-- Post Test -->
+            <details class="group mb-5" open>
+                <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
+                    <div class="flex items-center gap-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5 transition-transform group-open:rotate-180 text-slate-500">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                        </svg>
+                        <h2 class="text-xl font-medium tracking-tight">Post Test</h2>
+                    </div>
+                    <span class="rounded-full px-3 py-1 text-xs font-semibold {{ ($flowState['posttest_open'] ?? false) ? 'bg-violet-100 text-violet-800' : 'bg-slate-200 text-slate-700' }}">{{ ($flowState['posttest_open'] ?? false) ? 'Terbuka' : 'Terkunci' }}</span>
+                </summary>
+                <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-5">
+                    @if (($flowState['requirements']['posttest'] ?? true) && ! ($flowState['posttest_open'] ?? false))
+                        <div class="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">Post Test akan terbuka setelah tahap sebelumnya selesai.</div>
+                    @elseif (! ($flowState['requirements']['posttest'] ?? true))
+                        <div class="rounded border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">Post Test tidak diwajibkan pada alur kelas ini.</div>
+                    @else
+                        @if ($posttests->isEmpty())
+                            <div class="text-sm text-slate-500 pl-11">Tidak ada Post Test.</div>
+                        @else
+                            @foreach ($posttests as $quiz)
+                                <div class="flex items-start gap-4 p-2 transition hover:bg-slate-50 rounded-md">
+                                    <div class="bg-violet-100 text-violet-600 p-2.5 rounded shadow-sm shrink-0">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-file-text size-6" viewBox="0 0 16 16">
+                                            <path d="M5 4a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1zm-.5 2.5A.5.5 0 0 1 5 6h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5M5 8a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1zm0 2a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1z"/>
+                                            <path d="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm10-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1"/>
+                                        </svg>
+                                    </div>
+                                    <div class="flex-1 py-1">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <a href="{{ route('peserta.kelas.quiz.index', [$kelas, $quiz]) }}">
+                                                <h3 class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">{{ $quiz->judul }}</h3>
+                                            </a>
+                                        </div>
+                                        <span class="inline-flex items-center px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">Post Test</span>
+                                        @if ($quiz->deskripsi)
+                                            <p class="text-sm text-slate-600 mt-1 line-clamp-2">{{ $quiz->deskripsi }}</p>
+                                        @endif
+                                        <p class="text-[11px] text-slate-500 mt-0.5">Durasi: {{ $quiz->waktu_pengerjaan }} menit · Nilai maks: {{ $quiz->nilai_maksimal }} · Status: {{ ucfirst($quiz->status) }}</p>
+                                    </div>
+                                </div>
+                            @endforeach
+                        @endif
+                    @endif
+                </div>
+            </details>
+
             <details class="group mb-5" open>
                 <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
                     <div class="flex items-center gap-4">
