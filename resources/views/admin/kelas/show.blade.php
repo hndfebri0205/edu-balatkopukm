@@ -64,8 +64,8 @@
             </div>
         </div>
 
-        <div class="h-full bg-slate-50 py-8 sm:py-10">
-            <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
+        <div class="h-full bg-slate-50 pb-8 sm:pb-10">
+            <div class="mx-auto max-w-7xl space-y-6">
 
                 @if (session('status'))
                     <div class="rounded border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
@@ -574,7 +574,7 @@
                                         <div class="text-sm text-slate-500 pl-11">Tidak ada modul tugas yang diberikan.</div>
                                     @else
                                         @foreach ($kelas->tugas as $tugas)
-                                            <div x-data="{ editing: false }" id="tugas-edit-{{ $tugas->id }}" class="transition border border-pink-200 bg-pink-50/30 rounded-md">
+                                            <div x-data="{ editing: false }" id="tugas-edit-{{ $tugas->id }}" class="transition border rounded-md">
                                                 <!-- View Mode -->
                                                 <div x-show="!editing" class="flex flex-col sm:flex-row items-start gap-4 p-4">
                                                     <div class="bg-pink-100 text-pink-600 p-2.5 rounded shadow-sm shrink-0">
@@ -597,9 +597,9 @@
                                                         
                                                         <p class="text-sm text-slate-700 mt-2">{{ $tugas->deskripsi }}</p>
                                                         
-                                                        <div class="mt-3 flex items-center justify-between flex-wrap gap-2 text-xs font-medium border-t border-pink-200 pt-3">
-                                                            <span class="text-rose-600">Tenggat Waktu: {{ \Illuminate\Support\Carbon::parse($tugas->deadline)->format('l, d F Y, H:i') }}</span>
-                                                            <span class="text-slate-600">Terbuka: {{ $tugas->created_at?->format('l, d F Y, H:i') }}</span>
+                                                        <div class="flex-1 gap-2 text-xs font-medium pt-3">
+                                                            <p class="text-slate-600">Terbuka: {{ $tugas->created_at?->format('l, d F Y, H:i') }}</p>
+                                                            <p class="text-slate-600">Tenggat Waktu: {{ \Illuminate\Support\Carbon::parse($tugas->deadline)->format('l, d F Y, H:i') }}</p>
                                                         </div>
 
                                                         <div class="mt-3">
@@ -662,7 +662,7 @@
 
                 <!-- TAB KELOLA / UPLOAD -->
                 <div x-show="tab === 'kelola'" style="display: none;">
-                    <div class="grid gap-6 lg:grid-cols-2">
+                    <div class="grid gap-6 lg:grid-cols-2 p-4">
                         <article class="rounded border border-slate-200 bg-white p-6 shadow-sm">
                             <h4 class="text-xl font-semibold text-slate-900">Tambah Materi</h4>
                             <form method="POST" action="{{ route('admin.kelas.materi.store', $kelas) }}" enctype="multipart/form-data" class="mt-4 grid gap-3 [&_input]:bg-slate-50 [&_input]:text-slate-900 [&_input]:placeholder:text-slate-400 [&_textarea]:bg-slate-50 [&_textarea]:text-slate-900 [&_textarea]:placeholder:text-slate-400 [&_select]:bg-slate-50 [&_select]:text-slate-900">

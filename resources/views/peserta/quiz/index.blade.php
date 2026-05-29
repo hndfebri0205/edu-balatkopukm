@@ -72,7 +72,6 @@
 								<span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] {{ $statusClass }}">{{ $statusLabel }}</span>
 							</div>
 							<h2 class="mt-4 text-3xl font-semibold tracking-tight text-slate-900">{{ $quiz->judul }}</h2>
-							<p class="mt-3 text-sm leading-6 text-slate-600 sm:text-base">{{ $ringkasan ?: 'Tidak ada deskripsi.' }}</p>
 						</div>
 						<div class="flex flex-wrap gap-2">
 							<a href="{{ route('peserta.kelas.show', $kelas) }}" class="inline-flex items-center rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-100">Kembali</a>
@@ -90,6 +89,10 @@
 							<p><span class="font-semibold text-slate-900">Jumlah soal:</span> {{ $quiz->questions()->count() }}</p>
 							<p><span class="font-semibold text-slate-900">Mulai:</span> {{ $quiz->mulai?->format('l, d F Y, h:i A') ?? '-' }}</p>
 							<p><span class="font-semibold text-slate-900">Selesai:</span> {{ $quiz->selesai?->format('l, d F Y, h:i A') ?? '-' }}</p>
+						</div>
+
+						<div class="border-b border-slate-200 py-6 text-sm text-slate-800 p-6">
+							<p class="mt-3 text-sm leading-6 text-blue-600 sm:text-base">{{ $ringkasan ?: 'Tidak ada deskripsi.' }}</p>
 						</div>
 
 						<div class="mt-6 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-sm text-slate-700">
@@ -125,7 +128,7 @@
 							<p class="text-sm font-semibold text-slate-900">Akses quiz</p>
 							<p class="mt-2 text-sm leading-6 text-slate-600">Gunakan tautan ini untuk membuka quiz dari halaman detail.</p>
 							<div class="mt-4 flex flex-wrap gap-2">
-								<a href="{{ route('peserta.kelas.quiz.index', [$kelas, $quiz]) }}" class="inline-flex items-center rounded-full bg-[#0b2158] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#102b6f]">Akses Quiz</a>
+								<!-- <a href="{{ route('peserta.kelas.quiz.index', [$kelas, $quiz]) }}" class="inline-flex items-center rounded-full bg-[#0b2158] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#102b6f]">Akses Quiz</a> -->
 								<form method="POST" action="{{ route('peserta.kelas.quiz.complete', [$kelas, $quiz]) }}">
 									@csrf
 									<button type="submit" class="inline-flex items-center rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-100">Saya sudah mengerjakan</button>

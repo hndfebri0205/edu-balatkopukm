@@ -58,8 +58,8 @@
             </div>
         </div>
 
-        <div class="h-full bg-slate-50 py-8 sm:py-10">
-            <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
+        <div class="h-full bg-slate-50 pb-8 sm:pb-10">
+            <div class="mx-auto max-w-7xl space-y-6">
 
                 @if (session('status'))
                     <div class="rounded border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
@@ -551,156 +551,112 @@
                                 </div>
                             </details>
 
-                            <!-- Assignment Section -->
-                            <details class="group mb-5" open>
-                                <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
-                                    <div class="flex items-center gap-4">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5 transition-transform group-open:rotate-180 text-slate-500">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-                                        </svg>
-                                        <h2 class="text-xl font-medium tracking-tight">Penugasan</h2>
-                                    </div>
-                                </summary>
-                                
-                                <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-4">
-                                    @if ($kelas->tugas->isEmpty())
-                                        <div class="text-sm text-slate-500 pl-11">Tidak ada tugas aktif di section ini.</div>
-                                        @else
-                                            @foreach ($kelas->tugas as $tugas)
-                                                @php $submission = $tugas->submissions->first(); @endphp
-                                                <div class="flex items-start gap-4 p-2 transition hover:bg-slate-50 rounded-md">
-                                                    <div class="bg-orange-100 text-orange-600 p-2.5 rounded shadow-sm shrink-0">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
-                                                        </svg>
-                                                    </div>
-                                                    <div class="flex-1 py-1">
-                                                        <h3 class="text-blue-800 text-base font-semibold leading-tight">
-                                                            <a href="{{ route('peserta.kelas.tugas.show', [$kelas, $tugas]) }}" class="hover:underline">{{ $tugas->judul }}</a>
-                                                        </h3>
-                                                        <p class="text-sm text-slate-600 mt-1 line-clamp-3">{{ $tugas->deskripsi }}</p>
-                                                        
-                                                        <div class="mt-2.5">
-                                                            <p class="text-[11px] font-bold text-slate-700">Due: <span class="font-normal">{{ $tugas->deadline?->format('l, d F Y, h:i A') ?? '-' }}</span></p>
-                                                            @if ($submission)
-                                                                <p class="text-[11px] font-bold text-emerald-600 mt-1">Submitted: <span class="font-normal">Sudah dikumpulkan.</span></p>
-                                                            @else
-                                                                <p class="text-[11px] font-bold text-amber-600 mt-1">Status: <span class="font-normal">Belum dikumpulkan.</span></p>
-                                                            @endif
+                        <!-- Tugas Section -->
+                        <details class="group mb-5" open>
+                            <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
+                                <div class="flex items-center gap-4">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5 transition-transform group-open:rotate-180 text-slate-500">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                                    </svg>
+                                    <h2 class="text-xl font-medium tracking-tight">Tugas</h2>
+                                </div>
+                            </summary>
+                            
+                            <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-5">
+                                @if ($kelas->tugas->isEmpty())
+                                    <div class="text-sm text-slate-500 pl-11">Tidak ada modul tugas yang diberikan.</div>
+                                @else
+                                    @foreach ($kelas->tugas as $tugas)
+                                        <div x-data="{ editing: false }" id="tugas-edit-{{ $tugas->id }}" class="transition rounded-md">
+                                            <!-- View Mode -->
+                                            <div x-show="!editing" class="flex flex-col sm:flex-row items-start gap-4 p-4">
+                                                <div class="bg-pink-100 text-pink-600 p-2.5 rounded shadow-sm shrink-0">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.125 2.25h-4.5c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125v-9M10.125 2.25h.375a9 9 0 0 1 9 9v.375M10.125 2.25A3.375 3.375 0 0 1 13.5 5.625v1.5c0 .621.504 1.125 1.125 1.125h1.5a3.375 3.375 0 0 1 3.375 3.375M9 15l2.25 2.25L15 12" />
+                                                    </svg>
+                                                </div>
+                                                <div class="flex-1 w-full">
+                                                    <div class="flex items-start justify-between">
+                                                        <h3 class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">{{ $tugas->judul }}</h3>
+                                                        <div class="flex items-center gap-2 shrink-0">
+                                                            <button @click="editing = true" class="text-xs text-sky-600 hover:text-sky-700 font-medium px-2 border-r border-pink-200">Edit</button>
+                                                            <form method="POST" action="{{ route('mentor.kelas.tugas.destroy', [$kelas, $tugas]) }}" onsubmit="return confirm('Yakin ingin menghapus tugas ini?');">
+                                                                @csrf
+                                                                @method('DELETE')
+                                                                <button type="submit" class="text-xs text-rose-600 hover:text-rose-700 font-medium px-1">Hapus</button>
+                                                            </form>
                                                         </div>
                                                     </div>
+                                                    
+                                                    <p class="text-sm text-slate-700 mt-2">{{ $tugas->deskripsi }}</p>
+                                                    
+                                                    <div class="flex-1 gap-2 text-xs font-medium pt-3">
+                                                        <p class="text-slate-600">Terbuka: {{ $tugas->created_at?->format('l, d F Y, H:i') }}</p>
+                                                        <p class="text-slate-600">Tenggat Waktu: {{ \Illuminate\Support\Carbon::parse($tugas->deadline)->format('l, d F Y, H:i') }}</p>
+                                                    </div>
+
+                                                    <div class="mt-3">
+                                                        <a href="{{ route('mentor.kelas.tugas.show', [$kelas, $tugas]) }}" class="inline-flex items-center rounded bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800">Nilai Pengumpulan</a>
+                                                    </div>
                                                 </div>
-                                            @endforeach
-                                    @endif
-                                </div>
-                                <hr class="border-slate-200 my-5">
-                            </details>            
+                                            </div>
+
+                                            <!-- Edit Mode -->
+                                            <div x-show="editing" style="display: none;" class="p-6 bg-white rounded-b-md border-t border-pink-200 shadow-inner">
+                                                <h4 class="text-lg font-semibold text-slate-800 mb-4 border-b pb-2">Edit Tugas</h4>
+                                                <form method="POST" action="{{ route('mentor.kelas.tugas.update', [$kelas, $tugas]) }}" class="grid gap-4">
+                                                    @csrf
+                                                    @method('PUT')
+                                                    <div class="grid sm:grid-cols-2 gap-4">
+                                                        <div>
+                                                            <label class="block text-xs font-medium text-slate-700 mb-1">Judul Tugas</label>
+                                                            <input type="text" name="judul" value="{{ $tugas->judul }}" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                                        </div>
+                                                        <div>
+                                                            <label class="block text-xs font-medium text-slate-700 mb-1">Status</label>
+                                                            <select name="status" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                                                <option value="draft" {{ $tugas->status === 'draft' ? 'selected' : '' }}>Draft</option>
+                                                                <option value="aktif" {{ $tugas->status === 'aktif' ? 'selected' : '' }}>Aktif</option>
+                                                                <option value="selesai" {{ $tugas->status === 'selesai' ? 'selected' : '' }}>Selesai</option>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    <div>
+                                                        <label class="block text-xs font-medium text-slate-700 mb-1">Deskripsi Tugas</label>
+                                                        <textarea name="deskripsi" rows="3" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>{{ $tugas->deskripsi }}</textarea>
+                                                    </div>
+
+                                                    <div class="grid sm:grid-cols-2 gap-4">
+                                                        <div>
+                                                            <label class="block text-xs font-medium text-slate-700 mb-1">Tenggat Waktu / Deadline</label>
+                                                            <input type="datetime-local" name="deadline" value="{{ date('Y-m-d\TH:i', strtotime($tugas->deadline)) }}" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                                        </div>
+                                                        <div>
+                                                            <label class="block text-xs font-medium text-slate-700 mb-1">Nilai Maksimal</label>
+                                                            <input type="number" name="nilai_maksimal" min="1" max="100" value="{{ $tugas->nilai_maksimal }}" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="flex justify-end gap-3 mt-4 pt-4 border-t">
+                                                        <button type="button" @click="editing = false" class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-800 bg-slate-100 rounded hover:bg-slate-200 transition">Batal</button>
+                                                        <button type="submit" class="rounded bg-sky-600 px-6 py-2 text-sm font-semibold text-white hover:bg-sky-700 transition shadow-sm">Simpan Perubahan</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                @endif
+                            </div>
+                        </details>         
                         </div>
                     </div>
 
-                    <!-- Tugas Section -->
-                    <details class="group mb-5" open>
-                        <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
-                            <div class="flex items-center gap-4">
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5 transition-transform group-open:rotate-180 text-slate-500">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-                                </svg>
-                                <h2 class="text-xl font-medium tracking-tight">Tugas &amp; Evaluasi</h2>
-                            </div>
-                        </summary>
-                        
-                        <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-5">
-                            @if ($kelas->tugas->isEmpty())
-                                <div class="text-sm text-slate-500 pl-11">Tidak ada modul tugas yang diberikan.</div>
-                            @else
-                                @foreach ($kelas->tugas as $tugas)
-                                    <div x-data="{ editing: false }" id="tugas-edit-{{ $tugas->id }}" class="transition border border-pink-200 bg-pink-50/30 rounded-md">
-                                        <!-- View Mode -->
-                                        <div x-show="!editing" class="flex flex-col sm:flex-row items-start gap-4 p-4">
-                                            <div class="bg-pink-100 text-pink-600 p-2.5 rounded shadow-sm shrink-0">
-                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-                                                  <path stroke-linecap="round" stroke-linejoin="round" d="M10.125 2.25h-4.5c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125v-9M10.125 2.25h.375a9 9 0 0 1 9 9v.375M10.125 2.25A3.375 3.375 0 0 1 13.5 5.625v1.5c0 .621.504 1.125 1.125 1.125h1.5a3.375 3.375 0 0 1 3.375 3.375M9 15l2.25 2.25L15 12" />
-                                                </svg>
-                                            </div>
-                                            <div class="flex-1 w-full">
-                                                <div class="flex items-start justify-between">
-                                                    <h3 class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">{{ $tugas->judul }}</h3>
-                                                    <div class="flex items-center gap-2 shrink-0">
-                                                        <button @click="editing = true" class="text-xs text-sky-600 hover:text-sky-700 font-medium px-2 border-r border-pink-200">Edit</button>
-                                                        <form method="POST" action="{{ route('mentor.kelas.tugas.destroy', [$kelas, $tugas]) }}" onsubmit="return confirm('Yakin ingin menghapus tugas ini?');">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <button type="submit" class="text-xs text-rose-600 hover:text-rose-700 font-medium px-1">Hapus</button>
-                                                        </form>
-                                                    </div>
-                                                </div>
-                                                
-                                                <p class="text-sm text-slate-700 mt-2">{{ $tugas->deskripsi }}</p>
-                                                
-                                                <div class="mt-3 flex items-center justify-between flex-wrap gap-2 text-xs font-medium border-t border-pink-200 pt-3">
-                                                    <span class="text-rose-600">Tenggat Waktu: {{ \Illuminate\Support\Carbon::parse($tugas->deadline)->format('l, d F Y, H:i') }}</span>
-                                                    <span class="text-slate-600">Terbuka: {{ $tugas->created_at?->format('l, d F Y, H:i') }}</span>
-                                                </div>
-
-                                                <div class="mt-3">
-                                                    <a href="{{ route('mentor.kelas.tugas.show', [$kelas, $tugas]) }}" class="inline-flex items-center rounded bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800">Nilai Pengumpulan</a>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <!-- Edit Mode -->
-                                        <div x-show="editing" style="display: none;" class="p-6 bg-white rounded-b-md border-t border-pink-200 shadow-inner">
-                                            <h4 class="text-lg font-semibold text-slate-800 mb-4 border-b pb-2">Edit Tugas</h4>
-                                            <form method="POST" action="{{ route('mentor.kelas.tugas.update', [$kelas, $tugas]) }}" class="grid gap-4">
-                                                @csrf
-                                                @method('PUT')
-                                                <div class="grid sm:grid-cols-2 gap-4">
-                                                    <div>
-                                                        <label class="block text-xs font-medium text-slate-700 mb-1">Judul Tugas</label>
-                                                        <input type="text" name="judul" value="{{ $tugas->judul }}" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                                    </div>
-                                                    <div>
-                                                        <label class="block text-xs font-medium text-slate-700 mb-1">Status</label>
-                                                        <select name="status" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                                            <option value="draft" {{ $tugas->status === 'draft' ? 'selected' : '' }}>Draft</option>
-                                                            <option value="aktif" {{ $tugas->status === 'aktif' ? 'selected' : '' }}>Aktif</option>
-                                                            <option value="selesai" {{ $tugas->status === 'selesai' ? 'selected' : '' }}>Selesai</option>
-                                                        </select>
-                                                    </div>
-                                                </div>
-                                                
-                                                <div>
-                                                    <label class="block text-xs font-medium text-slate-700 mb-1">Deskripsi Tugas</label>
-                                                    <textarea name="deskripsi" rows="3" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>{{ $tugas->deskripsi }}</textarea>
-                                                </div>
-
-                                                <div class="grid sm:grid-cols-2 gap-4">
-                                                    <div>
-                                                        <label class="block text-xs font-medium text-slate-700 mb-1">Tenggat Waktu / Deadline</label>
-                                                        <input type="datetime-local" name="deadline" value="{{ date('Y-m-d\TH:i', strtotime($tugas->deadline)) }}" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                                    </div>
-                                                    <div>
-                                                        <label class="block text-xs font-medium text-slate-700 mb-1">Nilai Maksimal</label>
-                                                        <input type="number" name="nilai_maksimal" min="1" max="100" value="{{ $tugas->nilai_maksimal }}" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                                    </div>
-                                                </div>
-
-                                                <div class="flex justify-end gap-3 mt-4 pt-4 border-t">
-                                                    <button type="button" @click="editing = false" class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-800 bg-slate-100 rounded hover:bg-slate-200 transition">Batal</button>
-                                                    <button type="submit" class="rounded bg-sky-600 px-6 py-2 text-sm font-semibold text-white hover:bg-sky-700 transition shadow-sm">Simpan Perubahan</button>
-                                                </div>
-                                            </form>
-                                        </div>
-                                    </div>
-                                @endforeach
-                            @endif
-                        </div>
-                    </details>
                 </div>
 
                 <!-- TAB KELOLA / UPLOAD -->
                 <div x-show="tab === 'kelola'" style="display: none;">
-                    <div class="grid gap-6 lg:grid-cols-2">
+                    <div class="grid gap-6 lg:grid-cols-2 p-4">
                         <article class="rounded border border-slate-200 bg-white p-6 shadow-sm">
                             <h4 class="text-xl font-semibold text-slate-900">Tambah Materi</h4>
                             <form method="POST" action="{{ route('mentor.kelas.materi.store', $kelas) }}" enctype="multipart/form-data" class="mt-4 grid gap-3 [&_input]:bg-slate-50 [&_input]:text-slate-900 [&_input]:placeholder:text-slate-400 [&_textarea]:bg-slate-50 [&_textarea]:text-slate-900 [&_textarea]:placeholder:text-slate-400 [&_select]:bg-slate-50 [&_select]:text-slate-900">
@@ -787,7 +743,7 @@
                 </div>
 
                 <!-- TAB PESERTA -->
-                <div x-show="tab === 'peserta'" style="display: none;">
+                <div x-show="tab === 'peserta'" style="display: none;" class="">
                     <section class="rounded border border-slate-200 bg-white p-6 shadow-sm">
                         <h3 class="text-xl font-bold text-slate-900">Peserta Kelas ({{ $kelas->enrollments->count() }})</h3>
                         <p class="text-sm text-slate-600 mt-1">Daftar peserta yang terdaftar pada kelas ini beserta statusnya.</p>
