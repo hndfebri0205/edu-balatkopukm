@@ -179,7 +179,8 @@
                                                     </div>
                                                 </div>
 
-                                                <div x-show="editing" style="display: none;" class="mt-3 rounded-md border border-slate-200 bg-slate-50 p-4">
+                                                <!-- edit mode -->
+                                                <div x-show="editing" style="display: none;" class="mt-3 rounded-md border border-slate-200 bg-slate-50 p-4 text-black!">
                                                     <form method="POST" action="{{ route('admin.kelas.quiz.update', [$kelas, $quiz]) }}" class="grid gap-3">
                                                         @csrf
                                                         @method('PUT')
@@ -310,7 +311,7 @@
                                                 @endif
 
                                                 <!-- Edit Mode -->
-                                                <div x-show="editing" style="display: none;" class="bg-slate-50 p-6 rounded-md border border-slate-200 max-w-4xl mx-auto mt-4 text-left shadow-sm">
+                                                <div x-show="editing" style="display: none;" class="bg-slate-50 p-6 rounded-md border border-slate-200 max-w-4xl mx-auto mt-4 text-left shadow-sm text-black!">
                                                     <h4 class="text-lg font-semibold text-slate-800 mb-4 border-b pb-2">Edit Materi Pembelajaran</h4>
                                                     <form method="POST" action="{{ route('admin.kelas.materi.update', [$kelas, $materi]) }}" enctype="multipart/form-data" class="grid gap-4">
                                                         @csrf
@@ -409,7 +410,8 @@
                                                     </div>
                                                 </div>
 
-                                                <div x-show="editing" style="display: none;" class="mt-3 rounded-md border border-slate-200 bg-slate-50 p-4">
+                                                <!-- edit mode -->
+                                                <div x-show="editing" style="display: none;" class="mt-3 rounded-md border border-slate-200 bg-slate-50 p-4 text-black!">
                                                     <form method="POST" action="{{ route('admin.kelas.quiz.update', [$kelas, $quiz]) }}" class="grid gap-3">
                                                         @csrf
                                                         @method('PUT')
@@ -485,7 +487,7 @@
                                                 </div>
 
                                                 <!-- Edit Mode -->
-                                                <div x-show="editing" style="display: none;" class="bg-slate-100 p-4 rounded-md border border-slate-200 mt-2">
+                                                <div x-show="editing" style="display: none;" class="bg-slate-100 p-4 rounded-md border border-slate-200 mt-2 text-black!">
                                                     <form method="POST" action="{{ route('admin.kelas.materi.update', [$kelas, $diskusi]) }}" class="grid gap-3">
                                                         @csrf
                                                         @method('PUT')
@@ -607,7 +609,7 @@
                                                 </div>
 
                                                 <!-- Edit Mode -->
-                                                <div x-show="editing" style="display: none;" class="p-6 bg-white rounded-b-md border-t border-pink-200 shadow-inner">
+                                                <div x-show="editing" style="display: none;" class="p-6 bg-white rounded-b-md border-t border-pink-200 shadow-inner text-black!">
                                                     <h4 class="text-lg font-semibold text-slate-800 mb-4 border-b pb-2">Edit Tugas</h4>
                                                     <form method="POST" action="{{ route('admin.kelas.tugas.update', [$kelas, $tugas]) }}" class="grid gap-4">
                                                         @csrf
