@@ -711,6 +711,21 @@
                         </article>
 
                         <article class="rounded border border-slate-200 bg-white p-6 shadow-sm">
+                            <h4 class="text-xl font-semibold text-slate-900">Tambah Evaluasi</h4>
+                            <form method="POST" action="{{ route('mentor.kelas.evaluasi.store', $kelas) }}" class="mt-4 grid gap-3 [&_input]:bg-slate-50 [&_input]:text-slate-900 [&_input]:placeholder:text-slate-400 [&_textarea]:bg-slate-50 [&_textarea]:text-slate-900 [&_textarea]:placeholder:text-slate-400">
+                                @csrf
+                                <input type="text" name="judul" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Judul evaluasi" required>
+                                <textarea name="isi" rows="4" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Deskripsi atau instruksi evaluasi"></textarea>
+                                <div class="grid gap-3 sm:grid-cols-2">
+                                    <input type="number" name="pertemuan" min="1" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Pertemuan" required>
+                                    <input type="url" name="url" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Link evaluasi (opsional)">
+                                </div>
+                                <p class="text-xs text-slate-500">Isi deskripsi atau link evaluasi agar peserta bisa membuka instruksi yang diberikan.</p>
+                                <button type="submit" class="w-full sm:w-auto rounded bg-sky-600 px-4 py-2 mt-2 text-sm font-semibold text-white hover:bg-sky -700">Publikasikan Evaluasi</button>
+                            </form>
+                        </article>
+
+                        <article class="rounded border border-slate-200 bg-white p-6 shadow-sm">
                             <h4 class="text-xl font-semibold text-slate-900">Tambah Quiz</h4>
                             <form method="POST" action="{{ route('mentor.kelas.quiz.store', $kelas) }}" class="mt-4 grid gap-3 [&_input]:bg-slate-50 [&_input]:text-slate-900 [&_input]:placeholder:text-slate-400 [&_textarea]:bg-slate-50 [&_textarea]:text-slate-900 [&_textarea]:placeholder:text-slate-400 [&_select]:bg-slate-50 [&_select]:text-slate-900">
                                 @csrf

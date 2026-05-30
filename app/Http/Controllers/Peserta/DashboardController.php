@@ -201,11 +201,16 @@ class DashboardController extends Controller
         ]);
 
         $materiPembelajaran = $kelas->materis->reject(function ($materi): bool {
-            return str_starts_with(strtolower($materi->judul), 'diskusi:');
+            return str_starts_with(strtolower($materi->judul), 'diskusi:')
+                || str_starts_with(strtolower($materi->judul), 'evaluasi:');
         })->values();
 
         $diskusiKelas = $kelas->materis->filter(function ($materi): bool {
             return str_starts_with(strtolower($materi->judul), 'diskusi:');
+        })->values();
+
+        $evaluasiKelas = $kelas->materis->filter(function ($materi): bool {
+            return str_starts_with(strtolower($materi->judul), 'evaluasi:');
         })->values();
 
         $flowState = $materialAccessService->getFlowState(Auth::user(), $kelas);
@@ -215,6 +220,7 @@ class DashboardController extends Controller
             'kelas' => $kelas,
             'materiPembelajaran' => $materiPembelajaran,
             'diskusiKelas' => $diskusiKelas,
+            'evaluasiKelas' => $evaluasiKelas,
             'enrollment' => $enrollment,
             'flowState' => $flowState,
             'attendanceSessions' => $kelas->absensis,
@@ -524,7 +530,7 @@ class DashboardController extends Controller
         ]);
     }
 
-    public function indexEvaluation(Kelas $kelas, MaterialAccessService $materialAccessService): View|RedirectResponse
+    public function indexEvaluation(Kelas $kelas, MaterialAccessService $materialAccessService, ?Materi $materi = null): View|RedirectResponse
     {
         $enrollment = KelasEnrollment::where('peserta_id', Auth::id())
             ->where('kelas_id', $kelas->id)
@@ -540,9 +546,28 @@ class DashboardController extends Controller
                 ->with('error', 'Akses evaluasi saat ini masih terkunci.');
         }
 
+        if ($materi !== null) {
+            if ((int) $materi->kelas_id !== (int) $kelas->id) {
+                abort(404);
+            }
+
+            $materi->load(['accessLogs' => fn ($query) => $query->where('peserta_id', Auth::id())]);
+            $evaluations = collect([$materi]);
+            $isSingleView = true;
+        } else {
+            $evaluations = Materi::where('kelas_id', $kelas->id)
+                ->where('judul', 'like', 'Evaluasi:%')
+                ->with(['accessLogs' => fn ($query) => $query->where('peserta_id', Auth::id())])
+                ->latest()
+                ->get();
+            $isSingleView = false;
+        }
+
         return view('peserta.evaluasi.index', [
             'kelas' => $kelas,
+            'evaluations' => $evaluations,
             'flowState' => $flowState,
+            'isSingleView' => $isSingleView,
         ]);
     }
 }

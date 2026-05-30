@@ -213,6 +213,28 @@ class KelasController extends Controller
         return back()->with('status', 'Topik diskusi berhasil dipublikasikan.');
     }
 
+    public function storeEvaluation(Request $request, Kelas $kelas): RedirectResponse
+    {
+        $validated = $request->validate([
+            'judul' => ['required', 'string', 'max:255'],
+            'isi' => ['nullable', 'string', 'required_without:url'],
+            'pertemuan' => ['required', 'integer', 'min:1'],
+            'url' => ['nullable', 'url', 'max:255', 'required_without:isi'],
+        ]);
+
+        Materi::create([
+            'kelas_id' => $kelas->id,
+            'judul' => 'Evaluasi: '.trim($validated['judul']),
+            'isi' => $validated['isi'] ?? null,
+            'pertemuan' => $validated['pertemuan'],
+            'tipe' => ! empty($validated['url']) ? 'link' : 'artikel',
+            'url' => $validated['url'] ?? null,
+            'urutan' => (int) Materi::where('kelas_id', $kelas->id)->max('urutan') + 1,
+        ]);
+
+        return back()->with('status', 'Evaluasi baru berhasil ditambahkan.');
+    }
+
     public function updateMateri(Request $request, Kelas $kelas, Materi $materi): RedirectResponse
     {
         abort_unless($materi->kelas_id === $kelas->id, 403);

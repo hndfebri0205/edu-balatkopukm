@@ -87,8 +87,9 @@
                 <!-- TAB KONTEN (PREVIEW PESERTA) -->
                 <div x-show="tab === 'konten'">
                     @php
-                        $materiPembelajaran = $kelas->materis->reject(fn ($materi) => str_starts_with(strtolower($materi->judul), 'diskusi:'))->values();
+                        $materiPembelajaran = $kelas->materis->reject(fn ($materi) => str_starts_with(strtolower($materi->judul), 'diskusi:') || str_starts_with(strtolower($materi->judul), 'evaluasi:'))->values();
                         $diskusiKelas = $kelas->materis->filter(fn ($materi) => str_starts_with(strtolower($materi->judul), 'diskusi:'))->values();
+                        $evaluasiKelas = $kelas->materis->filter(fn ($materi) => str_starts_with(strtolower($materi->judul), 'evaluasi:'))->values();
                         $pretests = $kelas->quizzes->where('tipe', 'pretest')->values();
                         $posttests = $kelas->quizzes->where('tipe', 'posttest')->values();
                     @endphp
@@ -517,37 +518,32 @@
                                         <h2 class="text-xl font-medium tracking-tight">Evaluasi</h2>
                                     </div>
                                 </summary>
-                                
+
                                 <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-4">
-                                    @if ($kelas->tugas->isEmpty())
-                                        <div class="text-sm text-slate-500 pl-11">Tidak ada Evaluasi.</div>
+                                    @if ($evaluasiKelas->isEmpty())
+                                        <div class="text-sm text-slate-500 pl-11">Tidak ada evaluasi.</div>
                                     @else
-                                        @foreach ($kelas->tugas as $tugas)
-                                            @php $submission = $tugas->submissions->first(); @endphp
+                                        @foreach ($evaluasiKelas as $evaluasi)
                                             <div class="flex items-start gap-4 p-2 transition hover:bg-slate-50 rounded-md">
-                                                <div class="bg-orange-100 text-orange-600 p-2.5 rounded shadow-sm shrink-0">
+                                                <div class="bg-amber-100 text-amber-600 p-2.5 rounded shadow-sm shrink-0">
                                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z" />
                                                     </svg>
                                                 </div>
                                                 <div class="flex-1 py-1">
-                                                    <h3 class="text-blue-800 text-base font-semibold leading-tight">
-                                                        <a href="{{ route('admin.kelas.tugas.show', [$kelas, $tugas]) }}" class="hover:underline">{{ $tugas->judul }}</a>
-                                                    </h3>
-                                                    <p class="text-sm text-slate-600 mt-1 line-clamp-3">{{ $tugas->deskripsi }}</p>
-                                                    
-                                                    <div class="mt-2.5">
-                                                        <p class="text-[11px] font-bold text-slate-700">Due: <span class="font-normal">{{ $tugas->deadline?->format('l, d F Y, h:i A') ?? '-' }}</span></p>
-                                                        @if ($submission)
-                                                            <p class="text-[11px] font-bold text-emerald-600 mt-1">Submitted: <span class="font-normal">Sudah dikumpulkan.</span></p>
-                                                        @else
-                                                            <p class="text-[11px] font-bold text-amber-600 mt-1">Status: <span class="font-normal">Belum dikumpulkan.</span></p>
+                                                    <div class="flex flex-wrap items-center gap-2">
+                                                        <h3 class="text-blue-800 text-base font-semibold leading-tight">{{ preg_replace('/^Evaluasi:\s*/i', '', $evaluasi->judul) }}</h3>
+                                                        @if ($evaluasi->url)
+                                                            <a href="{{ $evaluasi->url }}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-amber-700 hover:underline">Buka link</a>
                                                         @endif
                                                     </div>
+                                                    @if ($evaluasi->isi)
+                                                        <p class="text-sm text-slate-600 mt-1 line-clamp-3">{{ $evaluasi->isi }}</p>
+                                                    @endif
+                                                    <p class="text-[11px] text-slate-500 mt-0.5">Dibuat: {{ $evaluasi->created_at?->format('l, d F Y, h:i A') ?? '-' }}</p>
                                                 </div>
                                                 <div class="flex flex-col items-end gap-2 shrink-0 pt-1">
-                                                    <a href="#tugas-edit-{{ $tugas->id }}" class="text-xs font-medium text-sky-600 hover:text-sky-700">Edit</a>
-                                                    <form method="POST" action="{{ route('admin.kelas.tugas.destroy', [$kelas, $tugas]) }}" onsubmit="return confirm('Yakin ingin menghapus tugas ini?');">
+                                                    <form method="POST" action="{{ route('admin.kelas.materi.destroy', [$kelas, $evaluasi]) }}" onsubmit="return confirm('Yakin ingin menghapus evaluasi ini?');">
                                                         @csrf
                                                         @method('DELETE')
                                                         <button type="submit" class="text-xs font-medium text-rose-600 hover:text-rose-700">Hapus</button>
@@ -713,6 +709,21 @@
                                 <textarea name="isi" rows="4" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Pertanyaan pemantik diskusi" required></textarea>
                                 <input type="number" name="pertemuan" min="1" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Pertemuan" required>
                                 <button type="submit" class="w-full sm:w-auto rounded bg-sky-600 px-4 py-2 mt-2 text-sm font-semibold text-white hover:bg-sky-700">Publikasikan Diskusi</button>
+                            </form>
+                        </article>
+
+                        <article class="rounded border border-slate-200 bg-white p-6 shadow-sm">
+                            <h4 class="text-xl font-semibold text-slate-900">Tambah Evaluasi</h4>
+                            <form method="POST" action="{{ route('admin.kelas.evaluasi.store', $kelas) }}" class="mt-4 grid gap-3 [&_input]:bg-slate-50 [&_input]:text-slate-900 [&_input]:placeholder:text-slate-400 [&_textarea]:bg-slate-50 [&_textarea]:text-slate-900 [&_textarea]:placeholder:text-slate-400">
+                                @csrf
+                                <input type="text" name="judul" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Judul evaluasi" required>
+                                <textarea name="isi" rows="4" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Deskripsi atau instruksi evaluasi"></textarea>
+                                <div class="grid gap-3 sm:grid-cols-2">
+                                    <input type="number" name="pertemuan" min="1" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Pertemuan" required>
+                                    <input type="url" name="url" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Link evaluasi (opsional)">
+                                </div>
+                                <p class="text-xs text-slate-500">Isi deskripsi atau link evaluasi agar peserta bisa membuka instruksi yang diberikan.</p>
+                                <button type="submit" class="w-full sm:w-auto rounded bg-sky-600 px-4 py-2 mt-2 text-sm font-semibold text-white hover:bg-sky -700">Publikasikan Evaluasi</button>
                             </form>
                         </article>
 
