@@ -103,10 +103,13 @@
                 <i class="fas fa-graduation-cap text-blue-700 text-2xl"></i>
                 <span class="text-xl font-bold text-blue-900">Akademi Balatkop</span>
             </div>
-            <div class="hidden md:flex space-x-8">
-                <a href="#programs" class="text-slate-700 hover:text-blue-700 transition">Program</a>
-                <a href="#stats" class="text-slate-700 hover:text-blue-700 transition">Statistik</a>
-                <a href="#testimonials" class="text-slate-700 hover:text-blue-700 transition">Testimoni</a>
+            <div class=" flex gap-4 items-center justify-center mt-4 md:gap-6">
+                <img src="{{ asset('asset/pemprov.png') }}" alt="Logo Pemerintah Provinsi Jateng" class="h-8 w-auto sm:h-15">
+                <img src="{{ asset('asset/diskopjtg.png') }}" alt="Logo Diskop UKM Jateng" class="h-8 w-auto sm:h-15">
+                <img src="{{ asset('asset/zilenial.png') }}" alt="Logo Zilenial" class="h-8 w-auto sm:h-15">
+                <img src="{{ asset('asset/ngopeni-nglakoni.png') }}" alt="Logo Ngopeni Nglakoni Jateng" class="h-8 w-auto sm:h-15">
+                <img src="{{ asset('asset/bltkp.png') }}" alt="Logo Balatkop UKM Jateng" class="h-8 w-auto sm:h-15">
+                <img src="" alt="">
             </div>
             <div class="flex items-center gap-2 md:gap-4">
                 @auth
@@ -121,20 +124,23 @@
                 @endauth
             </div>
         </div>
+
+        <div class="sticky top-0 z-50 bg-blue-300 backdrop-blur h-16">
+            <div class="container mx-auto flex items-center justify-center h-full">
+                <div class="hidden md:flex space-x-8">
+                    <a href="#programs" class="text-slate-700 hover:text-blue-700 transition">Program</a>
+                    <a href="#stats" class="text-slate-700 hover:text-blue-700 transition">Statistik</a>
+                    <a href="#testimonials" class="text-slate-700 hover:text-blue-700 transition">Testimoni</a>
+                </div>
+            </div>
+        </div>
     </nav>
+ 
 
     <!-- Hero Section -->
-    <section class="hero-gradient overflow-hidden py-10 text-white md:py-0">
-        <div class="container mx-auto grid items-center gap-6 px-4 md:min-h-140 md:grid-cols-2 md:gap-10 md:px-6">
-            <div class="flex items-center justify-center gap-4 md:gap-6">
-                <img src="{{ asset('asset/pemprov.jpeg') }}" alt="Logo Pemerintah Provinsi Jateng" class="h-8 w-auto sm:h-6">
-                <img src="{{ asset('asset/diskopjtg.png') }}" alt="Logo Diskop UKM Jateng" class="h-8 w-auto sm:h-6">
-                <img src="{{ asset('asset/zilenial.png') }}" alt="Logo Zilenial" class="h-8 w-auto sm:h-6">
-                <img src="{{ asset('asset/ngopeni-nglakoni.png') }}" alt="Logo Ngopeni Nglakoni Jateng" class="h-8 w-auto sm:h-6">
-                <img src="{{ asset('asset/bltkp.png') }}" alt="Logo Balatkop UKM Jateng" class="h-8 w-auto sm:h-6">
-                <img src="" alt="">
-            </div>
-            <div class="py-4 md:py-12">
+    <section class="relative hero-gradient  overflow-hidden py-10 text-white md:py-0">
+        <div class="container mx-auto grid items-center gap-6 px-4 md:min-h-120 md:grid-cols-2 md:gap-10 md:px-6">
+            <div class="py-8 md:py-12">
                 <h1 class="mb-5 max-w-[14ch] text-4xl font-bold leading-tight sm:max-w-none sm:text-5xl md:mb-6 md:text-5xl">Akademi Balatkop</h1>
                 <p class="mb-7 text-base leading-relaxed text-blue-100/90 sm:text-lg md:mb-8 md:text-xl">Dalam rangka mendukung Program Prioritas Gubernur Jawa Tengah yaitu Taruna Karya Mandiri Kec. Berdaya untuk pemberdayaan masyarakat dan mendorong kreativitas generasi muda serta mewujudkan Visi Jawa Tengah sebagai Provinsi Maju yang Berkelanjutan untuk menuju Indonesia Emas 2045.</p>
                 <p class="mb-7 text-base leading-relaxed text-blue-100/90 sm:text-lg md:mb-8 md:text-xl">Platform elearning akademi balatkop merupakan layanan pembelajaran yang fleksibel, inklusif dan scalable sehingga dapat memperluas jangkauan layanan, meningkatkan pemerataan kompetensi.</p>
