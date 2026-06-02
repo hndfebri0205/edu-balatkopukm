@@ -388,7 +388,7 @@ class MaterialAccessService
     private function getLearningMaterials(Kelas $kelas): Collection
     {
         return $kelas->materis()
-            ->whereRaw('LOWER(judul) NOT LIKE ?', ['diskusi:%'])
+            ->whereRaw('LOWER(judul) NOT LIKE ? AND LOWER(judul) NOT LIKE ?', ['diskusi:%', 'evaluasi:%'])
             ->orderBy('urutan')
             ->get();
     }

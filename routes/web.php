@@ -66,6 +66,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('kelas/{kelas}/tugas', [AdminKelasController::class, 'storeTugas'])->name('kelas.tugas.store');
         Route::post('kelas/{kelas}/quiz', [AdminKelasController::class, 'storeQuiz'])->name('kelas.quiz.store');
         Route::post('kelas/{kelas}/diskusi', [AdminKelasController::class, 'storeDiskusi'])->name('kelas.diskusi.store');
+        Route::post('kelas/{kelas}/evaluasi', [AdminKelasController::class, 'storeEvaluation'])->name('kelas.evaluasi.store');
         Route::get('kelas/{kelas}/tugas/{tugas}', [AdminKelasController::class, 'showTugas'])->name('kelas.tugas.show');
         Route::put('kelas/{kelas}/tugas/{tugas}/submissions/{submission}', [AdminKelasController::class, 'gradeTugasSubmission'])->name('kelas.tugas.submissions.grade');
 
@@ -140,6 +141,7 @@ Route::middleware(['auth', 'verified', 'role:mentor'])->prefix('mentor')->name('
     Route::post('kelas/{kelas}/tugas', [MentorKelasController::class, 'storeTugas'])->name('kelas.tugas.store');
     Route::post('kelas/{kelas}/quiz', [MentorKelasController::class, 'storeQuiz'])->name('kelas.quiz.store');
     Route::post('kelas/{kelas}/diskusi', [MentorKelasController::class, 'storeDiskusi'])->name('kelas.diskusi.store');
+    Route::post('kelas/{kelas}/evaluasi', [MentorKelasController::class, 'storeEvaluation'])->name('kelas.evaluasi.store');
     Route::get('kelas/{kelas}/tugas/{tugas}', [MentorKelasController::class, 'showTugas'])->name('kelas.tugas.show');
     Route::put('kelas/{kelas}/tugas/{tugas}/submissions/{submission}', [MentorKelasController::class, 'gradeTugasSubmission'])->name('kelas.tugas.submissions.grade');
 
@@ -191,7 +193,7 @@ Route::middleware(['auth', 'verified', 'role:peserta'])->prefix('peserta')->name
     Route::post('kelas/presensi', [PesertaDashboardController::class, 'confirmAttendance'])->name('kelas.presensi');
     Route::get('kelas/{kelas}/diskusi/{materi}', [PesertaDashboardController::class, 'indexDiskusi'])->name('kelas.diskusi.index');
     Route::get('kelas/{kelas}/quiz/{quiz}', [PesertaDashboardController::class, 'indexQuiz'])->name('kelas.quiz.index');
-    Route::get('kelas/{kelas}/evaluasi/{evaluasi}', [PesertaDashboardController::class, 'indexEvaluation'])->name('kelas.evaluasi.index');
+    Route::get('kelas/{kelas}/evaluasi/{materi?}', [PesertaDashboardController::class, 'indexEvaluation'])->name('kelas.evaluasi.index');
     // New attendance routes
     Route::get('absensi', [PesertaAbsensiController::class, 'index'])->name('absensi.index');
     Route::get('absensi/{absensi}/submit', [PesertaAbsensiController::class, 'create'])->name('absensi.create');

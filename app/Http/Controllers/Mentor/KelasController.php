@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Mentor;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Mentor\StoreDiskusiRequest;
+use App\Http\Requests\Mentor\StoreEvaluationRequest;
 use App\Http\Requests\Mentor\StoreKelasRequest;
 use App\Http\Requests\Mentor\StoreMateriRequest;
 use App\Http\Requests\Mentor\StoreQuizRequest;
@@ -208,6 +209,23 @@ class KelasController extends Controller
         ]);
 
         return back()->with('status', 'Topik diskusi berhasil dipublikasikan dan langsung terlihat oleh peserta kelas.');
+    }
+
+    public function storeEvaluation(StoreEvaluationRequest $request, Kelas $kelas): RedirectResponse
+    {
+        abort_unless(Auth::id() === $kelas->mentor_id, 403);
+
+        Materi::create([
+            'kelas_id' => $kelas->id,
+            'judul' => 'Evaluasi: '.trim($request->validated('judul')),
+            'isi' => $request->validated('isi'),
+            'pertemuan' => $request->validated('pertemuan'),
+            'tipe' => $request->validated('url') ? 'link' : 'artikel',
+            'url' => $request->validated('url'),
+            'urutan' => (int) Materi::where('kelas_id', $kelas->id)->max('urutan') + 1,
+        ]);
+
+        return back()->with('status', 'Evaluasi baru berhasil ditambahkan. Peserta dapat melihatnya secara langsung.');
     }
 
     public function updateMateri(Request $request, Kelas $kelas, Materi $materi): RedirectResponse

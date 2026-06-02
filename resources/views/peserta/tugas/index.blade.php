@@ -98,7 +98,7 @@
 								<tr class="border-b border-slate-200">
 									<th class="w-1/3 border-r border-slate-200 bg-slate-50 px-4 py-3 font-semibold text-slate-800">Waktu Pengumpulan</th>
 									<td class="px-4 py-3 text-slate-700">
-										{{ $submission ? $submission->submitted_at->format('l, d F Y, h:i A') : '-' }}
+										{{ $submission ? $submission->submitted_at->isoFormat('dddd, DD MMMM YYYY, hh:mm A') : '-' }}
 									</td>
 								</tr>
 								<tr class="border-b border-slate-200">

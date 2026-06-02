@@ -12,7 +12,6 @@ use App\Models\TugasSubmission;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -469,7 +468,7 @@ class KelasManagementTest extends TestCase
 
         $submission = TugasSubmission::firstOrFail();
 
-        Storage::disk('public')->assertExists($submission->file);
+        $this->assertTrue(Storage::disk('public')->exists($submission->file));
 
         $this->assertDatabaseHas('tugas_submissions', [
             'tugas_id' => $tugas->id,
@@ -670,13 +669,22 @@ class KelasManagementTest extends TestCase
             ])
             ->assertSessionHas('status');
 
+        $this->actingAs($mentor)
+            ->post(route('mentor.kelas.evaluasi.store', $kelas), [
+                'judul' => 'Link GForm Refleksi',
+                'isi' => 'Silakan isi evaluasi melalui link berikut.',
+                'pertemuan' => 2,
+                'url' => 'https://example.com/evaluasi',
+            ])
+            ->assertSessionHas('status');
+
         $this->assertDatabaseHas((new Materi)->getTable(), [
             'kelas_id' => $kelas->id,
             'judul' => 'Materi Pengantar',
         ]);
 
         $materi = Materi::where('kelas_id', $kelas->id)->where('judul', 'Materi Pengantar')->firstOrFail();
-        Storage::disk('public')->assertExists($materi->file);
+        $this->assertTrue(Storage::disk('public')->exists($materi->file));
 
         $this->assertDatabaseHas((new Tugas)->getTable(), [
             'kelas_id' => $kelas->id,
@@ -691,6 +699,11 @@ class KelasManagementTest extends TestCase
             'kelas_id' => $kelas->id,
             'judul' => 'Diskusi: Strategi Komunikasi',
         ]);
+        $this->assertDatabaseHas((new Materi)->getTable(), [
+            'kelas_id' => $kelas->id,
+            'judul' => 'Evaluasi: Link GForm Refleksi',
+            'url' => 'https://example.com/evaluasi',
+        ]);
 
         $this->actingAs($peserta)
             ->get(route('peserta.kelas.show', $kelas))
@@ -700,7 +713,9 @@ class KelasManagementTest extends TestCase
             ->assertSee('Presensi')
             ->assertSee('Tugas Minggu 1')
             ->assertSee('Quiz Dasar')
-            ->assertSee('Strategi Komunikasi');
+            ->assertSee('Strategi Komunikasi')
+            ->assertSee('Link GForm Refleksi')
+            ->assertSee('Buka link');
     }
 
     public function test_peserta_can_join_kelas_using_valid_code(): void
