@@ -95,14 +95,14 @@
 							<p class="mt-3 text-sm leading-6 text-blue-600 sm:text-base">{{ $ringkasan ?: 'Tidak ada deskripsi.' }}</p>
 						</div>
 
-						<div class="mt-6 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-sm text-slate-700">
+						<div class="mt-6 rounded-none border border-slate-200 bg-slate-50 px-4 py-4 text-sm text-slate-700">
 							<p class="font-semibold text-slate-900">Catatan quiz</p>
 							<p class="mt-2 leading-6">Jika quiz sudah dibuka di kelas, gunakan tombol Akses Quiz untuk membuka halaman yang sama dari entry point ini.</p>
 						</div>
 					</div>
 
 					<div class="space-y-4">
-						<div class="rounded-2xl border border-slate-200 bg-slate-50 px-5 py-5">
+						<div class="rounded-none border border-slate-200 bg-slate-50 px-5 py-5">
 							<h3 class="text-sm font-semibold uppercase tracking-[0.2em] text-slate-500">Ringkasan</h3>
 							<dl class="mt-4 space-y-3 text-sm text-slate-700">
 								<div class="flex items-start justify-between gap-4 border-b border-slate-200 pb-3">
@@ -124,7 +124,7 @@
 							</dl>
 						</div>
 
-						<div class="rounded-2xl border border-[#0b2158]/15 bg-white px-5 py-5 shadow-sm">
+						<div class="rounded-none border border-[#0b2158]/15 bg-white px-5 py-5 shadow-sm">
 							<p class="text-sm font-semibold text-slate-900">Akses quiz</p>
 							<p class="mt-2 text-sm leading-6 text-slate-600">Gunakan tautan ini untuk membuka quiz dari halaman detail.</p>
 							<div class="mt-4 flex flex-wrap gap-2">

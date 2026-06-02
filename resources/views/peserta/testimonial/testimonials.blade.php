@@ -44,7 +44,7 @@
                                 data-rating-button
                                 data-rating-value="{{ $rating }}"
                                 aria-label="Pilih {{ $rating }} bintang"
-                                class="text-3xl leading-none text-amber-400 opacity-30 transition hover:opacity-100 focus:outline-none"
+                                class="text-3xl leading-none text-slate-300 transition hover:opacity-90 focus:outline-none"
                             >
                                 ★
                             </button>
@@ -102,8 +102,9 @@
             const selectedValue = Number(value) || 1;
             ratingButtons.forEach(function (button) {
                 const buttonValue = Number(button.dataset.ratingValue);
-                button.classList.toggle('opacity-100', buttonValue <= selectedValue);
-                button.classList.toggle('opacity-30', buttonValue > selectedValue);
+                button.classList.toggle('text-amber-400', buttonValue <= selectedValue);
+                button.classList.toggle('text-slate-300', buttonValue > selectedValue);
+                button.setAttribute('aria-pressed', buttonValue <= selectedValue ? 'true' : 'false');
             });
 
             if (ratingLabel) {
