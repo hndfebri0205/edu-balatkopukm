@@ -99,10 +99,9 @@
     <!-- Navigation -->
     <nav class="sticky top-0 z-50 border-b border-blue-100 bg-white/95 shadow-sm backdrop-blur">
         <div class="container mx-auto flex flex-wrap items-center justify-between gap-y-2 px-4 py-3 md:py-4">
-            <div class="flex items-center gap-2">
-                <i class="fas fa-graduation-cap text-xl text-blue-700 md:text-2xl"></i>
-                <span class="text-xl font-bold leading-tight text-blue-900 sm:hidden">Akademi</span>
-                <span class="hidden text-2xl font-bold leading-tight text-blue-900 sm:inline">Akademi Balatkop</span>
+            <div class="flex items-center gap-2 ">
+                <i class="fas fa-graduation-cap text-blue-700 text-2xl"></i>
+                <span class="text-xl font-bold text-blue-900">Akademi Balatkop</span>
             </div>
             <div class="hidden md:flex space-x-8">
                 <a href="#programs" class="text-slate-700 hover:text-blue-700 transition">Program</a>
@@ -126,10 +125,19 @@
 
     <!-- Hero Section -->
     <section class="hero-gradient overflow-hidden py-10 text-white md:py-0">
-        <div class="container mx-auto grid items-center gap-6 px-4 md:min-h-[560px] md:grid-cols-2 md:gap-10 md:px-6">
+        <div class="container mx-auto grid items-center gap-6 px-4 md:min-h-140 md:grid-cols-2 md:gap-10 md:px-6">
+            <div class="flex items-center justify-center gap-4 md:gap-6">
+                <img src="{{ asset('asset/pemprov.jpeg') }}" alt="Logo Pemerintah Provinsi Jateng" class="h-8 w-auto sm:h-6">
+                <img src="{{ asset('asset/diskopjtg.png') }}" alt="Logo Diskop UKM Jateng" class="h-8 w-auto sm:h-6">
+                <img src="{{ asset('asset/zilenial.png') }}" alt="Logo Zilenial" class="h-8 w-auto sm:h-6">
+                <img src="{{ asset('asset/ngopeni-nglakoni.png') }}" alt="Logo Ngopeni Nglakoni Jateng" class="h-8 w-auto sm:h-6">
+                <img src="{{ asset('asset/bltkp.png') }}" alt="Logo Balatkop UKM Jateng" class="h-8 w-auto sm:h-6">
+                <img src="" alt="">
+            </div>
             <div class="py-4 md:py-12">
-                <h1 class="mb-5 max-w-[14ch] text-4xl font-bold leading-tight sm:max-w-none sm:text-5xl md:mb-6 md:text-5xl">Transformasi Pendidikan Digital</h1>
-                <p class="mb-7 text-base leading-relaxed text-blue-100/90 sm:text-lg md:mb-8 md:text-xl">Platform e-learning profesional untuk pengembangan keterampilan jangka panjang. Belajar kapan saja, di mana saja dengan metode pembelajaran yang terstruktur.</p>
+                <h1 class="mb-5 max-w-[14ch] text-4xl font-bold leading-tight sm:max-w-none sm:text-5xl md:mb-6 md:text-5xl">Akademi Balatkop</h1>
+                <p class="mb-7 text-base leading-relaxed text-blue-100/90 sm:text-lg md:mb-8 md:text-xl">Dalam rangka mendukung Program Prioritas Gubernur Jawa Tengah yaitu Taruna Karya Mandiri Kec. Berdaya untuk pemberdayaan masyarakat dan mendorong kreativitas generasi muda serta mewujudkan Visi Jawa Tengah sebagai Provinsi Maju yang Berkelanjutan untuk menuju Indonesia Emas 2045.</p>
+                <p class="mb-7 text-base leading-relaxed text-blue-100/90 sm:text-lg md:mb-8 md:text-xl">Platform elearning akademi balatkop merupakan layanan pembelajaran yang fleksibel, inklusif dan scalable sehingga dapat memperluas jangkauan layanan, meningkatkan pemerataan kompetensi.</p>
                 <div class="flex flex-wrap gap-3 md:gap-4">
                     @auth
                         <a href="{{ route('dashboard') }}" class="rounded-lg bg-white px-8 py-3 font-semibold text-blue-700 hover:bg-blue-50 transition">Buka Dashboard</a>
@@ -140,12 +148,12 @@
                 </div>
             </div>
 
-            <div class="relative isolate md:h-full md:min-h-[560px] md:pl-6">
+            <div class="relative isolate md:h-full md:min-h-140 md:pl-6">
                 <div class="absolute left-8 top-16 h-44 w-44 rounded-full bg-sky-300/18 blur-3xl"></div>
                 <div class="absolute right-2 bottom-12 h-56 w-56 rounded-full bg-blue-300/14 blur-3xl"></div>
                 <div class="absolute left-1/2 top-1/2 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/6 blur-2xl md:h-96 md:w-96"></div>
 
-                <div class="relative flex min-h-[15rem] flex-col items-center justify-end px-2 pt-4 md:h-[36rem] md:justify-center md:gap-8 md:px-8">
+                <div class="relative flex min-h-60 flex-col items-center justify-end px-2 pt-4 md:h-[36rem] md:justify-center md:gap-8 md:px-8">
                     <div class="hero-image-wrap">
                         <img src="/asset/aball.png" alt="Karakter Belajar" class="hero-image h-auto w-full max-w-[15.5rem] sm:max-w-[22rem] md:max-w-lg">
                     </div>

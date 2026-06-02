@@ -29,5 +29,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::before(function (User $user, $ability) {
             return $user->isAdmin() ? true : null;
         });
+        if (str_contains(request()->url(), 'ngrok-free.dev')) {
+        \Illuminate\Support\Facades\URL::forceScheme('https');
+    }
     }
 }
