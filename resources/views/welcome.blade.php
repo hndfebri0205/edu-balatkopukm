@@ -7,6 +7,19 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
+        /* Smooth scrolling and offset so anchored sections appear below sticky nav */
+        html { scroll-behavior: smooth; }
+
+        :root {
+            --anchor-offset-md: 3rem; /* fallback desktop */
+            --anchor-offset-sm: 6rem; /* fallback mobile */
+            --anchor-offset-dynamic: var(--anchor-offset-md);
+        }
+
+        #programs, #stats, #testimonials {
+            scroll-margin-top: var(--anchor-offset-dynamic);
+        }
+
         .hero-gradient {
             background:
                 radial-gradient(circle at 14% 18%, rgba(125, 211, 252, 0.25), transparent 34%),
@@ -98,20 +111,19 @@
 <body class="overflow-x-hidden bg-slate-50 text-slate-800">
     <!-- Navigation -->
     <nav class="sticky top-0 z-50 border-b border-blue-100 bg-white/95 shadow-sm backdrop-blur">
-        <div class="container mx-auto flex flex-wrap items-center justify-between gap-y-2 px-4 py-3 md:py-4">
-            <div class="flex items-center gap-2 ">
+        <div class="container mx-auto flex flex-wrap items-center justify-between gap-y-2 px-4 py-3 md:hidden">
+            <div class="flex items-center gap-2">
                 <i class="fas fa-graduation-cap text-blue-700 text-2xl"></i>
                 <span class="text-xl font-bold text-blue-900">Akademi Balatkop</span>
             </div>
-            <div class=" flex gap-4 items-center justify-center mt-4 md:gap-6">
-                <img src="{{ asset('asset/pemprov.png') }}" alt="Logo Pemerintah Provinsi Jateng" class="h-8 w-auto sm:h-15">
-                <img src="{{ asset('asset/diskopjtg.png') }}" alt="Logo Diskop UKM Jateng" class="h-8 w-auto sm:h-15">
-                <img src="{{ asset('asset/zilenial.png') }}" alt="Logo Zilenial" class="h-8 w-auto sm:h-15">
-                <img src="{{ asset('asset/ngopeni-nglakoni.png') }}" alt="Logo Ngopeni Nglakoni Jateng" class="h-8 w-auto sm:h-15">
-                <img src="{{ asset('asset/bltkp.png') }}" alt="Logo Balatkop UKM Jateng" class="h-8 w-auto sm:h-15">
-                <img src="" alt="">
+            <div class="order-3 mt-2 flex w-full items-center justify-center gap-3 overflow-x-auto pb-1">
+                <img src="{{ asset('asset/pemprov.png') }}" alt="Logo Pemerintah Provinsi Jateng" class="h-6 w-auto shrink-0 md:h-9">
+                <img src="{{ asset('asset/diskopjtg.png') }}" alt="Logo Diskop UKM Jateng" class="h-6 w-auto shrink-0 md:h-9">
+                <img src="{{ asset('asset/zilenial.png') }}" alt="Logo Zilenial" class="h-6 w-auto shrink-0 md:h-9">
+                <img src="{{ asset('asset/ngopeni-nglakoni.png') }}" alt="Logo Ngopeni Nglakoni Jateng" class="h-6 w-auto shrink-0 md:h-9">
+                <img src="{{ asset('asset/bltkp.png') }}" alt="Logo Balatkop UKM Jateng" class="h-6 w-auto shrink-0 md:h-9">
             </div>
-            <div class="flex items-center gap-2 md:gap-4">
+            <div class="flex items-center gap-2">
                 @auth
                     <a href="{{ route('dashboard') }}" class="rounded-lg bg-blue-50 px-4 py-2 text-blue-700 hover:bg-blue-100 transition">Dashboard</a>
                     <form method="POST" action="{{ route('logout') }}" class="inline">
@@ -125,12 +137,42 @@
             </div>
         </div>
 
-        <div class="sticky top-0 z-50 bg-blue-300 backdrop-blur h-16">
+        <div class="hidden md:block">
+            <div class="container mx-auto px-4 py-1">
+                <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-4 border border-blue-50 bg-blue-50 px-6 py-1 shadow-sm">
+                    <div class="flex items-center gap-2 justify-self-start">
+                        <i class="fas fa-graduation-cap text-blue-700 text-2xl"></i>
+                        <span class="text-xl font-bold text-blue-900">Akademi Balatkop</span>
+                    </div>
+                    <div class="flex items-center justify-center gap-6 justify-self-center">
+                        <img src="{{ asset('asset/pemprov.png') }}" alt="Logo Pemerintah Provinsi Jateng" class="h-10 w-auto shrink-0">
+                        <img src="{{ asset('asset/diskopjtg.png') }}" alt="Logo Diskop UKM Jateng" class="h-10 w-auto shrink-0">
+                        <img src="{{ asset('asset/zilenial.png') }}" alt="Logo Zilenial" class="h-10 w-auto shrink-0">
+                        <img src="{{ asset('asset/ngopeni-nglakoni.png') }}" alt="Logo Ngopeni Nglakoni Jateng" class="h-10 w-auto shrink-0">
+                        <img src="{{ asset('asset/bltkp.png') }}" alt="Logo Balatkop UKM Jateng" class="h-10 w-auto shrink-0">
+                    </div>
+                    <div class="flex items-center justify-self-end gap-4">
+                        @auth
+                            <a href="{{ route('dashboard') }}" class="rounded-lg bg-blue-50 px-4 py-2 text-blue-700 hover:bg-blue-100 transition">Dashboard</a>
+                            <form method="POST" action="{{ route('logout') }}" class="inline">
+                                @csrf
+                                <button type="submit" class="px-4 py-2 text-red-600 hover:text-red-700">Logout</button>
+                            </form>
+                        @else
+                            <a href="{{ route('login') }}" class="px-2 py-2 text-sm text-slate-700 transition hover:text-blue-700 md:px-4 md:text-base">Masuk</a>
+                            <a href="{{ route('register') }}" class="rounded-lg bg-blue-700 px-3 py-2 text-sm font-semibold text-white transition hover:bg-blue-800 md:px-4 md:text-base">Daftar</a>
+                        @endauth
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sticky top-0 z-50 bg-blue-300 backdrop-blur h-10 md:h-12">
             <div class="container mx-auto flex items-center justify-center h-full">
-                <div class="hidden md:flex space-x-8">
-                    <a href="#programs" class="text-slate-700 hover:text-blue-700 transition">Program</a>
-                    <a href="#stats" class="text-slate-700 hover:text-blue-700 transition">Statistik</a>
-                    <a href="#testimonials" class="text-slate-700 hover:text-blue-700 transition">Testimoni</a>
+            <div class="flex space-x-5 md:space-x-8">
+                <a href="#programs" class="text-blue-900 hover:text-blue-700 transition font-bold text-xs md:text-base">Program</a>
+                <a href="#stats" class="text-blue-900 hover:text-blue-700 transition font-bold text-xs md:text-base">Statistik</a>
+                <a href="#testimonials" class="text-blue-900 hover:text-blue-700 transition font-bold text-xs md:text-base">Testimoni</a>
                 </div>
             </div>
         </div>
@@ -258,6 +300,62 @@
             </div>
         </div>
     </section>
+
+    <script>
+        // Calculate total height of sticky elements at top and set CSS variable
+        function updateAnchorOffset() {
+            try {
+                const sticks = Array.from(document.querySelectorAll('.sticky.top-0'));
+                let total = 0;
+                sticks.forEach(el => {
+                    // only include elements currently in the flow and visible
+                    const rect = el.getBoundingClientRect();
+                    if (rect.width > 0 && rect.height > 0) total += rect.height;
+                });
+                if (total === 0) {
+                    // fallback approximate value
+                    total = window.innerWidth < 768 ? 96 : 48; // px
+                }
+                document.documentElement.style.setProperty('--anchor-offset-dynamic', total + 'px');
+            } catch (e) {
+                // ignore errors and keep fallback
+            }
+        }
+
+        window.addEventListener('load', updateAnchorOffset);
+        window.addEventListener('resize', updateAnchorOffset);
+        // also run after a short delay for any late layout changes
+        setTimeout(updateAnchorOffset, 300);
+        
+        // Smooth, precise scrolling for nav anchors (accounts for sticky header)
+        function setupNavAnchorScrolling() {
+            const navBar = document.querySelector('.sticky.top-0.bg-blue-300');
+            // fallback: any top sticky container
+            const navContainer = navBar || document.querySelector('.sticky.top-0');
+            if (!navContainer) return;
+            const links = navContainer.querySelectorAll('a[href^="#"]');
+            links.forEach(a => {
+                a.addEventListener('click', function (e) {
+                    const hash = this.getAttribute('href');
+                    if (!hash || !hash.startsWith('#')) return;
+                    const target = document.querySelector(hash);
+                    if (!target) return;
+                    e.preventDefault();
+
+                    // compute offset from CSS variable (set by updateAnchorOffset)
+                    const style = getComputedStyle(document.documentElement);
+                    let offsetPx = parseFloat(style.getPropertyValue('--anchor-offset-dynamic')) || 0;
+                    // add a small extra gap so heading isn't flush to nav
+                    const extraGap = 14; // px, tweakable
+                    const top = target.getBoundingClientRect().top + window.pageYOffset;
+                    window.scrollTo({ top: Math.max(0, top - offsetPx - extraGap), behavior: 'smooth' });
+                });
+            });
+        }
+
+        window.addEventListener('load', setupNavAnchorScrolling);
+        window.addEventListener('resize', setupNavAnchorScrolling);
+    </script>
 
     <!-- Testimonials Section -->
     <section id="testimonials" class="soft-blue py-16">
