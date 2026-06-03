@@ -26,7 +26,7 @@ class StoreMateriRequest extends FormRequest
                 'mimes:pdf,ppt,pptx,mp4,mov,avi,wmv,mkv',
                 'max:51200',
             ],
-            'url' => ['nullable', 'url', 'max:255'],
+            'url' => ['required_if:tipe,link', 'nullable', 'url', 'max:255'],
         ];
     }
 }

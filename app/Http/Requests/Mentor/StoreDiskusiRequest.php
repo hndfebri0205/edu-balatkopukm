@@ -17,6 +17,7 @@ class StoreDiskusiRequest extends FormRequest
             'topik' => ['required', 'string', 'max:255'],
             'isi' => ['required', 'string'],
             'pertemuan' => ['required', 'integer', 'min:1'],
+            'url' => ['nullable', 'url', 'max:255'],
         ];
     }
 }

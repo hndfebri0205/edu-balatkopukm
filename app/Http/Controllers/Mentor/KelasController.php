@@ -9,15 +9,15 @@ use App\Http\Requests\Mentor\StoreKelasRequest;
 use App\Http\Requests\Mentor\StoreMateriRequest;
 use App\Http\Requests\Mentor\StoreQuizRequest;
 use App\Http\Requests\Mentor\StoreTugasRequest;
+use App\Http\Requests\Mentor\UpdateMateriRequest;
 use App\Http\Requests\Mentor\UpdateTugasSubmissionGradeRequest;
 use App\Models\Kelas;
 use App\Models\Materi;
+use App\Models\Program;
 use App\Models\Quiz;
 use App\Models\Tugas;
 use App\Models\TugasSubmission;
-use App\Models\Program;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -228,27 +228,18 @@ class KelasController extends Controller
         return back()->with('status', 'Evaluasi baru berhasil ditambahkan. Peserta dapat melihatnya secara langsung.');
     }
 
-    public function updateMateri(Request $request, Kelas $kelas, Materi $materi): RedirectResponse
+    public function updateMateri(UpdateMateriRequest $request, Kelas $kelas, Materi $materi): RedirectResponse
     {
         abort_unless(Auth::id() === $kelas->mentor_id, 403);
         abort_unless($materi->kelas_id === $kelas->id, 403);
 
-        $validated = $request->validate([
-            'judul' => ['required', 'string', 'max:255'],
-            'isi' => ['nullable', 'string'],
-            'pertemuan' => ['required', 'integer', 'min:1'],
-            'tipe' => ['required', 'in:pdf,ppt,video,link,artikel'],
-            'file' => ['nullable', 'file', 'mimes:pdf,ppt,pptx,mp4,mov,avi,wmv,mkv', 'max:51200'],
-            'url' => ['nullable', 'url', 'max:255'],
-        ]);
+        $validated = $request->validated();
 
         if ($request->hasFile('file')) {
             if ($materi->file) {
                 Storage::disk('public')->delete($materi->file);
             }
             $validated['file'] = $request->file('file')->store('materi-files', 'public');
-        } else {
-            unset($validated['file']); // Keep old file
         }
 
         $materi->update($validated);

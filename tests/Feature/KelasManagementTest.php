@@ -639,6 +639,16 @@ class KelasManagementTest extends TestCase
             ->assertSessionHas('status');
 
         $this->actingAs($mentor)
+            ->post(route('mentor.kelas.materi.store', $kelas), [
+                'judul' => 'Materi Referensi',
+                'isi' => 'Tautan pendukung untuk peserta.',
+                'pertemuan' => 2,
+                'tipe' => 'link',
+                'url' => 'https://example.com/referensi',
+            ])
+            ->assertSessionHas('status');
+
+        $this->actingAs($mentor)
             ->post(route('mentor.kelas.tugas.store', $kelas), [
                 'judul' => 'Tugas Minggu 1',
                 'deskripsi' => 'Kerjakan studi kasus dasar.',
@@ -685,6 +695,24 @@ class KelasManagementTest extends TestCase
 
         $materi = Materi::where('kelas_id', $kelas->id)->where('judul', 'Materi Pengantar')->firstOrFail();
         $this->assertTrue(Storage::disk('public')->exists($materi->file));
+
+        $linkMateri = Materi::where('kelas_id', $kelas->id)->where('judul', 'Materi Referensi')->firstOrFail();
+        $this->assertSame('https://example.com/referensi', $linkMateri->url);
+
+        $this->actingAs($mentor)
+            ->put(route('mentor.kelas.materi.update', [$kelas, $linkMateri]), [
+                'judul' => 'Materi Referensi',
+                'isi' => 'Tautan pendukung yang diperbarui.',
+                'pertemuan' => 2,
+                'tipe' => 'link',
+                'url' => 'https://example.com/referensi-baru',
+            ])
+            ->assertSessionHas('status');
+
+        $this->assertDatabaseHas((new Materi)->getTable(), [
+            'id' => $linkMateri->id,
+            'url' => 'https://example.com/referensi-baru',
+        ]);
 
         $this->assertDatabaseHas((new Tugas)->getTable(), [
             'kelas_id' => $kelas->id,

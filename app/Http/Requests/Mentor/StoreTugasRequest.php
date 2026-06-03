@@ -19,6 +19,7 @@ class StoreTugasRequest extends FormRequest
             'deadline' => ['required', 'date'],
             'nilai_maksimal' => ['required', 'integer', 'min:1', 'max:1000'],
             'status' => ['required', 'in:draft,aktif,selesai'],
+            'url' => ['nullable', 'url'],
         ];
     }
 }

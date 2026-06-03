@@ -688,6 +688,7 @@
                                 @csrf
                                 <input type="text" name="judul" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Judul tugas" required>
                                 <textarea name="deskripsi" rows="3" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Deskripsi tugas"></textarea>
+                                <input type="url" name="url" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="URL">
                                 <div class="grid gap-3 sm:grid-cols-3">
                                     <input type="datetime-local" name="deadline" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
                                     <input type="number" name="nilai_maksimal" min="1" max="1000" value="100" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
@@ -707,6 +708,7 @@
                                 @csrf
                                 <input type="text" name="topik" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Topik diskusi" required>
                                 <textarea name="isi" rows="4" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Pertanyaan pemantik diskusi" required></textarea>
+                                <input type="url" name="url" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="URL">
                                 <input type="number" name="pertemuan" min="1" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Pertemuan" required>
                                 <button type="submit" class="w-full sm:w-auto rounded bg-sky-600 px-4 py-2 mt-2 text-sm font-semibold text-white hover:bg-sky-700">Publikasikan Diskusi</button>
                             </form>
@@ -733,6 +735,7 @@
                                 @csrf
                                 <input type="text" name="judul" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Judul quiz" required>
                                 <textarea name="deskripsi" rows="3" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Deskripsi quiz"></textarea>
+                                <input type="url" name="url" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Link quiz">
                                 <div>
                                     <label class="mb-1 block text-xs font-medium text-slate-700">Tipe Quiz</label>
                                     <select name="tipe" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>

@@ -2,28 +2,31 @@
 
 namespace App\Http\Requests\Mentor;
 
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateMateriRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
-        return false;
+        return auth()->user()?->canActAsMentor();
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
     {
         return [
-            //
+            'judul' => ['required', 'string', 'max:255'],
+            'isi' => ['nullable', 'string'],
+            'pertemuan' => ['required', 'integer', 'min:1'],
+            'tipe' => ['required', 'in:pdf,ppt,video,link,artikel'],
+            'file' => [
+                Rule::requiredIf(fn (): bool => in_array($this->input('tipe'), ['pdf', 'ppt', 'video'], true)),
+                'nullable',
+                'file',
+                'mimes:pdf,ppt,pptx,mp4,mov,avi,wmv,mkv',
+                'max:51200',
+            ],
+            'url' => ['required_if:tipe,link', 'nullable', 'url', 'max:255'],
         ];
     }
 }
