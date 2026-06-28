@@ -4,8 +4,8 @@ namespace App\Providers;
 
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\View;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -30,8 +30,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::before(function (User $user, $ability) {
             return $user->isAdmin() ? true : null;
         });
-        if (str_contains(request()->url(), 'ngrok-free.dev')) {
-        \Illuminate\Support\Facades\URL::forceScheme('https');
-    }
+        if (str_contains(request()->fullUrl(), 'ngrok-free.dev') || request()->secure()) {
+            URL::forceScheme('https');
+        }
     }
 }

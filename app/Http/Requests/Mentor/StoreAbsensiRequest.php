@@ -5,6 +5,7 @@ namespace App\Http\Requests\Mentor;
 use App\Models\Kelas;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 
 class StoreAbsensiRequest extends FormRequest
@@ -46,19 +47,57 @@ class StoreAbsensiRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
-        // HTML5 datetime-local inputs submit values like "2026-04-30T07:00".
-        // Normalize them to a space-separated format accepted by our rules: "Y-m-d H:i".
-        if ($this->has('mulai') && is_string($this->input('mulai'))) {
-            $this->merge([
-                'mulai' => str_replace('T', ' ', $this->input('mulai')),
-            ]);
+        $normalized = [];
+
+        if (($mulai = $this->normalizeDateTimeInput($this->input('mulai'))) !== null) {
+            $normalized['mulai'] = $mulai;
         }
 
-        if ($this->has('selesai') && is_string($this->input('selesai'))) {
-            $this->merge([
-                'selesai' => str_replace('T', ' ', $this->input('selesai')),
-            ]);
+        if (($selesai = $this->normalizeDateTimeInput($this->input('selesai'))) !== null) {
+            $normalized['selesai'] = $selesai;
         }
+
+        if (($deadline = $this->normalizeTimeInput($this->input('deadline'))) !== null) {
+            $normalized['deadline'] = $deadline;
+        }
+
+        if ($normalized !== []) {
+            $this->merge($normalized);
+        }
+    }
+
+    private function normalizeDateTimeInput(mixed $value): mixed
+    {
+        if (! is_string($value) || $value === '') {
+            return $value;
+        }
+
+        foreach (['Y-m-d\TH:i', 'Y-m-d\TH:i:s', 'Y-m-d H:i', 'Y-m-d H:i:s'] as $format) {
+            try {
+                return Carbon::createFromFormat($format, $value)->format('Y-m-d H:i');
+            } catch (\Throwable) {
+                continue;
+            }
+        }
+
+        return $value;
+    }
+
+    private function normalizeTimeInput(mixed $value): mixed
+    {
+        if (! is_string($value) || $value === '') {
+            return $value;
+        }
+
+        foreach (['H:i', 'H:i:s'] as $format) {
+            try {
+                return Carbon::createFromFormat($format, $value)->format('H:i');
+            } catch (\Throwable) {
+                continue;
+            }
+        }
+
+        return $value;
     }
 
     public function messages(): array

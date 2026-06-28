@@ -5,6 +5,7 @@ namespace App\Http\Requests\Mentor;
 use App\Models\Absensi;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 
 class UpdateAbsensiRequest extends FormRequest
@@ -14,7 +15,11 @@ class UpdateAbsensiRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        $absensi = Absensi::find($this->route('absensi'));
+        $absensi = $this->route('absensi');
+
+        if (! $absensi instanceof Absensi) {
+            $absensi = Absensi::find($absensi);
+        }
 
         if (auth()->user()?->isAdmin()) {
             return true;
@@ -50,5 +55,60 @@ class UpdateAbsensiRequest extends FormRequest
             'status.in' => 'Status tidak valid',
             'deadline.date_format' => 'Format deadline tidak valid (format: HH:MM)',
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $normalized = [];
+
+        if (($mulai = $this->normalizeDateTimeInput($this->input('mulai'))) !== null) {
+            $normalized['mulai'] = $mulai;
+        }
+
+        if (($selesai = $this->normalizeDateTimeInput($this->input('selesai'))) !== null) {
+            $normalized['selesai'] = $selesai;
+        }
+
+        if (($deadline = $this->normalizeTimeInput($this->input('deadline'))) !== null) {
+            $normalized['deadline'] = $deadline;
+        }
+
+        if ($normalized !== []) {
+            $this->merge($normalized);
+        }
+    }
+
+    private function normalizeDateTimeInput(mixed $value): mixed
+    {
+        if (! is_string($value) || $value === '') {
+            return $value;
+        }
+
+        foreach (['Y-m-d\TH:i', 'Y-m-d\TH:i:s', 'Y-m-d H:i', 'Y-m-d H:i:s'] as $format) {
+            try {
+                return Carbon::createFromFormat($format, $value)->format('Y-m-d H:i');
+            } catch (\Throwable) {
+                continue;
+            }
+        }
+
+        return $value;
+    }
+
+    private function normalizeTimeInput(mixed $value): mixed
+    {
+        if (! is_string($value) || $value === '') {
+            return $value;
+        }
+
+        foreach (['H:i', 'H:i:s'] as $format) {
+            try {
+                return Carbon::createFromFormat($format, $value)->format('H:i');
+            } catch (\Throwable) {
+                continue;
+            }
+        }
+
+        return $value;
     }
 }
