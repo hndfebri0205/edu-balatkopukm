@@ -30,8 +30,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::before(function (User $user, $ability) {
             return $user->isAdmin() ? true : null;
         });
-        if (str_contains(request()->fullUrl(), 'ngrok-free.dev') || request()->secure()) {
-            URL::forceScheme('https');
+        if (config('app.env') === 'production' || env('APP_ENV') === 'production') {
+            URL::forceScheme('https'); 
         }
     }
 }
