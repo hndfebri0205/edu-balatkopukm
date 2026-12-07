@@ -23,10 +23,14 @@ class AdminMaterialsTest extends TestCase
             'isi' => 'Isi materi test',
             'pertemuan' => 1,
             'tipe' => 'video',
+            'url' => 'https://example.com/materi-test',
         ]);
 
         $response->assertRedirect(route('admin.materi.index'));
-        $this->assertDatabaseHas('materis', ['judul' => 'Materi Test']);
+        $this->assertDatabaseHas('materis', [
+            'judul' => 'Materi Test',
+            'url' => 'https://example.com/materi-test',
+        ]);
     }
 
     public function test_admin_can_bulk_delete_materials()

@@ -136,6 +136,33 @@ class AttendanceTest extends TestCase
     }
 
     #[Test]
+    public function mentor_can_update_attendance_session_using_edit_form_values(): void
+    {
+        $this->actingAs($this->mentor);
+
+        $newStart = now()->addDay()->startOfHour();
+        $newEnd = (clone $newStart)->addHour();
+
+        $response = $this->put(route('mentor.absensi.update', $this->absensi), [
+            'mulai' => $newStart->format('Y-m-d\TH:i'),
+            'selesai' => $newEnd->format('Y-m-d\TH:i'),
+            'deskripsi' => 'Sesi presensi diperbarui',
+            'status' => 'aktif',
+            'deadline' => '07:00:00',
+        ]);
+
+        $response->assertRedirect(route('mentor.absensi.show', $this->absensi));
+        $response->assertSessionHas('success');
+
+        $this->absensi->refresh();
+
+        $this->assertSame('Sesi presensi diperbarui', $this->absensi->deskripsi);
+        $this->assertSame('07:00', $this->absensi->deadline);
+        $this->assertTrue($this->absensi->mulai->equalTo($newStart));
+        $this->assertTrue($this->absensi->selesai->equalTo($newEnd));
+    }
+
+    #[Test]
     public function student_can_submit_attendance_before_deadline(): void
     {
         // Set deadline to future time (7 AM)

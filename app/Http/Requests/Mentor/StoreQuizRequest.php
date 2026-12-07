@@ -23,6 +23,7 @@ class StoreQuizRequest extends FormRequest
             'mulai' => ['nullable', 'date'],
             'selesai' => ['nullable', 'date', 'after_or_equal:mulai'],
             'status' => ['required', 'in:draft,aktif,selesai'],
+            'url' => ['nullable', 'url'],
         ];
     }
 }

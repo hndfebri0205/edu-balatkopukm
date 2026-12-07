@@ -5,6 +5,7 @@ namespace App\Http\Requests\Mentor;
 use App\Models\Kelas;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 
 class StoreAbsensiRequest extends FormRequest

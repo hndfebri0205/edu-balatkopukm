@@ -22,6 +22,7 @@ class UpdateTaskRequest extends FormRequest
             'deadline' => ['required', 'date'],
             'nilai_maksimal' => ['required', 'integer', 'min:1'],
             'status' => ['required', 'in:draft,aktif,selesai'],
+            'url' => ['nullable', 'url'],
         ];
     }
 }
