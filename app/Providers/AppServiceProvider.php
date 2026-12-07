@@ -11,7 +11,8 @@ use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
+
+/**
      * Register any application services.
      */
     public function register(): void
@@ -39,8 +40,6 @@ class AppServiceProvider extends ServiceProvider
             $view->with('unreadAnnouncementsCount', $unreadAnnouncementsCount);
         });
 
-        if (str_contains(request()->url(), 'ngrok-free.dev')) {
-            \Illuminate\Support\Facades\URL::forceScheme('https');
         if (str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceScheme('https');
         }
