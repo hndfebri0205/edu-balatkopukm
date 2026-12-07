@@ -8,9 +8,12 @@ use App\Models\KelasEnrollment;
 use App\Models\Materi;
 use App\Models\Program;
 use App\Models\Quiz;
+use App\Models\QuizSubmission;
 use App\Models\Tugas;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
@@ -132,6 +135,13 @@ class PesertaLearningFlowTest extends TestCase
         ]);
     }
 
+    private function fakeScreenshot(string $filename = 'bukti.png'): UploadedFile
+    {
+        $pngBytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=');
+
+        return UploadedFile::fake()->createWithContent($filename, $pngBytes);
+    }
+
     #[Test]
     public function learning_sections_unlock_in_order(): void
     {
@@ -145,12 +155,28 @@ class PesertaLearningFlowTest extends TestCase
             ->assertOk()
             ->assertSee('Pretest');
 
+        // Without screenshot proof, pretest cannot be completed and materials remain locked
         $this->post(route('peserta.kelas.quiz.complete', [$this->kelas, $this->pretest]))
-            ->assertRedirect();
+            ->assertSessionHasErrors('file');
+        $this->get(route('peserta.kelas.materi.view', [$this->kelas, $this->materi]))
+            ->assertForbidden();
+
+        // With screenshot proof, pretest completes and unlocks materials
+        $pretestProof = $this->fakeScreenshot('bukti-pretest.png');
+        $this->post(route('peserta.kelas.quiz.complete', [$this->kelas, $this->pretest]), [
+            'quiz_id' => $this->pretest->id,
+            'file' => $pretestProof,
+        ])->assertRedirect(route('peserta.kelas.show', $this->kelas));
+
+        $pretestSubmission = QuizSubmission::where('quiz_id', $this->pretest->id)
+            ->where('peserta_id', $this->peserta->id)
+            ->firstOrFail();
+        Storage::disk('public')->assertExists($pretestSubmission->file);
 
         $this->get(route('peserta.kelas.show', $this->kelas))
             ->assertOk()
-            ->assertSee('Pembelajaran Mandiri');
+            ->assertSee('Pembelajaran Mandiri')
+            ->assertSee('Bukti Terunggah');
 
         $this->get(route('peserta.kelas.materi.view', [$this->kelas, $this->materi]))
             ->assertRedirect();
@@ -162,8 +188,20 @@ class PesertaLearningFlowTest extends TestCase
         $this->get(route('peserta.kelas.materi.view', [$this->kelas, $this->discussion]))
             ->assertRedirect();
 
+        // Without screenshot proof, posttest cannot be completed
         $this->post(route('peserta.kelas.quiz.complete', [$this->kelas, $this->posttest]))
-            ->assertRedirect();
+            ->assertSessionHasErrors('file');
+
+        $posttestProof = $this->fakeScreenshot('bukti-posttest.png');
+        $this->post(route('peserta.kelas.quiz.complete', [$this->kelas, $this->posttest]), [
+            'quiz_id' => $this->posttest->id,
+            'file' => $posttestProof,
+        ])->assertRedirect(route('peserta.kelas.show', $this->kelas));
+
+        $posttestSubmission = QuizSubmission::where('quiz_id', $this->posttest->id)
+            ->where('peserta_id', $this->peserta->id)
+            ->firstOrFail();
+        Storage::disk('public')->assertExists($posttestSubmission->file);
 
         $this->get(route('peserta.kelas.show', $this->kelas))
             ->assertOk()
@@ -181,17 +219,20 @@ class PesertaLearningFlowTest extends TestCase
     }
 
     #[Test]
-    public function quiz_page_uses_a_card_layout_and_exposes_access_link(): void
+    public function pretest_and_posttest_render_inline_on_kelas_page_and_old_quiz_route_is_removed(): void
     {
+        $this->assertFalse(Route::has('peserta.kelas.quiz.index'));
+        $this->assertFileDoesNotExist(resource_path('views/peserta/quiz/index.blade.php'));
+
         $program = Program::create([
             'nama' => 'Program Quiz Detail',
-            'deskripsi' => 'Program untuk tampilan detail quiz',
+            'deskripsi' => 'Program untuk tampilan detail quiz inline',
         ]);
 
         $kelas = Kelas::create([
             'program_id' => $program->id,
             'nama' => 'Kelas Quiz Detail',
-            'deskripsi' => 'Kelas untuk pengujian halaman quiz',
+            'deskripsi' => 'Kelas untuk pengujian tampilan inline pretest dan posttest',
             'mentor_id' => $this->mentor->id,
             'mulai' => now()->subDay(),
             'selesai' => now()->addDay(),
@@ -201,8 +242,8 @@ class PesertaLearningFlowTest extends TestCase
             'learning_flow' => [
                 'attendance' => false,
                 'pretest' => true,
-                'materials' => true,
-                'discussion' => true,
+                'materials' => false,
+                'discussion' => false,
                 'posttest' => true,
                 'evaluation' => true,
             ],
@@ -215,11 +256,12 @@ class PesertaLearningFlowTest extends TestCase
             'status' => 'aktif',
         ]);
 
-        $quiz = Quiz::create([
+        $pretest = Quiz::create([
             'kelas_id' => $kelas->id,
             'judul' => 'Quiz Pemahaman Dasar',
-            'deskripsi' => 'Gunakan halaman ini untuk membuka quiz.',
+            'deskripsi' => 'Kerjakan form lalu unggah screenshot hasil Anda.',
             'tipe' => 'pretest',
+            'url' => 'https://forms.gle/contoh-pretest',
             'waktu_pengerjaan' => 25,
             'nilai_maksimal' => 100,
             'random_soal' => true,
@@ -227,21 +269,35 @@ class PesertaLearningFlowTest extends TestCase
             'status' => 'aktif',
         ]);
 
-        $quiz->questions()->create([
-            'pertanyaan' => 'Apa itu quiz?',
-            'tipe' => 'pilgan',
-            'urutan' => 1,
+        $posttest = Quiz::create([
+            'kelas_id' => $kelas->id,
+            'judul' => 'Post Test Evaluasi Akhir',
+            'deskripsi' => 'Unggah bukti pengerjaan post test.',
+            'tipe' => 'posttest',
+            'url' => 'https://forms.gle/contoh-posttest',
+            'waktu_pengerjaan' => 30,
+            'nilai_maksimal' => 100,
+            'random_soal' => false,
+            'auto_grade' => true,
+            'status' => 'aktif',
         ]);
 
         $this->actingAs($this->peserta);
 
-        $this->get(route('peserta.kelas.quiz.index', [$kelas, $quiz]))
+        $this->get('/peserta/kelas/'.$kelas->id.'/quiz/'.$pretest->id)
+            ->assertNotFound();
+
+        $this->get(route('peserta.kelas.show', $kelas))
             ->assertOk()
-            ->assertSee('Ruang Quiz')
             ->assertSee('Quiz Pemahaman Dasar')
-            ->assertSee('Akses Quiz')
-            ->assertSee('Durasi pengerjaan')
-            ->assertSee('Jumlah soal');
+            ->assertSee('Kerjakan form lalu unggah screenshot hasil Anda.')
+            ->assertSee('https://forms.gle/contoh-pretest', false)
+            ->assertSee('Unggah Bukti Screenshot Pengerjaan Pretest')
+            ->assertSee(route('peserta.kelas.quiz.complete', [$kelas, $pretest]), false)
+            ->assertSee('Post Test Evaluasi Akhir')
+            ->assertSee('https://forms.gle/contoh-posttest', false)
+            ->assertSee('Unggah Bukti Screenshot Pengerjaan Post Test')
+            ->assertSee(route('peserta.kelas.quiz.complete', [$kelas, $posttest]), false);
     }
 
     #[Test]
@@ -330,11 +386,11 @@ class PesertaLearningFlowTest extends TestCase
             ->assertOk()
             ->assertSee('Tidak ada evaluasi.');
 
-        $this->get(route('peserta.kelas.diskusi.index', [$kelas, $discussion]))
+        $this->get(route('peserta.kelas.show', $kelas))
             ->assertOk()
-            ->assertSee('Ruang Diskusi')
             ->assertSee('Alternatif')
-            ->assertSee('Sudah dibuka');
+            ->assertSee('Isi diskusi alternatif')
+            ->assertSee('Balas');
 
         $this->post(route('peserta.kelas.evaluasi.submit', $kelas))
             ->assertRedirect();
@@ -353,11 +409,199 @@ class PesertaLearningFlowTest extends TestCase
             'absensi_id' => $this->absensi->id,
         ]);
 
-        $this->post(route('peserta.kelas.quiz.complete', [$this->kelas, $this->pretest]));
+        $this->post(route('peserta.kelas.quiz.complete', [$this->kelas, $this->pretest]), [
+            'file' => $this->fakeScreenshot('pretest.png'),
+        ]);
         $this->get(route('peserta.kelas.materi.view', [$this->kelas, $this->materi]));
-        $this->post(route('peserta.kelas.quiz.complete', [$this->kelas, $this->posttest]));
+        $this->get(route('peserta.kelas.materi.view', [$this->kelas, $this->discussion]));
+        $this->post(route('peserta.kelas.quiz.complete', [$this->kelas, $this->posttest]), [
+            'file' => $this->fakeScreenshot('posttest.png'),
+        ]);
 
         $this->get(route('peserta.kelas.tugas.show', [$this->kelas, $this->tugas]))
             ->assertStatus(403);
+    }
+
+    #[Test]
+    public function quiz_proof_upload_validates_files_replaces_old_proof_and_respects_authorization(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'email_verified_at' => now()]);
+        $otherPeserta = User::factory()->create(['role' => 'peserta', 'email_verified_at' => now()]);
+
+        $otherProgram = Program::create([
+            'nama' => 'Program Lain',
+            'deskripsi' => 'Program pembanding',
+        ]);
+        $otherKelas = Kelas::create([
+            'program_id' => $otherProgram->id,
+            'nama' => 'Kelas Lain',
+            'deskripsi' => 'Kelas pembanding',
+            'mentor_id' => $this->mentor->id,
+            'kapasitas' => 20,
+            'peserta_terdaftar' => 0,
+            'status' => 'aktif',
+        ]);
+        $otherQuiz = Quiz::create([
+            'kelas_id' => $otherKelas->id,
+            'judul' => 'Quiz Kelas Lain',
+            'tipe' => 'pretest',
+            'status' => 'aktif',
+        ]);
+
+        // 1. Locked pretest rejects upload with 403 and stores nothing
+        $this->actingAs($this->peserta);
+        $this->post(route('peserta.kelas.quiz.complete', [$this->kelas, $this->pretest]), [
+            'quiz_id' => $this->pretest->id,
+            'file' => $this->fakeScreenshot('locked.png'),
+        ])->assertForbidden();
+        $this->assertDatabaseCount('quiz_submissions', 0);
+
+        // 2. Non-enrolled peserta receives 403
+        $this->actingAs($otherPeserta);
+        $this->post(route('peserta.kelas.quiz.complete', [$this->kelas, $this->pretest]), [
+            'file' => $this->fakeScreenshot('outsider.png'),
+        ])->assertForbidden();
+
+        // 3. Complete attendance so pretest unlocks
+        $this->actingAs($this->peserta);
+        $this->post(route('peserta.absensi.store'), [
+            'absensi_id' => $this->absensi->id,
+        ])->assertRedirect();
+
+        // 4. Cross-class quiz returns 404
+        $this->post(route('peserta.kelas.quiz.complete', [$this->kelas, $otherQuiz]), [
+            'file' => $this->fakeScreenshot('cross.png'),
+        ])->assertNotFound();
+
+        // 5. Invalid MIME type & oversized file rejected
+        $this->post(route('peserta.kelas.quiz.complete', [$this->kelas, $this->pretest]), [
+            'quiz_id' => $this->pretest->id,
+            'file' => UploadedFile::fake()->create('script.txt', 10, 'text/plain'),
+        ])->assertSessionHasErrors('file');
+
+        $this->post(route('peserta.kelas.quiz.complete', [$this->kelas, $this->pretest]), [
+            'quiz_id' => $this->pretest->id,
+            'file' => UploadedFile::fake()->create('huge.png', 10241, 'image/png'),
+        ])->assertSessionHasErrors('file');
+
+        // 6. Valid upload succeeds, then replacing deletes old file
+        $this->post(route('peserta.kelas.quiz.complete', [$this->kelas, $this->pretest]), [
+            'quiz_id' => $this->pretest->id,
+            'file' => $this->fakeScreenshot('bukti-v1.png'),
+        ])->assertRedirect(route('peserta.kelas.show', $this->kelas));
+
+        $submission = QuizSubmission::where('quiz_id', $this->pretest->id)
+            ->where('peserta_id', $this->peserta->id)
+            ->firstOrFail();
+        $oldPath = $submission->file;
+        Storage::disk('public')->assertExists($oldPath);
+
+        $this->post(route('peserta.kelas.quiz.complete', [$this->kelas, $this->pretest]), [
+            'quiz_id' => $this->pretest->id,
+            'file' => UploadedFile::fake()->create('bukti-v2.pdf', 150, 'application/pdf'),
+        ])->assertRedirect(route('peserta.kelas.show', $this->kelas));
+
+        $submission->refresh();
+        $this->assertNotSame($oldPath, $submission->file);
+        Storage::disk('public')->assertMissing($oldPath);
+        Storage::disk('public')->assertExists($submission->file);
+
+        // 7. Mentor and Admin see the submitted proof on their class views
+        $this->actingAs($this->mentor)
+            ->get(route('mentor.kelas.show', $this->kelas))
+            ->assertOk()
+            ->assertSee('Bukti Pengerjaan Peserta (1)')
+            ->assertSee($this->peserta->name);
+
+        $this->actingAs($admin)
+            ->get(route('admin.kelas.show', $this->kelas))
+            ->assertOk()
+            ->assertSee('Bukti Pengerjaan Peserta (1)')
+            ->assertSee($this->peserta->name);
+
+        // 8. Deleting quiz removes stored proof file
+        $currentPath = $submission->file;
+        $this->actingAs($this->mentor)
+            ->delete(route('mentor.kelas.quiz.destroy', [$this->kelas, $this->pretest]))
+            ->assertRedirect();
+
+        Storage::disk('public')->assertMissing($currentPath);
+        $this->assertDatabaseMissing('quiz_submissions', ['id' => $submission->id]);
+    }
+
+    #[Test]
+    public function multiple_pretests_require_all_proofs_before_unlocking_materials_and_pdf_missing_files_render_safely(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin', 'email_verified_at' => now()]);
+
+        $secondPretest = Quiz::create([
+            'kelas_id' => $this->kelas->id,
+            'judul' => 'Pretest Lanjutan',
+            'deskripsi' => 'Kerjakan form di https://forms.gle/pretest-dua.',
+            'tipe' => 'pretest',
+            'waktu_pengerjaan' => 20,
+            'nilai_maksimal' => 100,
+            'status' => 'aktif',
+        ]);
+
+        // Extracted URL trims trailing period cleanly
+        $this->assertSame('https://forms.gle/pretest-dua', $secondPretest->quiz_url);
+
+        $this->actingAs($this->peserta);
+        $this->post(route('peserta.absensi.store'), [
+            'absensi_id' => $this->absensi->id,
+        ])->assertRedirect();
+
+        // Upload proof for first pretest only -> materials still locked, second pretest does NOT show Selesai
+        $this->post(route('peserta.kelas.quiz.complete', [$this->kelas, $this->pretest]), [
+            'quiz_id' => $this->pretest->id,
+            'file' => UploadedFile::fake()->create('pretest-1.pdf', 120, 'application/pdf'),
+        ])->assertRedirect(route('peserta.kelas.show', $this->kelas));
+
+        $this->get(route('peserta.kelas.materi.view', [$this->kelas, $this->materi]))
+            ->assertForbidden();
+
+        $this->get(route('peserta.kelas.show', $this->kelas))
+            ->assertOk()
+            ->assertSee('Bukti Terunggah')
+            ->assertSee('Kirim Bukti &amp; Selesaikan Pretest', false);
+
+        // Mentor sees PDF metadata in quiz-proof-list
+        $this->actingAs($this->mentor)
+            ->get(route('mentor.kelas.show', $this->kelas))
+            ->assertOk()
+            ->assertSee('Bukti Pengerjaan Peserta (1)')
+            ->assertSee('PDF');
+
+        // Delete the stored PDF manually to verify missing-file fallback on mentor & peserta views
+        $submission = QuizSubmission::where('quiz_id', $this->pretest->id)->firstOrFail();
+        Storage::disk('public')->delete($submission->file);
+
+        $this->actingAs($this->mentor)
+            ->get(route('mentor.kelas.show', $this->kelas))
+            ->assertOk()
+            ->assertSee('Berkas bukti tidak ditemukan di penyimpanan server.');
+
+        // Upload proof for second pretest -> now all pretests submitted and materials unlock
+        $this->actingAs($this->peserta)
+            ->post(route('peserta.kelas.quiz.complete', [$this->kelas, $secondPretest]), [
+                'quiz_id' => $secondPretest->id,
+                'file' => $this->fakeScreenshot('pretest-2.png'),
+            ])->assertRedirect(route('peserta.kelas.show', $this->kelas));
+
+        $this->get(route('peserta.kelas.materi.view', [$this->kelas, $this->materi]))
+            ->assertRedirect();
+
+        // Admin deleting the entire class cleans up quiz submission files
+        $secondSubmission = QuizSubmission::where('quiz_id', $secondPretest->id)->firstOrFail();
+        $secondPath = $secondSubmission->file;
+        Storage::disk('public')->assertExists($secondPath);
+
+        $this->actingAs($admin)
+            ->delete(route('admin.kelas.destroy', $this->kelas))
+            ->assertRedirect(route('admin.kelas.index'));
+
+        Storage::disk('public')->assertMissing($secondPath);
+        $this->assertDatabaseMissing('quiz_submissions', ['id' => $secondSubmission->id]);
     }
 }

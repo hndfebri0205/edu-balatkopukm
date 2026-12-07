@@ -20,13 +20,13 @@ class StoreMateriRequest extends FormRequest
             'pertemuan' => ['required', 'integer', 'min:1'],
             'tipe' => ['required', 'in:pdf,ppt,video,link,artikel'],
             'file' => [
-                Rule::requiredIf(fn (): bool => in_array($this->input('tipe'), ['pdf', 'ppt', 'video'], true)),
+                Rule::requiredIf(fn (): bool => in_array($this->input('tipe'), ['pdf', 'ppt', 'video'], true) && ! $this->filled('url')),
                 'nullable',
                 'file',
-                'mimes:pdf,ppt,pptx,mp4,mov,avi,wmv,mkv',
+                'mimes:pdf,doc,docx,ppt,pptx,xls,xlsx,zip,rar,png,jpg,jpeg,gif,webp,txt,csv,md,json,mp4,webm,ogg,mov,avi,wmv,mkv',
                 'max:51200',
             ],
-            'url' => ['nullable', 'url', 'max:255'],
+            'url' => ['nullable', 'url:http,https', 'max:500'],
         ];
     }
 }

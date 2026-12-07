@@ -10,10 +10,13 @@ use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\TaskController as AdminTaskController;
 use App\Http\Controllers\Admin\TestimonialController as AdminTestimonialController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
+use App\Http\Controllers\AnnouncementFileController;
+use App\Http\Controllers\DiskusiController;
 use App\Http\Controllers\Mentor\AbsensiController as MentorAbsensiController;
 use App\Http\Controllers\Mentor\AnnouncementController as MentorAnnouncementController;
 use App\Http\Controllers\Mentor\DashboardController as MentorDashboardController;
 use App\Http\Controllers\Mentor\KelasController as MentorKelasController;
+use App\Http\Controllers\Mentor\MonitoringController as MentorMonitoringController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\Peserta\AbsensiController as PesertaAbsensiController;
 use App\Http\Controllers\Peserta\AnnouncementController as PesertaAnnouncementController;
@@ -45,6 +48,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/admin/dashboard', AdminDashboardController::class)->name('admin.dashboard')->middleware('role:admin');
     Route::get('/mentor/dashboard', MentorDashboardController::class)->name('mentor.dashboard')->middleware('role:mentor');
     Route::get('/peserta/dashboard', PesertaDashboardController::class)->name('peserta.dashboard')->middleware('role:peserta');
+
+    Route::get('/pengumuman/{announcement}/file', [AnnouncementFileController::class, 'show'])->name('pengumuman.file.show');
+    Route::get('/pengumuman/{announcement}/download', [AnnouncementFileController::class, 'download'])->name('pengumuman.file.download');
+
+    // Forum Diskusi Komentar (Admin, Mentor, Peserta)
+    Route::post('kelas/{kelas}/diskusi/{materi}/komentar', [DiskusiController::class, 'storeKomentar'])->name('diskusi.komentar.store');
+    Route::put('kelas/{kelas}/diskusi/{materi}/komentar/{komentar}', [DiskusiController::class, 'updateKomentar'])->name('diskusi.komentar.update');
+    Route::delete('kelas/{kelas}/diskusi/{materi}/komentar/{komentar}', [DiskusiController::class, 'destroyKomentar'])->name('diskusi.komentar.destroy');
 
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('akun', [AdminUserController::class, 'index'])->name('akun.index');
@@ -170,6 +181,10 @@ Route::middleware(['auth', 'verified', 'role:mentor'])->prefix('mentor')->name('
     Route::post('pengumuman', [MentorAnnouncementController::class, 'store'])->name('pengumuman.store');
     Route::put('pengumuman/{announcement}', [MentorAnnouncementController::class, 'update'])->name('pengumuman.update');
     Route::delete('pengumuman/{announcement}', [MentorAnnouncementController::class, 'destroy'])->name('pengumuman.destroy');
+
+    // Monitoring Progress routes for Mentor
+    Route::get('monitoring', [MentorMonitoringController::class, 'index'])->name('monitoring.index');
+    Route::get('monitoring/{kelas}', [MentorMonitoringController::class, 'show'])->name('monitoring.show');
 });
 
 // Peserta routes
@@ -191,8 +206,6 @@ Route::middleware(['auth', 'verified', 'role:peserta'])->prefix('peserta')->name
     Route::post('testimonial', [PesertaTestimonialController::class, 'store'])->name('testimonial.store');
     Route::get('pengumuman', [PesertaAnnouncementController::class, 'index'])->name('pengumuman.index');
     Route::post('kelas/presensi', [PesertaDashboardController::class, 'confirmAttendance'])->name('kelas.presensi');
-    Route::get('kelas/{kelas}/diskusi/{materi}', [PesertaDashboardController::class, 'indexDiskusi'])->name('kelas.diskusi.index');
-    Route::get('kelas/{kelas}/quiz/{quiz}', [PesertaDashboardController::class, 'indexQuiz'])->name('kelas.quiz.index');
     Route::get('kelas/{kelas}/evaluasi/{materi?}', [PesertaDashboardController::class, 'indexEvaluation'])->name('kelas.evaluasi.index');
     // New attendance routes
     Route::get('absensi', [PesertaAbsensiController::class, 'index'])->name('absensi.index');

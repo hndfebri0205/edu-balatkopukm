@@ -27,7 +27,7 @@ class AbsensiController extends Controller
             ->get();
 
         $attendanceSessions = Absensi::whereIn('kelas_id', $myClasses->pluck('id'))
-            ->with(['kelas', 'details'])
+            ->with(['kelas', 'details', 'creator'])
             ->latest('mulai')
             ->paginate(15);
 
@@ -58,7 +58,9 @@ class AbsensiController extends Controller
     public function store(StoreAbsensiRequest $request): RedirectResponse
     {
         DB::transaction(function () use ($request): void {
-            $absensi = Absensi::create($request->validated());
+            $data = $request->validated();
+            $data['created_by'] = auth()->id();
+            $absensi = Absensi::create($data);
 
             // Create attendance detail records for all enrolled students
             $enrolled = KelasEnrollment::where('kelas_id', $request->kelas_id)

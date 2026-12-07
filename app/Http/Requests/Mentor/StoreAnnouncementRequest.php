@@ -17,6 +17,7 @@ class StoreAnnouncementRequest extends FormRequest
             'judul' => ['required', 'string', 'max:255'],
             'isi' => ['required', 'string'],
             'target' => ['required', 'in:all,admin,mentor,peserta'],
+            'image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf,doc,docx,xls,xlsx,ppt,pptx,txt,zip', 'max:15360'],
         ];
     }
 }

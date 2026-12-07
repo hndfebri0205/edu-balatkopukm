@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,6 +16,7 @@ class Absensi extends Model
 
     protected $fillable = [
         'kelas_id',
+        'created_by',
         'pertemuan',
         'deskripsi',
         'mulai',
@@ -33,6 +35,11 @@ class Absensi extends Model
         return $this->belongsTo(Kelas::class);
     }
 
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
     public function details(): HasMany
     {
         return $this->hasMany(AbsensiDetail::class);
@@ -47,10 +54,42 @@ class Absensi extends Model
     }
 
     /**
+     * Check whether the configured deadline time has passed.
+     */
+    public function hasPassedDeadline(?CarbonInterface $at = null): bool
+    {
+        if (! $this->deadline) {
+            return false;
+        }
+
+        $at ??= now();
+
+        if (! $this->selesai) {
+            return $at->format('H:i:s') > $this->deadline;
+        }
+
+        $deadlineAt = $this->selesai->copy()->setTimeFromTimeString((string) $this->deadline);
+
+        if ($this->mulai && $deadlineAt->gt($this->selesai)) {
+            $mulaiDeadline = $this->mulai->copy()->setTimeFromTimeString((string) $this->deadline);
+
+            if ($mulaiDeadline->gte($this->mulai) && $mulaiDeadline->lte($this->selesai)) {
+                $deadlineAt = $mulaiDeadline;
+            }
+        }
+
+        return $at->gt($deadlineAt);
+    }
+
+    /**
      * Check if attendance window is still open
      */
     public function isOpen(): bool
     {
+        if ($this->status && $this->status !== 'aktif') {
+            return false;
+        }
+
         $now = now();
 
         // Check if current time is within mulai and selesai window
@@ -60,12 +99,8 @@ class Absensi extends Model
             }
         }
 
-        // Check if current time has passed the deadline time
-        if ($this->deadline) {
-            $currentTime = $now->format('H:i:s');
-            if ($currentTime > $this->deadline) {
-                return false;
-            }
+        if ($this->hasPassedDeadline($now)) {
+            return false;
         }
 
         return true;

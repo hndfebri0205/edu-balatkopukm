@@ -11,6 +11,13 @@ class StoreMaterialRequest extends FormRequest
         return auth()->check() && auth()->user()->role === 'admin';
     }
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->input('tipe') === 'dokumen') {
+            $this->merge(['tipe' => 'pdf']);
+        }
+    }
+
     public function rules(): array
     {
         return [
@@ -18,9 +25,9 @@ class StoreMaterialRequest extends FormRequest
             'judul' => ['required', 'string', 'max:255'],
             'isi' => ['nullable', 'string'],
             'pertemuan' => ['nullable', 'integer', 'min:1'],
-            'tipe' => ['required', 'in:video,dokumen,link'],
-            'file' => ['nullable', 'file', 'max:51200'],
-            'url' => ['nullable', 'url'],
+            'tipe' => ['required', 'in:pdf,ppt,video,link,artikel'],
+            'file' => ['nullable', 'file', 'mimes:pdf,doc,docx,ppt,pptx,xls,xlsx,zip,rar,png,jpg,jpeg,gif,webp,txt,csv,md,json,mp4,webm,ogg,mov,avi,wmv,mkv', 'max:51200'],
+            'url' => ['nullable', 'url:http,https', 'max:500'],
             'urutan' => ['nullable', 'integer'],
         ];
     }

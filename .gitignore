@@ -22,3 +22,35 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+# Multi-Editor AI Agent Skills
+.agents/
+.augment/
+.claude/
+.codebuddy/
+.codewhale/
+.continue/
+.cursor/
+.factory/
+.gemini/
+.kilocode/
+.kiro/
+.opencode/
+.qoder/
+.roo/
+.trae/
+.warp/
+.windsurf/
+
+# AI Prompt Guidelines
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+CURSOR.md
+.cursorrules
+.windsurfrules
+.clinerules
+
+# GitHub Copilot Prompts & Instructions
+.github/prompts/
+.github/instructions/
+.github/copilot-instructions.md

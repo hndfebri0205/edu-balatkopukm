@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "antislop-ui": {
+      "source": "miqdadbadjuber/anti-slop",
+      "sourceType": "github",
+      "skillPath": "skills/antislop-ui/SKILL.md",
+      "computedHash": "620f780825c9cf6d3a2952619354e9fe1d67b54540c1b6c5297b96c1457b9b1a"
+    }
+  }
+}

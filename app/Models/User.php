@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -79,6 +80,12 @@ class User extends Authenticatable // implements MustVerifyEmail
         return $this->hasMany(Announcement::class, 'created_by');
     }
 
+    public function readAnnouncements(): BelongsToMany
+    {
+        return $this->belongsToMany(Announcement::class, 'announcement_reads')
+            ->withPivot('read_at');
+    }
+
     public function testimonials(): HasMany
     {
         return $this->hasMany(Testimonial::class);
@@ -102,6 +109,11 @@ class User extends Authenticatable // implements MustVerifyEmail
     public function materialAccessLogs(): HasMany
     {
         return $this->hasMany(MaterialAccessLog::class, 'peserta_id');
+    }
+
+    public function diskusiKomentars(): HasMany
+    {
+        return $this->hasMany(DiskusiKomentar::class);
     }
 
     public function isAdmin(): bool

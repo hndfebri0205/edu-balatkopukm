@@ -76,10 +76,7 @@ class StoreAbsensiDetailRequest extends FormRequest
                     ->exists();
 
                 if (! $isUnlocked) {
-                    $now = now();
-                    $hasPassedDeadline = $absensi->deadline && $now->format('H:i:s') > $absensi->deadline;
-
-                    $message = $hasPassedDeadline
+                    $message = $absensi->hasPassedDeadline()
                         ? 'Jendela presensi telah ditutup. Silakan hubungi admin atau mentor agar presensi dibuka khusus untuk Anda.'
                         : 'Jendela presensi belum dibuka atau sudah ditutup.';
 

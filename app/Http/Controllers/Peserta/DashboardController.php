@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Peserta;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Peserta\StoreQuizSubmissionRequest;
 use App\Http\Requests\Peserta\StoreTugasSubmissionRequest;
 use App\Models\Absensi;
 use App\Models\Announcement;
@@ -10,6 +11,7 @@ use App\Models\Kelas;
 use App\Models\KelasEnrollment;
 use App\Models\Materi;
 use App\Models\Quiz;
+use App\Models\QuizSubmission;
 use App\Models\Tugas;
 use App\Models\TugasSubmission;
 use App\Services\MaterialAccessService;
@@ -22,6 +24,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DashboardController extends Controller
 {
@@ -194,9 +197,13 @@ class DashboardController extends Controller
         $kelas->load([
             'mentor',
             'program',
-            'materis' => fn ($query) => $query->latest()->with(['accessLogs' => fn ($accessLogQuery) => $accessLogQuery->where('peserta_id', Auth::id())]),
+            'materis' => fn ($query) => $query->latest()->with([
+                'creator',
+                'diskusiKomentars.user',
+                'accessLogs' => fn ($accessLogQuery) => $accessLogQuery->where('peserta_id', Auth::id()),
+            ]),
             'tugas' => fn ($query) => $query->latest()->with(['submissions' => fn ($submissionQuery) => $submissionQuery->where('peserta_id', Auth::id())->latest()]),
-            'quizzes' => fn ($query) => $query->latest(),
+            'quizzes' => fn ($query) => $query->latest()->with(['submissions' => fn ($submissionQuery) => $submissionQuery->where('peserta_id', Auth::id())->latest()]),
             'absensis' => fn ($query) => $query->latest('mulai')->with(['details' => fn ($detailQuery) => $detailQuery->where('peserta_id', Auth::id())]),
         ]);
 
@@ -325,13 +332,15 @@ class DashboardController extends Controller
         $materialAccessService->recordMaterialViewed(Auth::user(), $kelas, $materi);
 
         if ($materi->url) {
+            abort_unless(preg_match('#^https?://#i', $materi->url) === 1, 400, 'URL materi tidak valid.');
+
             return redirect()->away($materi->url);
         }
 
         return back()->with('status', 'Materi ditandai sudah dilihat.');
     }
 
-    public function downloadMaterial(Kelas $kelas, Materi $materi, MaterialAccessService $materialAccessService): RedirectResponse|BinaryFileResponse
+    public function downloadMaterial(Kelas $kelas, Materi $materi, MaterialAccessService $materialAccessService): RedirectResponse|BinaryFileResponse|StreamedResponse
     {
         $enrollment = KelasEnrollment::where('peserta_id', Auth::id())
             ->where('kelas_id', $kelas->id)
@@ -347,20 +356,26 @@ class DashboardController extends Controller
         $materialAccessService->recordMaterialDownloaded(Auth::user(), $kelas, $materi);
 
         if ($materi->file) {
-            return response()->download(
-                Storage::disk('public')->path($materi->file),
+            if (! Storage::disk('public')->exists($materi->file)) {
+                abort(404, 'File lampiran tidak ditemukan.');
+            }
+
+            return Storage::disk('public')->download(
+                $materi->file,
                 basename($materi->file),
             );
         }
 
         if ($materi->url) {
+            abort_unless(preg_match('#^https?://#i', $materi->url) === 1, 400, 'URL materi tidak valid.');
+
             return redirect()->away($materi->url);
         }
 
         return back()->with('error', 'Materi ini tidak memiliki file untuk diunduh.');
     }
 
-    public function completeQuiz(Kelas $kelas, Quiz $quiz, MaterialAccessService $materialAccessService): RedirectResponse
+    public function completeQuiz(StoreQuizSubmissionRequest $request, Kelas $kelas, Quiz $quiz, MaterialAccessService $materialAccessService): RedirectResponse
     {
         $enrollment = KelasEnrollment::where('peserta_id', Auth::id())
             ->where('kelas_id', $kelas->id)
@@ -370,19 +385,77 @@ class DashboardController extends Controller
             abort(403, 'Anda tidak terdaftar di kelas ini.');
         }
 
-        abort_unless($quiz->kelas_id === $kelas->id, 404);
+        abort_unless((int) $quiz->kelas_id === (int) $kelas->id, 404);
 
         if ($quiz->tipe === 'pretest') {
             abort_unless($materialAccessService->canAccessPretest(Auth::user(), $kelas), 403, 'Pretest belum terbuka.');
-            $materialAccessService->markPretestCompleted(Auth::user(), $kelas, $quiz);
-
-            return back()->with('status', 'Pretest ditandai selesai. Materi sekarang terbuka.');
+        } elseif ($quiz->tipe === 'posttest') {
+            abort_unless($materialAccessService->canAccessPosttest(Auth::user(), $kelas), 403, 'Post Test belum terbuka.');
+        } else {
+            abort(404);
         }
 
-        abort_unless($materialAccessService->canAccessPosttest(Auth::user(), $kelas), 403, 'Post Test belum terbuka.');
-        $materialAccessService->markPosttestCompleted(Auth::user(), $kelas, $quiz);
+        $existingSubmission = QuizSubmission::where('quiz_id', $quiz->id)
+            ->where('peserta_id', Auth::id())
+            ->first();
+        $oldFile = $existingSubmission?->file;
 
-        return back()->with('status', 'Post Test ditandai selesai. Evaluasi sekarang terbuka.');
+        $storedFile = $request->file('file')->store('quiz-submissions', 'public');
+
+        try {
+            QuizSubmission::updateOrCreate(
+                [
+                    'quiz_id' => $quiz->id,
+                    'peserta_id' => Auth::id(),
+                ],
+                [
+                    'file' => $storedFile,
+                    'submitted_at' => now(),
+                ]
+            );
+        } catch (\Throwable $e) {
+            Storage::disk('public')->delete($storedFile);
+
+            throw $e;
+        }
+
+        if ($oldFile && $oldFile !== $storedFile) {
+            Storage::disk('public')->delete($oldFile);
+        }
+
+        $quizzesOfTypeIds = Quiz::where('kelas_id', $kelas->id)
+            ->where('tipe', $quiz->tipe)
+            ->pluck('id');
+        $totalOfType = $quizzesOfTypeIds->count();
+        $submittedOfType = QuizSubmission::where('peserta_id', Auth::id())
+            ->whereIn('quiz_id', $quizzesOfTypeIds)
+            ->count();
+
+        if ($quiz->tipe === 'pretest') {
+            if ($submittedOfType >= $totalOfType) {
+                $materialAccessService->markPretestCompleted(Auth::user(), $kelas, $quiz);
+
+                return redirect()
+                    ->route('peserta.kelas.show', $kelas)
+                    ->with('status', 'Bukti pengerjaan Pretest berhasil diunggah. Materi sekarang terbuka.');
+            }
+
+            return redirect()
+                ->route('peserta.kelas.show', $kelas)
+                ->with('status', "Bukti pengerjaan Pretest berhasil diunggah ({$submittedOfType}/{$totalOfType}). Unggah bukti untuk semua pretest guna membuka materi.");
+        }
+
+        if ($submittedOfType >= $totalOfType) {
+            $materialAccessService->markPosttestCompleted(Auth::user(), $kelas, $quiz);
+
+            return redirect()
+                ->route('peserta.kelas.show', $kelas)
+                ->with('status', 'Bukti pengerjaan Post Test berhasil diunggah. Evaluasi sekarang terbuka.');
+        }
+
+        return redirect()
+            ->route('peserta.kelas.show', $kelas)
+            ->with('status', "Bukti pengerjaan Post Test berhasil diunggah ({$submittedOfType}/{$totalOfType}). Unggah bukti untuk semua post test guna membuka evaluasi.");
     }
 
     public function submitEvaluation(Kelas $kelas, MaterialAccessService $materialAccessService): RedirectResponse
@@ -469,67 +542,6 @@ class DashboardController extends Controller
         return back()->with('status', 'Berhasil bergabung ke kelas '.$kelas->nama.'.');
     }
 
-    public function indexDiskusi(Kelas $kelas, Materi $materi, MaterialAccessService $materialAccessService): View|RedirectResponse
-    {
-        $enrollment = KelasEnrollment::where('peserta_id', Auth::id())
-            ->where('kelas_id', $kelas->id)
-            ->first();
-
-        if (! $enrollment) {
-            abort(403, 'Anda tidak terdaftar di kelas ini.');
-        }
-
-        if ($materi->kelas_id !== $kelas->id) {
-            abort(404, 'Materi diskusi tidak ditemukan di kelas ini.');
-        }
-
-        $flowState = $materialAccessService->getFlowState(Auth::user(), $kelas);
-        if (! ($flowState['discussion_open'] ?? false)) {
-            return redirect()->route('peserta.kelas.show', $kelas)
-                ->with('error', 'Akses diskusi saat ini masih terkunci.');
-        }
-
-        $materialAccessService->recordMaterialViewed(Auth::user(), $kelas, $materi);
-
-        return view('peserta.diskusi.index', [
-            'kelas' => $kelas,
-            'diskusi' => $materi,
-            'flowState' => $flowState,
-        ]);
-    }
-
-    public function indexQuiz(Kelas $kelas, Quiz $quiz, MaterialAccessService $materialAccessService): View|RedirectResponse
-    {
-        $enrollment = KelasEnrollment::where('peserta_id', Auth::id())
-            ->where('kelas_id', $kelas->id)
-            ->first();
-
-        if (! $enrollment) {
-            abort(403, 'Anda tidak terdaftar di kelas ini.');
-        }
-
-        if ($quiz->kelas_id !== $kelas->id) {
-            abort(404, 'Quiz tidak ditemukan di kelas ini.');
-        }
-
-        $flowState = $materialAccessService->getFlowState(Auth::user(), $kelas);
-        if ($quiz->tipe === 'pretest' && ! ($flowState['pretest_open'] ?? false)) {
-            return redirect()->route('peserta.kelas.index', $kelas)
-                ->with('error', 'Akses pretest saat ini masih terkunci.');
-        }
-
-        if ($quiz->tipe === 'posttest' && ! ($flowState['posttest_open'] ?? false)) {
-            return redirect()->route('peserta.kelas.index', $kelas)
-                ->with('error', 'Akses post test saat ini masih terkunci.');
-        }
-
-        return view('peserta.quiz.index', [
-            'kelas' => $kelas,
-            'quiz' => $quiz,
-            'flowState' => $flowState,
-        ]);
-    }
-
     public function indexEvaluation(Kelas $kelas, MaterialAccessService $materialAccessService, ?Materi $materi = null): View|RedirectResponse
     {
         $enrollment = KelasEnrollment::where('peserta_id', Auth::id())
@@ -542,7 +554,7 @@ class DashboardController extends Controller
 
         $flowState = $materialAccessService->getFlowState(Auth::user(), $kelas);
         if (! ($flowState['evaluation_open'] ?? false)) {
-            return redirect()->route('peserta.kelas.index', $kelas)
+            return redirect()->route('peserta.kelas.show', $kelas)
                 ->with('error', 'Akses evaluasi saat ini masih terkunci.');
         }
 

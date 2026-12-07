@@ -1,146 +1,231 @@
 <x-layouts.app>
-    <div class="min-h-full bg-slate-100">
+    <div class="min-h-full bg-[#F0F5FF]">
         <div class="space-y-6 p-4 sm:p-6 lg:p-8">
-            <section class="relative overflow-hidden rounded-none border border-blue-900 bg-linear-to-r from-blue-950 via-blue-900 to-blue-800 px-6 py-8 text-white sm:px-8">
-                <div class="absolute -right-20 -top-20 h-52 w-52 rotate-12 rounded-none bg-white/10"></div>
-                <div class="absolute right-28 top-4 h-40 w-40 -rotate-12 rounded-none bg-white/5"></div>
-                <div class="absolute left-1/2 top-3 h-24 w-44 -translate-x-1/2 rotate-6 rounded-none bg-white/10"></div>
 
-                <div class="relative flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+            <!-- Playful Claymorphic Hero Banner -->
+            <section class="relative overflow-hidden rounded-3xl border-2 border-slate-900 bg-gradient-to-r from-blue-700 via-blue-600 to-sky-600 px-6 py-8 text-white shadow-[5px_5px_0px_0px_#0f172a] sm:px-8">
+                <div class="absolute -right-12 -top-12 h-44 w-44 rounded-full border-2 border-slate-900/30 bg-white/10 blur-xs"></div>
+                <div class="absolute right-36 bottom-2 h-28 w-28 rounded-3xl border-2 border-slate-900/20 bg-sky-300/20 rotate-12"></div>
+                <div class="absolute left-1/3 top-2 h-16 w-32 rounded-full bg-white/10 -rotate-6"></div>
+
+                <div class="relative flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
                     <div>
-                        <p class="text-sm font-semibold text-blue-200">Dashboard Admin</p>
-                        <h1 class="mt-1 text-3xl font-extrabold tracking-tight">Dashboard</h1>
-                        <p class="mt-2 max-w-2xl text-sm text-blue-100">
-                            Kendalikan akun, program, kelas, pengumuman, dan laporan dari satu tampilan yang lebih rapi.
+                        <div class="inline-flex items-center gap-2 rounded-full border-2 border-slate-900 bg-amber-300 px-3.5 py-1 text-xs font-black text-slate-950 shadow-[2px_2px_0px_0px_#0f172a] mb-3">
+                            <span class="h-2 w-2 rounded-full bg-amber-600 animate-pulse"></span>
+                            <span>Pusat Kendali Sistem</span>
+                        </div>
+                        <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-white drop-shadow-xs">
+                            Dashboard Admin
+                        </h1>
+                        <p class="mt-1.5 max-w-xl text-xs sm:text-sm font-medium text-blue-100">
+                            Kendalikan akun, kurikulum program, kelas, pengumuman, dan laporan dalam satu panel terpadu.
                         </p>
                     </div>
 
-                    <div class="grid w-full gap-3 text-right sm:w-auto sm:grid-cols-4">
-                        <div class="rounded-none bg-white/10 px-4 py-3 backdrop-blur-sm">
-                            <p class="text-xs uppercase tracking-[0.2em] text-blue-100">Akun</p>
-                            <p class="mt-1 text-2xl font-bold">{{ $totalUsers }}</p>
+                    <!-- 4 Stat Badges in Hero -->
+                    <div class="grid w-full gap-3 sm:w-auto sm:grid-cols-4">
+                        <div class="rounded-2xl border-2 border-slate-900 bg-sky-200 px-4 py-3 text-slate-900 shadow-[3px_3px_0px_0px_#0f172a] text-center sm:text-right">
+                            <p class="text-[10px] font-black uppercase tracking-wider text-slate-700">Akun</p>
+                            <p class="mt-0.5 text-2xl font-black text-slate-950 tabular-nums">{{ $totalUsers }}</p>
                         </div>
-                        <div class="rounded-none bg-white/10 px-4 py-3 backdrop-blur-sm">
-                            <p class="text-xs uppercase tracking-[0.2em] text-blue-100">Program</p>
-                            <p class="mt-1 text-2xl font-bold">{{ $totalPrograms }}</p>
+                        <div class="rounded-2xl border-2 border-slate-900 bg-emerald-200 px-4 py-3 text-slate-900 shadow-[3px_3px_0px_0px_#0f172a] text-center sm:text-right">
+                            <p class="text-[10px] font-black uppercase tracking-wider text-slate-700">Program</p>
+                            <p class="mt-0.5 text-2xl font-black text-slate-950 tabular-nums">{{ $totalPrograms }}</p>
                         </div>
-                        <div class="rounded-none bg-white/10 px-4 py-3 backdrop-blur-sm">
-                            <p class="text-xs uppercase tracking-[0.2em] text-blue-100">Kelas</p>
-                            <p class="mt-1 text-2xl font-bold">{{ $totalClasses }}</p>
+                        <div class="rounded-2xl border-2 border-slate-900 bg-blue-200 px-4 py-3 text-slate-900 shadow-[3px_3px_0px_0px_#0f172a] text-center sm:text-right">
+                            <p class="text-[10px] font-black uppercase tracking-wider text-slate-700">Kelas</p>
+                            <p class="mt-0.5 text-2xl font-black text-slate-950 tabular-nums">{{ $totalClasses }}</p>
                         </div>
-                        <div class="rounded-none bg-white/10 px-4 py-3 backdrop-blur-sm">
-                            <p class="text-xs uppercase tracking-[0.2em] text-blue-100">Pengumuman</p>
-                            <p class="mt-1 text-2xl font-bold">{{ $totalAnnouncements }}</p>
+                        <div class="rounded-2xl border-2 border-slate-900 bg-amber-200 px-4 py-3 text-slate-900 shadow-[3px_3px_0px_0px_#0f172a] text-center sm:text-right">
+                            <p class="text-[10px] font-black uppercase tracking-wider text-slate-700">Pengumuman</p>
+                            <p class="mt-0.5 text-2xl font-black text-slate-950 tabular-nums">{{ $totalAnnouncements }}</p>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <section class="grid gap-4 lg:grid-cols-4">
-                <article class="rounded-none border border-slate-200 bg-white p-5 shadow-sm">
-                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Admin</p>
-                    <p class="mt-2 text-3xl font-black tracking-tight text-slate-900">{{ $totalAdmins }}</p>
-                    <p class="mt-2 text-sm text-slate-500">Akun pengendali sistem</p>
+            <!-- 4 Metric Cards in Playful Claymorphic Style -->
+            <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <article class="rounded-3xl border-2 border-slate-900 bg-white p-5 shadow-[4px_4px_0px_0px_#0f172a] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs font-black uppercase tracking-wider text-slate-500">Admin</p>
+                        <span class="flex h-8 w-8 items-center justify-center rounded-xl border-2 border-slate-900 bg-amber-200 text-amber-900 shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                            <flux:icon name="shield-check" class="size-4" />
+                        </span>
+                    </div>
+                    <p class="mt-2 text-3xl font-black tracking-tight text-slate-950 tabular-nums">{{ $totalAdmins }}</p>
+                    <p class="mt-1.5 text-xs font-bold text-slate-500">Akun pengendali sistem</p>
                 </article>
 
-                <article class="rounded-none border border-slate-200 bg-white p-5 shadow-sm">
-                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Mentor</p>
-                    <p class="mt-2 text-3xl font-black tracking-tight text-slate-900">{{ $totalMentors }}</p>
-                    <p class="mt-2 text-sm text-slate-500">Pengelola pembelajaran</p>
+                <article class="rounded-3xl border-2 border-slate-900 bg-white p-5 shadow-[4px_4px_0px_0px_#0f172a] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs font-black uppercase tracking-wider text-slate-500">Mentor</p>
+                        <span class="flex h-8 w-8 items-center justify-center rounded-xl border-2 border-slate-900 bg-indigo-200 text-indigo-900 shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                            <flux:icon name="user" class="size-4" />
+                        </span>
+                    </div>
+                    <p class="mt-2 text-3xl font-black tracking-tight text-slate-950 tabular-nums">{{ $totalMentors }}</p>
+                    <p class="mt-1.5 text-xs font-bold text-slate-500">Pengelola pembelajaran</p>
                 </article>
 
-                <article class="rounded-none border border-slate-200 bg-white p-5 shadow-sm">
-                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Peserta</p>
-                    <p class="mt-2 text-3xl font-black tracking-tight text-slate-900">{{ $totalPeserta }}</p>
-                    <p class="mt-2 text-sm text-slate-500">Pengguna pembelajaran aktif</p>
+                <article class="rounded-3xl border-2 border-slate-900 bg-white p-5 shadow-[4px_4px_0px_0px_#0f172a] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs font-black uppercase tracking-wider text-slate-500">Peserta</p>
+                        <span class="flex h-8 w-8 items-center justify-center rounded-xl border-2 border-slate-900 bg-emerald-200 text-emerald-900 shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                            <flux:icon name="users" class="size-4" />
+                        </span>
+                    </div>
+                    <p class="mt-2 text-3xl font-black tracking-tight text-slate-950 tabular-nums">{{ $totalPeserta }}</p>
+                    <p class="mt-1.5 text-xs font-bold text-slate-500">Pengguna pembelajaran aktif</p>
                 </article>
 
-                <article class="rounded-none border border-slate-200 bg-white p-5 shadow-sm">
-                    <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Kelas Aktif</p>
-                    <p class="mt-2 text-3xl font-black tracking-tight text-slate-900">{{ $activeClasses }}</p>
-                    <p class="mt-2 text-sm text-slate-500">Sedang berjalan saat ini</p>
+                <article class="rounded-3xl border-2 border-slate-900 bg-white p-5 shadow-[4px_4px_0px_0px_#0f172a] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs font-black uppercase tracking-wider text-slate-500">Kelas Aktif</p>
+                        <span class="flex h-8 w-8 items-center justify-center rounded-xl border-2 border-slate-900 bg-sky-200 text-sky-900 shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                            <flux:icon name="academic-cap" class="size-4" />
+                        </span>
+                    </div>
+                    <p class="mt-2 text-3xl font-black tracking-tight text-slate-950 tabular-nums">{{ $activeClasses }}</p>
+                    <p class="mt-1.5 text-xs font-bold text-slate-500">Sedang berjalan saat ini</p>
                 </article>
             </section>
 
-            <section>
-                <div class="mb-3 flex items-center justify-between">
-                    <h2 class="text-2xl font-semibold text-slate-800">Akses Cepat Admin</h2>
-                </div>
+            <!-- Akses Cepat Admin (6 Icons Grid) -->
+            <div>
+                <h2 class="text-xl sm:text-2xl font-black text-slate-900 mb-3 flex items-center gap-2">
+                    <span class="h-3 w-3 rounded-full bg-blue-600 inline-block"></span>
+                    <span>Akses Cepat Admin</span>
+                </h2>
+                <div class="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
+                    <a href="{{ route('admin.akun.index') }}" class="group flex flex-col items-center text-center gap-2 rounded-2xl border-2 border-slate-900 bg-white p-4 font-bold text-slate-800 shadow-[3px_3px_0px_0px_#0f172a] hover:bg-sky-100 hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[5px_5px_0px_0px_#0f172a] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all">
+                        <span class="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-slate-900 bg-sky-300 text-slate-950 shadow-[2px_2px_0px_0px_#0f172a] group-hover:scale-105 transition-transform">
+                            <flux:icon name="users" class="size-5" />
+                        </span>
+                        <span class="text-xs font-black">Kelola Pengguna</span>
+                    </a>
 
-                <div class="grid gap-4 lg:grid-cols-6">
-                    <a href="{{ route('admin.akun.index') }}" class="flex items-center rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-blue-50">
-                        <flux:icon name="users" class="mr-2 size-4 text-blue-600" />
-                        Kelola Pengguna
+                    <a href="{{ route('admin.kelas.index') }}" class="group flex flex-col items-center text-center gap-2 rounded-2xl border-2 border-slate-900 bg-white p-4 font-bold text-slate-800 shadow-[3px_3px_0px_0px_#0f172a] hover:bg-indigo-100 hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[5px_5px_0px_0px_#0f172a] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all">
+                        <span class="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-slate-900 bg-indigo-300 text-slate-950 shadow-[2px_2px_0px_0px_#0f172a] group-hover:scale-105 transition-transform">
+                            <flux:icon name="academic-cap" class="size-5" />
+                        </span>
+                        <span class="text-xs font-black">Kelola Kelas</span>
                     </a>
-                    <a href="{{ route('admin.kelas.index') }}" class="flex items-center rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-blue-50">
-                        <flux:icon name="academic-cap" class="mr-2 size-4 text-indigo-600" />
-                        Kelola Kelas
+
+                    <a href="{{ route('admin.program.index') }}" class="group flex flex-col items-center text-center gap-2 rounded-2xl border-2 border-slate-900 bg-white p-4 font-bold text-slate-800 shadow-[3px_3px_0px_0px_#0f172a] hover:bg-emerald-100 hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[5px_5px_0px_0px_#0f172a] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all">
+                        <span class="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-slate-900 bg-emerald-300 text-slate-950 shadow-[2px_2px_0px_0px_#0f172a] group-hover:scale-105 transition-transform">
+                            <flux:icon name="book-open" class="size-5" />
+                        </span>
+                        <span class="text-xs font-black">Kelola Program</span>
                     </a>
-                    <a href="{{ route('admin.program.index') }}" class="flex items-center rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-blue-50">
-                        <flux:icon name="book-open" class="mr-2 size-4 text-emerald-600" />
-                        Kelola Program
+
+                    <a href="{{ route('admin.materi.index') }}" class="group flex flex-col items-center text-center gap-2 rounded-2xl border-2 border-slate-900 bg-white p-4 font-bold text-slate-800 shadow-[3px_3px_0px_0px_#0f172a] hover:bg-blue-100 hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[5px_5px_0px_0px_#0f172a] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all">
+                        <span class="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-slate-900 bg-blue-300 text-slate-950 shadow-[2px_2px_0px_0px_#0f172a] group-hover:scale-105 transition-transform">
+                            <flux:icon name="document" class="size-5" />
+                        </span>
+                        <span class="text-xs font-black">Kelola Materi</span>
                     </a>
-                    <a href="{{ route('admin.materi.index') }}" class="flex items-center rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-blue-50">
-                        <flux:icon name="document" class="mr-2 size-4 text-sky-600" />
-                        Kelola Materi
+
+                    <a href="{{ route('admin.tugas.index') }}" class="group flex flex-col items-center text-center gap-2 rounded-2xl border-2 border-slate-900 bg-white p-4 font-bold text-slate-800 shadow-[3px_3px_0px_0px_#0f172a] hover:bg-purple-100 hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[5px_5px_0px_0px_#0f172a] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all">
+                        <span class="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-slate-900 bg-purple-300 text-slate-950 shadow-[2px_2px_0px_0px_#0f172a] group-hover:scale-105 transition-transform">
+                            <flux:icon name="clipboard" class="size-5" />
+                        </span>
+                        <span class="text-xs font-black">Kelola Tugas</span>
                     </a>
-                    <a href="{{ route('admin.tugas.index') }}" class="flex items-center rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-blue-50">
-                        <flux:icon name="clipboard" class="mr-2 size-4 text-violet-600" />
-                        Kelola Tugas
-                    </a>
-                    <a href="{{ route('admin.laporan.index') }}" class="flex items-center rounded-none border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-blue-50">
-                        <flux:icon name="chart-bar" class="mr-2 size-4 text-amber-600" />
-                        Lihat Laporan
+
+                    <a href="{{ route('admin.laporan.index') }}" class="group flex flex-col items-center text-center gap-2 rounded-2xl border-2 border-slate-900 bg-white p-4 font-bold text-slate-800 shadow-[3px_3px_0px_0px_#0f172a] hover:bg-amber-100 hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[5px_5px_0px_0px_#0f172a] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all">
+                        <span class="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-slate-900 bg-amber-300 text-slate-950 shadow-[2px_2px_0px_0px_#0f172a] group-hover:scale-105 transition-transform">
+                            <flux:icon name="chart-bar" class="size-5" />
+                        </span>
+                        <span class="text-xs font-black">Lihat Laporan</span>
                     </a>
                 </div>
-            </section>
+            </div>
 
-            <section class="rounded-none border border-slate-200 bg-white p-5 shadow-sm sm:p-6" id="timeline">
+            <!-- Timeline: Kelas Terbaru & Pengumuman -->
+            <section class="rounded-3xl border-2 border-slate-900 bg-white p-5 sm:p-7 shadow-[4px_4px_0px_0px_#0f172a]" id="timeline">
                 <div class="mb-5 flex items-center justify-between">
-                    <h2 class="text-2xl font-semibold text-slate-800">Timeline</h2>
+                    <div class="flex items-center gap-2.5">
+                        <div class="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-slate-900 bg-sky-300 text-slate-950 shadow-[2px_2px_0px_0px_#0f172a]">
+                            <flux:icon name="clock" class="size-4.5" />
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-black text-slate-900">Timeline Aktivitas</h2>
+                    </div>
                 </div>
 
                 <div class="grid gap-6 lg:grid-cols-2">
+                    <!-- Kelas Terbaru -->
                     <div>
-                        <h3 class="mb-3 text-sm font-semibold uppercase tracking-[0.16em] text-slate-500">Kelas Baru</h3>
+                        <h3 class="mb-3 text-xs font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                            <span class="h-2 w-2 rounded-full bg-blue-600"></span>
+                            <span>Kelas Terbaru Dibuat</span>
+                        </h3>
                         <div class="space-y-3">
                             @forelse ($recentClasses as $kelas)
-                                <article class="rounded-none border border-slate-200 bg-slate-50 p-4">
+                                <a href="{{ route('admin.kelas.index') }}" class="block rounded-2xl border-2 border-slate-900 bg-slate-50 p-4 shadow-[3px_3px_0px_0px_#0f172a] hover:bg-sky-50/70 hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all group">
                                     <div class="flex items-start justify-between gap-3">
                                         <div class="min-w-0">
-                                            <p class="truncate text-sm font-semibold text-slate-900">{{ $kelas->nama }}</p>
-                                            <p class="truncate text-xs text-slate-500">{{ $kelas->program?->nama ?? '-' }}</p>
+                                            <p class="truncate text-sm font-black text-slate-900 group-hover:text-blue-700">{{ $kelas->nama }}</p>
+                                            <p class="truncate text-xs font-semibold text-slate-500 mt-0.5">{{ $kelas->program?->nama ?? '-' }}</p>
                                         </div>
-                                        <span class="inline-flex rounded-none px-2 py-1 text-xs font-semibold {{ $kelas->status === 'aktif' ? 'bg-emerald-100 text-emerald-700' : ($kelas->status === 'draft' ? 'bg-amber-100 text-amber-700' : 'bg-slate-200 text-slate-700') }}">
+                                        <span class="inline-flex rounded-full border-2 border-slate-900 px-2.5 py-0.5 text-[10px] font-black uppercase shadow-[1.5px_1.5px_0px_0px_#0f172a] {{ $kelas->status === 'aktif' ? 'bg-emerald-300 text-slate-950' : ($kelas->status === 'draft' ? 'bg-amber-300 text-slate-950' : 'bg-slate-200 text-slate-800') }}">
                                             {{ ucfirst($kelas->status) }}
                                         </span>
                                     </div>
-                                    <p class="mt-2 text-xs text-slate-500">{{ $kelas->created_at->diffForHumans() }}</p>
-                                </article>
+                                    <p class="mt-2 text-[11px] font-bold text-slate-400">{{ $kelas->created_at->diffForHumans() }}</p>
+                                </a>
                             @empty
-                                <div class="rounded-none border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-center text-sm text-slate-500">
-                                    Belum ada kelas baru.
+                                <div class="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center text-sm font-bold text-slate-500">
+                                    Belum ada kelas terbaru.
                                 </div>
                             @endforelse
                         </div>
                     </div>
 
+                    <!-- Pengumuman -->
                     <div>
-                        <h3 class="mb-3 text-sm font-semibold uppercase tracking-[0.16em] text-slate-500">Pengumuman</h3>
+                        <h3 class="mb-3 text-xs font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                            <span class="h-2 w-2 rounded-full bg-amber-500"></span>
+                            <span>Pengumuman Terkini</span>
+                        </h3>
                         <div class="space-y-3">
                             @forelse ($recentAnnouncements as $announcement)
-                                <article class="rounded-none border border-slate-200 bg-slate-50 p-4">
+                                <article class="rounded-2xl border-2 border-slate-900 bg-slate-50 p-4 shadow-[3px_3px_0px_0px_#0f172a]">
                                     <div class="flex items-start justify-between gap-3">
                                         <div class="min-w-0">
-                                            <p class="truncate text-sm font-semibold text-slate-900">{{ $announcement->judul }}</p>
-                                            <p class="truncate text-xs text-slate-500">{{ $announcement->creator?->name ?? 'Admin' }}</p>
+                                            <p class="truncate text-sm font-black text-slate-900">{{ $announcement->judul }}</p>
+                                            <p class="truncate text-xs font-semibold text-slate-500 mt-0.5">{{ $announcement->creator?->name ?? 'Admin' }}</p>
                                         </div>
-                                        <span class="inline-flex rounded-none bg-sky-100 px-2 py-1 text-xs font-semibold text-sky-700">{{ ucfirst($announcement->target) }}</span>
+                                        <span class="inline-flex rounded-full border-2 border-slate-900 bg-sky-200 px-2.5 py-0.5 text-[10px] font-black text-slate-900 uppercase shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                                            {{ ucfirst($announcement->target) }}
+                                        </span>
                                     </div>
-                                    <p class="mt-2 line-clamp-2 text-xs leading-5 text-slate-500">{{ $announcement->isi }}</p>
+                                    <p class="mt-2 text-xs font-medium text-slate-600 line-clamp-2 leading-relaxed">{{ $announcement->isi }}</p>
+                                    @if ($announcement->image_path)
+                                        <div class="mt-2.5 flex items-center justify-between pt-2 border-t border-slate-200">
+                                            <span class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600">
+                                                <svg class="size-3 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+                                                </svg>
+                                                <span>Lampiran {{ $announcement->isPdf() ? 'PDF' : 'gambar' }}</span>
+                                            </span>
+                                            <button
+                                                type="button"
+                                                data-announcement-modal-trigger
+                                                data-url="{{ route('pengumuman.file.show', $announcement) }}"
+                                                data-type="{{ $announcement->isPdf() ? 'pdf' : ($announcement->isImage() ? 'image' : 'file') }}"
+                                                data-title="{{ $announcement->judul }}"
+                                                data-download="{{ route('pengumuman.file.download', $announcement) }}"
+                                                data-filename="{{ $announcement->fileName() }}"
+                                                class="text-[11px] font-black text-blue-600 hover:underline cursor-pointer"
+                                            >
+                                                Lihat File &rarr;
+                                            </button>
+                                        </div>
+                                    @endif
                                 </article>
                             @empty
-                                <div class="rounded-none border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-center text-sm text-slate-500">
+                                <div class="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center text-sm font-bold text-slate-500">
                                     Belum ada pengumuman.
                                 </div>
                             @endforelse
@@ -149,52 +234,62 @@
                 </div>
             </section>
 
-            <section class="rounded-none border border-slate-200 bg-white p-5 shadow-sm sm:p-6" id="calendar">
-                <div class="mb-5 flex items-center justify-between">
-                    <h2 class="text-2xl font-semibold text-slate-800">Calendar</h2>
-                    <a href="{{ route('admin.kelas.index') }}" class="inline-flex items-center justify-center rounded-none theme-btn-primary px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110">
-                        New event
+            <!-- Calendar Section -->
+            <section class="rounded-3xl border-2 border-slate-900 bg-white p-5 sm:p-7 shadow-[4px_4px_0px_0px_#0f172a]" id="calendar">
+                <div class="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-slate-900 bg-emerald-300 text-slate-950 shadow-[2px_2px_0px_0px_#0f172a]">
+                            <flux:icon name="calendar" class="size-4.5" />
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-black text-slate-900">Kalender Kegiatan</h2>
+                    </div>
+
+                    <a href="{{ route('admin.kelas.index') }}" class="inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-slate-900 bg-blue-600 px-5 py-2.5 text-xs sm:text-sm font-black text-white shadow-[3px_3px_0px_0px_#0f172a] hover:bg-blue-500 hover:translate-x-[-1px] hover:translate-y-[-1px] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all">
+                        <flux:icon name="plus" class="size-3.5" />
+                        <span>Jadwal Kelas</span>
                     </a>
                 </div>
 
-                <div class="mb-4">
-                    <select class="w-full max-w-xs rounded-none border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700" aria-label="Filter kalender admin">
-                        <option>All courses</option>
+                <div class="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <select class="w-full sm:max-w-xs rounded-2xl border-2 border-slate-900 bg-slate-50 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-800 shadow-[2px_2px_0px_0px_#0f172a] focus:outline-hidden" aria-label="Filter kalender admin">
+                        <option>Semua Kelas &amp; Pelatihan</option>
                     </select>
+
+                    <div class="flex items-center justify-between sm:justify-end gap-3 text-sm font-bold text-slate-700">
+                        <span class="rounded-xl border-2 border-slate-900 bg-slate-100 px-3 py-1 shadow-[1.5px_1.5px_0px_0px_#0f172a]">&lsaquo; {{ $calendarPreviousMonthLabel }}</span>
+                        <h3 class="text-lg sm:text-xl font-black text-blue-900 px-2">{{ $calendarMonthLabel }}</h3>
+                        <span class="rounded-xl border-2 border-slate-900 bg-slate-100 px-3 py-1 shadow-[1.5px_1.5px_0px_0px_#0f172a]">{{ $calendarNextMonthLabel }} &rsaquo;</span>
+                    </div>
                 </div>
 
-                <div class="mb-3 flex items-center justify-between text-sm text-slate-500">
-                    <span>&lsaquo; {{ $calendarPreviousMonthLabel }}</span>
-                    <h3 class="text-2xl font-semibold text-slate-800">{{ $calendarMonthLabel }}</h3>
-                    <span>{{ $calendarNextMonthLabel }} &rsaquo;</span>
-                </div>
-
-                <div class="overflow-x-auto">
-                    <table class="w-full min-w-175 border-separate border-spacing-0 text-center text-sm">
+                <div class="overflow-x-auto rounded-2xl border-2 border-slate-900 bg-white p-2 shadow-[3px_3px_0px_0px_#0f172a]">
+                    <table class="w-full min-w-160 border-separate border-spacing-1 text-center text-sm">
                         <thead>
-                            <tr class="text-slate-700">
-                                <th class="border-b border-slate-200 px-2 py-2">Mon</th>
-                                <th class="border-b border-slate-200 px-2 py-2">Tue</th>
-                                <th class="border-b border-slate-200 px-2 py-2">Wed</th>
-                                <th class="border-b border-slate-200 px-2 py-2">Thu</th>
-                                <th class="border-b border-slate-200 px-2 py-2">Fri</th>
-                                <th class="border-b border-slate-200 px-2 py-2">Sat</th>
-                                <th class="border-b border-slate-200 px-2 py-2">Sun</th>
+                            <tr class="text-slate-800 font-black">
+                                <th class="p-2 text-xs sm:text-sm">Sen</th>
+                                <th class="p-2 text-xs sm:text-sm">Sel</th>
+                                <th class="p-2 text-xs sm:text-sm">Rab</th>
+                                <th class="p-2 text-xs sm:text-sm">Kam</th>
+                                <th class="p-2 text-xs sm:text-sm">Jum</th>
+                                <th class="p-2 text-xs sm:text-sm text-blue-700">Sab</th>
+                                <th class="p-2 text-xs sm:text-sm text-rose-600">Min</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach ($calendarWeeks as $week)
                                 <tr>
                                     @foreach ($week as $day)
-                                        <td class="h-16 border-b border-r border-slate-100 align-top">
+                                        <td class="h-16 rounded-xl border border-slate-200/80 bg-slate-50/50 p-1 align-top hover:bg-sky-50 transition">
                                             @if ($day)
-                                                <div class="mx-auto mt-2 flex w-fit items-center justify-center">
-                                                    <span class="inline-flex h-7 w-7 items-center justify-center rounded-none text-sm font-semibold {{ $day['isToday'] ? 'bg-blue-600 text-white' : 'text-slate-600' }}">
+                                                <div class="mx-auto mt-1 flex w-fit items-center justify-center">
+                                                    <span class="inline-flex h-7 w-7 items-center justify-center rounded-xl text-xs font-black {{ $day['isToday'] ? 'border-2 border-slate-900 bg-blue-600 text-white shadow-[2px_2px_0px_0px_#0f172a]' : 'text-slate-700' }}">
                                                         {{ $day['day'] }}
                                                     </span>
                                                 </div>
                                                 @if ($day['hasClass'])
-                                                    <div class="mx-auto mt-1 h-1.5 w-1.5 rounded-none bg-blue-500"></div>
+                                                    <div class="mx-auto mt-1 flex justify-center">
+                                                        <span class="h-2 w-2 rounded-full border border-slate-900 bg-blue-500 shadow-xs" title="Kelas Aktif Terjadwal"></span>
+                                                    </div>
                                                 @endif
                                             @endif
                                         </td>
@@ -205,11 +300,12 @@
                     </table>
                 </div>
 
-                <div class="mt-4 flex flex-wrap gap-2 text-xs text-slate-600">
-                    <span class="inline-flex items-center gap-1 rounded-none bg-blue-50 px-3 py-1"><span class="h-2 w-2 rounded-none bg-blue-600"></span> Hari ini</span>
-                    <span class="inline-flex items-center gap-1 rounded-none bg-slate-100 px-3 py-1"><span class="h-2 w-2 rounded-none bg-blue-500"></span> Kelas aktif terjadwal</span>
+                <div class="mt-5 flex flex-wrap gap-2 text-xs font-bold text-slate-800">
+                    <span class="inline-flex items-center gap-1.5 rounded-full border-2 border-slate-900 bg-blue-100 px-3 py-1 shadow-[1.5px_1.5px_0px_0px_#0f172a]"><span class="h-2 w-2 rounded-full bg-blue-600 border border-slate-900"></span> Hari ini</span>
+                    <span class="inline-flex items-center gap-1.5 rounded-full border-2 border-slate-900 bg-sky-100 px-3 py-1 shadow-[1.5px_1.5px_0px_0px_#0f172a]"><span class="h-2 w-2 rounded-full bg-blue-500 border border-slate-900"></span> Kelas aktif terjadwal</span>
                 </div>
             </section>
         </div>
     </div>
+    <x-announcement-modal />
 </x-layouts.app>

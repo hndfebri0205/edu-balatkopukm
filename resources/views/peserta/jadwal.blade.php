@@ -1,6 +1,6 @@
 <x-layouts.app>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+        <h2 class="font-black text-xl text-slate-900 leading-tight">
             {{ __('Jadwal Kelas') }}
         </h2>
     </x-slot>
@@ -33,131 +33,78 @@
             ->map->count();
     @endphp
 
-    <div class="bg-slate-50 py-8 sm:py-10">
+    <div class="h-full bg-[#F0F5FF] py-6 sm:py-8">
         <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">
-            <section class="overflow-hidden rounded-none border border-sky-700 bg-linear-to-r from-sky-700 via-sky-600 to-cyan-500 p-6 text-white shadow-lg shadow-sky-300/20 sm:p-8">
-                <div class="space-y-4">
-                    <p class="text-xs font-semibold uppercase tracking-[0.36em] text-sky-200/80">Jadwal Peserta</p>
-                    <div class="space-y-2">
-                        <h3 class="text-3xl font-bold sm:text-4xl">Jadwal Kelas yang Diikuti</h3>
-                        <p class="max-w-2xl text-sm leading-6 text-sky-100/90">Lihat jadwal hari dan jam kelas yang sudah diatur admin. Tampilan ini dibuat lebih rapi agar jadwal setiap kelas mudah dibaca.</p>
-                    </div>
+            <!-- Hero Banner -->
+            <section class="overflow-hidden rounded-3xl border-2 border-slate-900 bg-gradient-to-r from-blue-700 via-blue-600 to-sky-600 p-6 sm:p-8 text-white shadow-[5px_5px_0px_0px_#0f172a]">
+                <div class="space-y-3">
+                    <span class="inline-block rounded-full border-2 border-slate-900 bg-sky-200 px-3 py-0.5 text-xs font-black uppercase text-slate-900 shadow-[2px_2px_0px_0px_#0f172a]">
+                        Jadwal Belajar
+                    </span>
+                    <h3 class="text-3xl sm:text-4xl font-black">Jadwal Kelas yang Diikuti</h3>
+                    <p class="max-w-2xl text-xs sm:text-sm font-medium text-blue-100">Lihat jadwal hari dan jam kelas yang sudah diatur oleh instruktur Balatkop UKM.</p>
 
-                    <div class="flex flex-wrap gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-white/90">
-                        <span class="rounded-none border border-white/25 bg-white/10 px-3 py-1">{{ $totalClasses }} Kelas</span>
-                        <span class="rounded-none border border-white/25 bg-white/10 px-3 py-1">{{ $scheduledClasses->count() }} Terjadwal</span>
-                        <span class="rounded-none border border-white/25 bg-white/10 px-3 py-1">{{ $unscheduledClasses }} Belum Lengkap</span>
-                        <span class="rounded-none border border-white/25 bg-white/10 px-3 py-1">{{ $selectedDayLabel }}</span>
+                    <div class="flex flex-wrap gap-2 text-xs font-bold text-slate-900 pt-2">
+                        <span class="rounded-full border-2 border-slate-900 bg-sky-200 px-3 py-1 shadow-[1.5px_1.5px_0px_0px_#0f172a]">{{ $totalClasses }} Kelas</span>
+                        <span class="rounded-full border-2 border-slate-900 bg-emerald-300 px-3 py-1 shadow-[1.5px_1.5px_0px_0px_#0f172a]">{{ $scheduledClasses->count() }} Terjadwal</span>
+                        <span class="rounded-full border-2 border-slate-900 bg-amber-200 px-3 py-1 shadow-[1.5px_1.5px_0px_0px_#0f172a]">{{ $selectedDayLabel }}</span>
                     </div>
                 </div>
             </section>
 
-            <section class="rounded-none border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-                <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <!-- Filter Hari -->
+            <section class="rounded-3xl border-2 border-slate-900 bg-white p-5 sm:p-6 shadow-[4px_4px_0px_0px_#0f172a]">
+                <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between mb-4">
                     <div>
-                        <p class="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Filter Hari</p>
-                        <h4 class="mt-2 text-lg font-bold text-slate-900">Pilih hari untuk melihat kelas yang cocok</h4>
+                        <span class="text-xs font-black uppercase tracking-wider text-slate-400">Pilih Jadwal</span>
+                        <h4 class="text-lg font-black text-slate-900">Filter Berdasarkan Hari</h4>
                     </div>
+                </div>
 
-                    <div class="flex flex-wrap gap-2">
-                        @foreach ($scheduleDays as $value => $label)
-                            <a
-                                href="{{ route('peserta.jadwal', $value === 'semua' ? [] : ['hari' => $value]) }}"
-                                class="inline-flex items-center gap-2 rounded-none border px-4 py-2 text-sm font-semibold transition {{ $selectedDay === $value ? 'border-sky-700 bg-sky-700 text-white shadow-sm' : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-sky-300 hover:bg-sky-50 hover:text-sky-800' }}"
-                            >
-                                <span>{{ $label }}</span>
-                                @if ($value !== 'semua' && isset($classesByDay[$value]))
-                                    <span class="text-xs {{ $selectedDay === $value ? 'text-sky-100' : 'text-slate-500' }}">{{ $classesByDay[$value] }}</span>
-                                @endif
-                            </a>
-                        @endforeach
-                    </div>
+                <div class="flex flex-wrap gap-2">
+                    @foreach ($scheduleDays as $key => $label)
+                        <a href="{{ route('peserta.jadwal', ['hari' => $key]) }}"
+                           class="rounded-2xl border-2 border-slate-900 px-4 py-2 text-xs sm:text-sm font-black transition-all shadow-[2px_2px_0px_0px_#0f172a] {{ $selectedDay === $key ? 'bg-blue-600 text-white shadow-[3px_3px_0px_0px_#0f172a]' : 'bg-slate-50 text-slate-800 hover:bg-sky-100' }}">
+                            {{ $label }}
+                        </a>
+                    @endforeach
                 </div>
             </section>
 
-            <section class="grid gap-6 xl:grid-cols-[1.35fr_0.65fr]">
-                <div class="rounded-none border border-slate-200 bg-white p-6 shadow-sm">
-                    <div class="flex flex-col gap-2 border-b border-slate-200 pb-4 sm:flex-row sm:items-end sm:justify-between">
-                        <div>
-                            <p class="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">Daftar Jadwal</p>
-                            <h4 class="mt-2 text-2xl font-bold text-slate-900">{{ $selectedDayLabel === 'Semua Hari' ? 'Kelas yang Diikuti' : 'Kelas Hari '.$selectedDayLabel }}</h4>
+            <!-- Cards Kelas Terjadwal -->
+            <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                @forelse ($visibleClasses as $enrollment)
+                    <article class="flex flex-col rounded-3xl border-2 border-slate-900 bg-white p-5 shadow-[4px_4px_0px_0px_#0f172a] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-all">
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                            <span class="rounded-full border-2 border-slate-900 bg-sky-200 px-3 py-0.5 text-[10px] font-black uppercase text-slate-950 shadow-[1px_1px_0px_0px_#0f172a]">
+                                {{ $enrollment->kelas->jadwal_hari ? ucfirst($enrollment->kelas->jadwal_hari) : 'Fleksibel' }}
+                            </span>
+                            <span class="text-xs font-bold text-slate-500">
+                                {{ $enrollment->kelas->jadwal_jam ?? '09:00 - 11:30' }}
+                            </span>
                         </div>
-                        <p class="text-sm text-slate-500">Menampilkan {{ $selectedDayLabel === 'Semua Hari' ? 'semua kelas' : 'kelas hari '.$selectedDayLabel }} yang diatur admin.</p>
-                    </div>
 
-                    @if ($visibleClasses->count() > 0)
-                        <div class="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-1">
-                            @foreach ($visibleClasses as $enrollment)
-                                <article class="rounded-none border border-slate-200 bg-slate-50 p-5 shadow-sm transition hover:border-sky-300 hover:bg-white">
-                                    <div class="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
-                                        <div class="min-w-0 flex-1">
-                                            <div class="flex flex-wrap items-center gap-2">
-                                                <h5 class="text-lg font-semibold text-slate-900">{{ $enrollment->kelas->nama }}</h5>
-                                                <span class="rounded-none border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] {{ $enrollment->status === 'aktif' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : ($enrollment->status === 'selesai' ? 'border-blue-200 bg-blue-50 text-blue-700' : 'border-slate-200 bg-slate-100 text-slate-600') }}">
-                                                    {{ ucfirst($enrollment->status) }}
-                                                </span>
-                                            </div>
-                                            <p class="mt-2 text-sm leading-6 text-slate-600">Mentor: {{ $enrollment->kelas->mentor->name }}</p>
-                                            <p class="mt-1 text-sm text-slate-600">Program: {{ $enrollment->kelas->program->nama }}</p>
-                                        </div>
-
-                                        <div class="grid min-w-70 gap-3 sm:grid-cols-2 xl:w-auto xl:min-w-70 xl:grid-cols-1">
-                                            <div class="rounded-none border border-slate-200 bg-white px-4 py-3">
-                                                <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Hari</p>
-                                                <p class="mt-1 text-base font-semibold text-slate-900">{{ $enrollment->kelas->jadwal_hari_label ?? 'Belum ditentukan' }}</p>
-                                            </div>
-                                            <div class="rounded-none border border-slate-200 bg-white px-4 py-3">
-                                                <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Jam</p>
-                                                <p class="mt-1 text-base font-semibold text-slate-900">{{ $enrollment->kelas->jadwal_jam_label ?? 'Belum ditentukan' }}</p>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    @if (! $enrollment->kelas->jadwal_hari_label && ! $enrollment->kelas->jadwal_jam_label)
-                                        <div class="mt-4 rounded-none border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-                                            Jadwal kelas ini belum diatur admin.
-                                        </div>
-                                    @endif
-                                </article>
-                            @endforeach
-                        </div>
-                    @else
-                        <div class="mt-6 rounded-none border border-dashed border-slate-300 bg-slate-50 px-4 py-10 text-center text-slate-600">
-                            @if ($enrolledClasses->count() === 0)
-                                Anda belum terdaftar di kelas manapun.
-                            @else
-                                Tidak ada kelas yang dijadwalkan pada hari {{ $selectedDayLabel }}.
-                            @endif
-                        </div>
-                    @endif
-                </div>
-
-                <aside class="space-y-6">
-                    <div class="rounded-none border border-slate-200 bg-white p-6 shadow-sm">
-                        <p class="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">Ringkasan</p>
-                        <div class="mt-4 space-y-3 text-sm text-slate-700">
-                            <div class="flex items-center justify-between rounded-none border border-slate-200 bg-slate-50 px-4 py-3">
-                                <span>Total kelas</span>
-                                <span class="font-semibold text-slate-900">{{ $totalClasses }}</span>
-                            </div>
-                            <div class="flex items-center justify-between rounded-none border border-slate-200 bg-slate-50 px-4 py-3">
-                                <span>Jadwal lengkap</span>
-                                <span class="font-semibold text-slate-900">{{ $scheduledClasses->count() }}</span>
-                            </div>
-                            <div class="flex items-center justify-between rounded-none border border-slate-200 bg-slate-50 px-4 py-3">
-                                <span>Belum lengkap</span>
-                                <span class="font-semibold text-slate-900">{{ $unscheduledClasses }}</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="rounded-none border border-sky-100 bg-blue-950 p-6 text-white shadow-sm">
-                        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-blue-200">Catatan Peserta</p>
-                        <p class="mt-3 text-sm leading-6 text-blue-100/90">
-                            Pilih hari di atas untuk langsung melihat kelas yang berjalan pada hari tersebut. Jika admin belum mengisi jadwal, kelas tetap muncul sebagai belum ditentukan.
+                        <h4 class="text-base font-black text-slate-900 mb-1 leading-snug line-clamp-2">
+                            {{ $enrollment->kelas->nama }}
+                        </h4>
+                        <p class="text-xs font-semibold text-slate-500 mb-4 truncate">
+                            {{ $enrollment->kelas->program->nama ?? 'Program Pelatihan' }}
                         </p>
+
+                        <div class="mt-auto pt-3 border-t-2 border-slate-100 flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-600">
+                                {{ $enrollment->kelas->mentor?->name ?? 'Mentor Balatkop' }}
+                            </span>
+                            <a href="{{ route('peserta.kelas.show', $enrollment->kelas) }}" class="rounded-xl border-2 border-slate-900 bg-blue-600 hover:bg-blue-500 text-white text-xs font-black px-3.5 py-1.5 shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                                Masuk &rarr;
+                            </a>
+                        </div>
+                    </article>
+                @empty
+                    <div class="col-span-full rounded-3xl border-2 border-dashed border-slate-300 bg-white p-10 text-center text-sm font-bold text-slate-500">
+                        Tidak ada kelas yang dijadwalkan pada hari {{ $selectedDayLabel }}.
                     </div>
-                </aside>
+                @endforelse
             </section>
         </div>
     </div>

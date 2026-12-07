@@ -15,9 +15,11 @@ class Quiz extends Model
 
     protected $fillable = [
         'kelas_id',
+        'created_by',
         'judul',
         'deskripsi',
         'tipe',
+        'url',
         'waktu_pengerjaan',
         'nilai_maksimal',
         'random_soal',
@@ -39,8 +41,33 @@ class Quiz extends Model
         return $this->belongsTo(Kelas::class);
     }
 
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
     public function questions(): HasMany
     {
         return $this->hasMany(QuizQuestion::class);
+    }
+
+    public function submissions(): HasMany
+    {
+        return $this->hasMany(QuizSubmission::class);
+    }
+
+    public function getQuizUrlAttribute(): ?string
+    {
+        if (! empty($this->attributes['url'])) {
+            return $this->attributes['url'];
+        }
+
+        if (! empty($this->deskripsi) && preg_match('/https?:\/\/[^\s<"\']+/i', $this->deskripsi, $matches)) {
+            $cleaned = rtrim($matches[0], '.,;:!?)');
+
+            return $cleaned !== '' ? $cleaned : null;
+        }
+
+        return null;
     }
 }

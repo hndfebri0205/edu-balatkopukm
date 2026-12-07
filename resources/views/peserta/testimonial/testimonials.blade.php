@@ -1,23 +1,29 @@
 <x-layouts.app>
-<div class="min-h-screen bg-slate-50 py-10">
-    <div class="mx-auto max-w-6xl space-y-8 px-4 sm:px-6 lg:px-8">
+<div class="h-full bg-[#F0F5FF] py-6 sm:py-8">
+    <div class="mx-auto max-w-5xl space-y-6 px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
             <div>
-                <p class="text-sm font-semibold uppercase tracking-[0.2em] text-blue-600">Peserta</p>
-                <h1 class="text-3xl font-bold text-slate-900">Testimoni Saya</h1>
-                <p class="mt-2 text-slate-600">Kirim testimoni untuk tampil di halaman landing.</p>
+                <span class="inline-block rounded-full border-2 border-slate-900 bg-sky-200 px-3 py-0.5 text-xs font-black uppercase text-slate-900 shadow-[1.5px_1.5px_0px_0px_#0f172a] mb-2">
+                    Ulasan & Cerita Alumni
+                </span>
+                <h1 class="text-3xl font-black text-slate-900">Testimoni Saya</h1>
+                <p class="text-xs sm:text-sm font-medium text-slate-600 mt-1">Kirim testimoni untuk tampil di halaman landing page Akademi Balatkop.</p>
             </div>
-            <a href="{{ route('peserta.dashboard') }}" class="inline-flex items-center justify-center rounded-none border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-100">Kembali ke Dashboard</a>
+            <a href="{{ route('peserta.dashboard') }}" class="inline-flex items-center justify-center rounded-2xl border-2 border-slate-900 bg-white px-4 py-2 text-xs sm:text-sm font-bold text-slate-800 shadow-[2px_2px_0px_0px_#0f172a] hover:bg-sky-50 transition">
+                Kembali ke Dashboard
+            </a>
         </div>
 
         @if (session('status'))
-            <div class="rounded-none border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-800">{{ session('status') }}</div>
+            <div class="rounded-2xl border-2 border-slate-900 bg-emerald-200 px-5 py-3.5 text-sm font-bold text-slate-950 shadow-[3px_3px_0px_0px_#0f172a]">
+                {{ session('status') }}
+            </div>
         @endif
 
         @if ($errors->any())
-            <div class="rounded-none border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-                <p class="font-semibold">Periksa kembali form berikut:</p>
-                <ul class="mt-2 list-disc space-y-1 pl-5">
+            <div class="rounded-2xl border-2 border-slate-900 bg-rose-100 p-4 text-xs font-bold text-rose-900 shadow-[3px_3px_0px_0px_#0f172a]">
+                <p class="font-black">Periksa kembali form berikut:</p>
+                <ul class="mt-1.5 list-disc space-y-1 pl-5">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
@@ -25,65 +31,55 @@
             </div>
         @endif
 
-        <div class="rounded-none border border-slate-200 bg-white p-6 shadow-sm">
-            <div class="mb-6">
-                <h2 class="text-xl font-semibold text-slate-900">Tambah Testimoni</h2>
-                <p class="text-sm text-slate-500">Nama dan instansi diambil dari profil akun Anda.</p>
+        <div class="rounded-3xl border-2 border-slate-900 bg-white p-6 sm:p-7 shadow-[4px_4px_0px_0px_#0f172a]">
+            <div class="mb-5">
+                <h2 class="text-xl font-black text-slate-900">Tulis Testimoni Pelatihan</h2>
+                <p class="text-xs font-medium text-slate-500">Nama dan instansi akan otomatis diambil dari profil akun Anda.</p>
             </div>
 
-            <form method="POST" action="{{ route('peserta.testimonial.store') }}" class="grid gap-4 md:grid-cols-2">
+            <form method="POST" action="{{ route('peserta.testimonial.store') }}" class="space-y-5">
                 @csrf
 
-                <div class="block">
-                    <span class="text-sm font-medium text-slate-700">Rating</span>
+                {{-- Interactive Star Rating 1-5 --}}
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-wider text-slate-700 mb-2">
+                        Rating Bintang Pelatihan (Pilih 1 - 5 Bintang) <span class="text-rose-500">*</span>
+                    </label>
                     <input type="hidden" name="rating" id="rating-value" value="{{ old('rating', 5) }}">
-                    <div class="mt-2 flex items-center gap-1" data-rating-group>
-                        @for ($rating = 1; $rating <= 5; $rating++)
+                    
+                    <div class="flex items-center gap-2" id="star-container">
+                        @for ($r = 1; $r <= 5; $r++)
                             <button
                                 type="button"
-                                data-rating-button
-                                data-rating-value="{{ $rating }}"
-                                aria-label="Pilih {{ $rating }} bintang"
-                                class="text-3xl leading-none text-slate-300 transition hover:opacity-90 focus:outline-none"
+                                class="star-btn cursor-pointer p-1 text-3xl sm:text-4xl leading-none transition-all duration-150 hover:scale-125 focus:outline-none"
+                                data-val="{{ $r }}"
+                                aria-label="Beri rating {{ $r }} bintang"
                             >
-                                ★
+                                <span class="star-icon text-amber-400">★</span>
                             </button>
                         @endfor
-                        <span class="ml-2 text-sm text-slate-500" id="rating-label">5 Bintang</span>
+
+                        <span class="ml-3 inline-flex items-center gap-1.5 rounded-full border-2 border-slate-900 bg-amber-100 px-3.5 py-1 text-xs font-black text-slate-900 shadow-[1.5px_1.5px_0px_0px_#0f172a]" id="rating-label">
+                            <span id="rating-count" class="text-amber-700 font-black">5</span> Bintang Sempurna
+                        </span>
                     </div>
+                    <p class="mt-1.5 text-[11px] font-bold text-slate-500">Klik bintang untuk menentukan nilai kepuasan Anda (1 = Kurang Puas, 5 = Sangat Puas).</p>
                 </div>
 
-                <label class="block md:col-span-2">
-                    <span class="text-sm font-medium text-slate-700">Isi Testimoni</span>
-                    <textarea name="isi" rows="5" class="mt-1 w-full rounded-none border border-slate-300 bg-white px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 focus:outline-none" required>{{ old('isi') }}</textarea>
-                </label>
+                {{-- Isi Testimoni --}}
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1.5">
+                        Isi Testimoni & Kesan Belajar <span class="text-rose-500">*</span>
+                    </label>
+                    <textarea name="isi" rows="4" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 p-4 text-sm font-semibold text-slate-800 shadow-[2px_2px_0px_0px_#0f172a] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Ceritakan pengalaman belajar dan manfaat pelatihan ini untuk usaha Anda..." required>{{ old('isi') }}</textarea>
+                </div>
 
-                <div class="md:col-span-2 flex justify-end">
-                    <button type="submit" class="rounded-none bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800">Kirim Testimoni</button>
+                <div class="flex justify-end pt-2">
+                    <button type="submit" class="rounded-2xl border-2 border-slate-900 bg-blue-600 hover:bg-blue-500 px-6 py-2.5 text-xs sm:text-sm font-black text-white shadow-[3px_3px_0px_0px_#0f172a] hover:translate-x-[-1px] hover:translate-y-[-1px] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all">
+                        Kirim Testimoni
+                    </button>
                 </div>
             </form>
-        </div>
-
-        <div class="rounded-none border border-slate-200 bg-white shadow-sm">
-            <div class="flex items-center justify-between border-b border-slate-200 px-6 py-4">
-                <h2 class="text-lg font-semibold text-slate-900">Testimoni Anda</h2>
-                <span class="rounded-none border border-slate-200 bg-slate-100 px-3 py-1 text-sm text-slate-500">{{ $testimonials->count() }} testimoni</span>
-            </div>
-            <div class="divide-y divide-slate-200">
-                @forelse ($testimonials as $testimonial)
-                    <article class="px-6 py-5">
-                        <div class="flex items-center gap-2 text-amber-400">
-                            @for ($i = 0; $i < $testimonial->rating; $i++)
-                                <i class="fas fa-star"></i>
-                            @endfor
-                        </div>
-                        <p class="mt-3 text-sm leading-6 text-slate-600">{{ $testimonial->isi }}</p>
-                        <p class="mt-3 inline-flex rounded-none border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-500">Dibuat {{ $testimonial->created_at?->diffForHumans() }}</p>
-                    </article>
-                @empty
-                    <div class="px-6 py-12 text-center text-slate-500">Belum ada testimoni yang Anda kirim.</div>
-                @endforelse
-            </div>
         </div>
     </div>
 </div>
@@ -91,36 +87,69 @@
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         const ratingInput = document.getElementById('rating-value');
-        const ratingButtons = Array.from(document.querySelectorAll('[data-rating-button]'));
         const ratingLabel = document.getElementById('rating-label');
+        const ratingCount = document.getElementById('rating-count');
+        const starButtons = document.querySelectorAll('.star-btn');
 
-        if (!ratingInput || ratingButtons.length === 0) {
-            return;
-        }
-
-        const renderRating = function (value) {
-            const selectedValue = Number(value) || 1;
-            ratingButtons.forEach(function (button) {
-                const buttonValue = Number(button.dataset.ratingValue);
-                button.classList.toggle('text-amber-400', buttonValue <= selectedValue);
-                button.classList.toggle('text-slate-300', buttonValue > selectedValue);
-                button.setAttribute('aria-pressed', buttonValue <= selectedValue ? 'true' : 'false');
-            });
-
-            if (ratingLabel) {
-                ratingLabel.textContent = selectedValue + ' Bintang';
-            }
+        const labelTexts = {
+            1: '1 Bintang (Kurang Puas)',
+            2: '2 Bintang (Cukup)',
+            3: '3 Bintang (Baik)',
+            4: '4 Bintang (Sangat Baik)',
+            5: '5 Bintang Sempurna'
         };
 
-        ratingButtons.forEach(function (button) {
-            button.addEventListener('click', function () {
-                const value = Number(button.dataset.ratingValue) || 1;
-                ratingInput.value = String(value);
-                renderRating(value);
+        function updateStars(val) {
+            val = parseInt(val, 10) || 5;
+            ratingInput.value = val;
+            if (ratingCount) ratingCount.textContent = val;
+            if (ratingLabel) ratingLabel.textContent = labelTexts[val] || (val + ' Bintang');
+
+            starButtons.forEach(btn => {
+                const btnVal = parseInt(btn.getAttribute('data-val'), 10);
+                const star = btn.querySelector('.star-icon');
+                if (btnVal <= val) {
+                    star.className = 'star-icon text-amber-400 drop-shadow-[0_2px_4px_rgba(251,191,36,0.5)]';
+                    star.textContent = '★';
+                } else {
+                    star.className = 'star-icon text-slate-300';
+                    star.textContent = '★';
+                }
+            });
+        }
+
+        // Initialize state
+        updateStars(ratingInput.value || 5);
+
+        // Click handler
+        starButtons.forEach(btn => {
+            btn.addEventListener('click', function () {
+                const selectedVal = parseInt(this.getAttribute('data-val'), 10);
+                updateStars(selectedVal);
+            });
+
+            // Hover preview
+            btn.addEventListener('mouseenter', function () {
+                const hoverVal = parseInt(this.getAttribute('data-val'), 10);
+                starButtons.forEach(b => {
+                    const bVal = parseInt(b.getAttribute('data-val'), 10);
+                    const star = b.querySelector('.star-icon');
+                    if (bVal <= hoverVal) {
+                        star.className = 'star-icon text-amber-400';
+                    } else {
+                        star.className = 'star-icon text-slate-300';
+                    }
+                });
             });
         });
 
-        renderRating(ratingInput.value);
+        // Reset hover on mouse leave
+        const container = document.getElementById('star-container');
+        if (container) {
+            container.addEventListener('mouseleave', function () {
+                updateStars(ratingInput.value);
+            });
+        }
     });
 </script>
 </x-layouts.app>

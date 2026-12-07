@@ -14,13 +14,35 @@ class UpdateAbsensiRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        $absensi = Absensi::find($this->route('absensi'));
+        $routeAbsensi = $this->route('absensi');
+        $absensi = $routeAbsensi instanceof Absensi ? $routeAbsensi : Absensi::find($routeAbsensi);
 
         if (auth()->user()?->isAdmin()) {
             return true;
         }
 
         return auth()->user()?->isMentor() && $absensi?->kelas->mentor_id === auth()->id();
+    }
+
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('mulai') && is_string($this->input('mulai'))) {
+            $this->merge([
+                'mulai' => str_replace('T', ' ', $this->input('mulai')),
+            ]);
+        }
+
+        if ($this->has('selesai') && is_string($this->input('selesai'))) {
+            $this->merge([
+                'selesai' => str_replace('T', ' ', $this->input('selesai')),
+            ]);
+        }
+
+        if ($this->has('deadline') && is_string($this->input('deadline')) && preg_match('/^\d{2}:\d{2}:\d{2}$/', $this->input('deadline'))) {
+            $this->merge([
+                'deadline' => substr($this->input('deadline'), 0, 5),
+            ]);
+        }
     }
 
     /**

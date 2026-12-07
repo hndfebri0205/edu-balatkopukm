@@ -328,7 +328,7 @@ class MaterialAccessService
         $materialIds = $this->getLearningMaterials($kelas)->pluck('id');
 
         if ($materialIds->isEmpty()) {
-            return now();
+            return null;
         }
 
         $accessedMaterialCount = MaterialAccessLog::where('peserta_id', $peserta->id)

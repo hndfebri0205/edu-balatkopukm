@@ -59,6 +59,12 @@ class StoreAbsensiRequest extends FormRequest
                 'selesai' => str_replace('T', ' ', $this->input('selesai')),
             ]);
         }
+
+        if ($this->has('deadline') && is_string($this->input('deadline')) && preg_match('/^\d{2}:\d{2}:\d{2}$/', $this->input('deadline'))) {
+            $this->merge([
+                'deadline' => substr($this->input('deadline'), 0, 5),
+            ]);
+        }
     }
 
     public function messages(): array

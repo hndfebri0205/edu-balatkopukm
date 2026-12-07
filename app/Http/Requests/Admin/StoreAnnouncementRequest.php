@@ -18,7 +18,7 @@ class StoreAnnouncementRequest extends FormRequest
             'judul' => ['required', 'string', 'max:255'],
             'isi' => ['required', 'string'],
             'target' => ['required', 'in:all,admin,mentor,peserta'],
-            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'image' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf,doc,docx,xls,xlsx,ppt,pptx,txt,zip', 'max:15360'],
             'user_ids' => ['nullable', 'array'],
             'user_ids.*' => ['distinct', Rule::exists('users', 'id')],
         ];

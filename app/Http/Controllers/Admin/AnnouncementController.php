@@ -15,6 +15,10 @@ class AnnouncementController extends Controller
 {
     public function index(Request $request): View
     {
+        if ($request->user()) {
+            Announcement::markAllAsReadFor($request->user());
+        }
+
         $editingAnnouncement = $request->integer('edit')
             ? Announcement::with('targetedUsers')->findOrFail($request->integer('edit'))
             : null;
@@ -40,6 +44,10 @@ class AnnouncementController extends Controller
         ]);
 
         $this->syncTargetUsers($announcement, $data['user_ids'] ?? []);
+
+        if ($request->user()) {
+            $announcement->markAsReadBy($request->user());
+        }
 
         return back()->with('status', 'Pengumuman berhasil dipublikasikan.');
     }

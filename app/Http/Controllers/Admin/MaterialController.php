@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreMaterialRequest;
+use App\Http\Requests\Admin\UpdateMaterialRequest;
 use App\Models\Materi;
 use App\Models\Kelas;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,7 +16,7 @@ class MaterialController extends Controller
 {
     public function index()
     {
-        $materials = Materi::with(['kelas.mentor'])
+        $materials = Materi::with(['kelas.mentor', 'creator'])
             ->when(request('q'), fn($q) => $q->where('judul', 'like', '%'.request('q').'%'))
             ->latest()
             ->paginate(15)
@@ -29,18 +32,12 @@ class MaterialController extends Controller
         return view('admin.materi.create', compact('kelas'));
     }
 
-    public function store(\App\Http\Requests\Admin\StoreMaterialRequest $request): RedirectResponse
+    public function store(StoreMaterialRequest $request): RedirectResponse
     {
-        $data = $request->validate([
-            'kelas_id' => ['required', 'exists:kelas,id'],
-            'judul' => ['required', 'string', 'max:255'],
-            'isi' => ['nullable', 'string'],
-            'pertemuan' => ['nullable', 'integer', 'min:1'],
-            'tipe' => ['required', 'in:video,dokumen,link'],
-            'file' => ['nullable', 'file', 'max:51200'],
-            'url' => ['nullable', 'url'],
-            'urutan' => ['nullable', 'integer'],
-        ]);
+        $data = $request->validated();
+        $data['created_by'] = Auth::id();
+        $data['pertemuan'] = $data['pertemuan'] ?? 1;
+        $data['urutan'] = $data['urutan'] ?? ((int) Materi::where('kelas_id', $data['kelas_id'])->max('urutan') + 1);
 
         if ($request->hasFile('file')) {
             $data['file'] = $request->file('file')->store('materi_files', 'public');
@@ -58,25 +55,19 @@ class MaterialController extends Controller
         return view('admin.materi.edit', ['material' => $material, 'kelas' => $kelas]);
     }
 
-    public function update(\App\Http\Requests\Admin\UpdateMaterialRequest $request, Materi $material): RedirectResponse
+    public function update(UpdateMaterialRequest $request, Materi $material): RedirectResponse
     {
-        $data = $request->validate([
-            'kelas_id' => ['required', 'exists:kelas,id'],
-            'judul' => ['required', 'string', 'max:255'],
-            'isi' => ['nullable', 'string'],
-            'pertemuan' => ['nullable', 'integer', 'min:1'],
-            'tipe' => ['required', 'in:video,dokumen,link'],
-            'file' => ['nullable', 'file', 'max:51200'],
-            'url' => ['nullable', 'url'],
-            'urutan' => ['nullable', 'integer'],
-        ]);
+        $data = $request->validated();
+        $data['pertemuan'] = $data['pertemuan'] ?? $material->pertemuan ?? 1;
+        $data['urutan'] = $data['urutan'] ?? $material->urutan ?? 1;
 
         if ($request->hasFile('file')) {
-            // delete old
             if ($material->file) {
                 Storage::disk('public')->delete($material->file);
             }
             $data['file'] = $request->file('file')->store('materi_files', 'public');
+        } else {
+            unset($data['file']);
         }
 
         $material->update($data);

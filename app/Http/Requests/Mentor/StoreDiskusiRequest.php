@@ -17,6 +17,7 @@ class StoreDiskusiRequest extends FormRequest
             'topik' => ['required', 'string', 'max:255'],
             'isi' => ['required', 'string'],
             'pertemuan' => ['required', 'integer', 'min:1'],
+            'file' => ['nullable', 'file', 'mimes:pdf,doc,docx,ppt,pptx,xls,xlsx,zip,rar,png,jpg,jpeg,gif,webp,txt,csv,md,json,mp4,webm,ogg,mov', 'max:20480'],
         ];
     }
 }

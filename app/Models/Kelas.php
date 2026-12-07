@@ -133,6 +133,11 @@ class Kelas extends Model
         return $this->hasMany(MaterialAccessLog::class);
     }
 
+    public function diskusiKomentars(): HasMany
+    {
+        return $this->hasMany(DiskusiKomentar::class);
+    }
+
     public function nilais(): HasMany
     {
         return $this->hasMany(Nilai::class);

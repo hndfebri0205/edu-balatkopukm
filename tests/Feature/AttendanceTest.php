@@ -304,4 +304,122 @@ class AttendanceTest extends TestCase
 
         $response->assertStatus(403);
     }
+
+    #[Test]
+    public function mentor_create_form_includes_status_and_html5_datetime_and_update_work(): void
+    {
+        $this->actingAs($this->mentor);
+
+        $this->get(route('mentor.absensi.create'))
+            ->assertOk()
+            ->assertSee('name="status"', false)
+            ->assertSee('Program Uji');
+
+        $this->post(route('mentor.absensi.store'), [
+            'kelas_id' => $this->kelas->id,
+            'pertemuan' => 3,
+            'deskripsi' => 'Sesi Form HTML5',
+            'mulai' => now()->format('Y-m-d\TH:i'),
+            'selesai' => now()->addHours(2)->format('Y-m-d\TH:i'),
+            'deadline' => '08:30:00',
+            'status' => 'aktif',
+        ])->assertRedirect(route('mentor.absensi.index'));
+
+        $created = Absensi::where('pertemuan', 3)->firstOrFail();
+        $this->assertSame($this->mentor->id, $created->created_by);
+
+        $this->put(route('mentor.absensi.update', $created), [
+            'mulai' => now()->addHour()->format('Y-m-d\TH:i'),
+            'selesai' => now()->addHours(3)->format('Y-m-d\TH:i'),
+            'deadline' => '09:00:00',
+            'deskripsi' => 'Diperbarui Mentor',
+            'status' => 'aktif',
+        ])->assertRedirect(route('mentor.absensi.show', $created));
+
+        $this->assertDatabaseHas('absensis', [
+            'id' => $created->id,
+            'deskripsi' => 'Diperbarui Mentor',
+            'status' => 'aktif',
+        ]);
+    }
+
+    public function test_student_can_submit_attendance_in_midnight_crossing_session_and_sees_notification(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-12-02 23:30:00'));
+
+        $midnightSession = Absensi::create([
+            'kelas_id' => $this->kelas->id,
+            'created_by' => $this->mentor->id,
+            'pertemuan' => 4,
+            'deskripsi' => 'Sesi Lintas Tengah Malam',
+            'mulai' => Carbon::parse('2026-12-02 23:00:00'),
+            'selesai' => Carbon::parse('2026-12-03 01:30:00'),
+            'deadline' => '01:30:00',
+            'status' => 'aktif',
+        ]);
+
+        $this->assertTrue($midnightSession->isOpen());
+        $this->assertFalse($midnightSession->hasPassedDeadline());
+
+        $this->actingAs($this->peserta1);
+
+        $response = $this->followingRedirects()
+            ->post(route('peserta.absensi.store'), [
+                'absensi_id' => $midnightSession->id,
+            ]);
+
+        $response->assertOk()
+            ->assertSee('Presensi berhasil dicatat! Materi kelas sekarang dapat diakses.')
+            ->assertSee('Sudah Presensi')
+            ->assertSee('Kehadiran Anda sudah tercatat pada');
+
+        $this->get(route('peserta.kelas.show', $this->kelas))
+            ->assertOk()
+            ->assertSee('Sudah Hadir (Tercatat')
+            ->assertSee('Sudah Presensi');
+    }
+
+    public function test_closed_attendance_shows_closed_state_and_error_notification(): void
+    {
+        $this->absensi->update([
+            'mulai' => now()->subHours(2),
+            'selesai' => now()->subMinute(),
+            'deadline' => now()->subMinute()->format('H:i:s'),
+        ]);
+
+        $this->actingAs($this->peserta1);
+
+        $this->get(route('peserta.absensi.index'))
+            ->assertOk()
+            ->assertSee('Presensi Ditutup');
+
+        $this->from(route('peserta.absensi.index'))
+            ->followingRedirects()
+            ->post(route('peserta.absensi.store'), [
+                'absensi_id' => $this->absensi->id,
+            ])
+            ->assertOk()
+            ->assertSee('Jendela presensi telah ditutup.');
+    }
+
+    public function test_admin_attendance_show_and_edit_use_claymorphic_lms_ui(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($admin);
+
+        $this->get(route('admin.absensi.show', $this->absensi))
+            ->assertOk()
+            ->assertSee('Detail Sesi Presensi Pertemuan 1')
+            ->assertSee('bg-[#F0F5FF]', false)
+            ->assertSee('rounded-3xl', false)
+            ->assertDontSee('rounded-none', false);
+
+        $this->get(route('admin.absensi.edit', $this->absensi))
+            ->assertOk()
+            ->assertSee('Edit &amp; Kelola Presensi', false)
+            ->assertSee('Zona Berbahaya')
+            ->assertSee('bg-[#F0F5FF]', false)
+            ->assertSee('rounded-3xl', false)
+            ->assertDontSee('rounded-none', false);
+    }
 }

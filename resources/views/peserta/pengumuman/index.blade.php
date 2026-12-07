@@ -1,62 +1,75 @@
 <x-layouts.app>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 dark:text-gray-200 leading-tight">
+        <h2 class="font-black text-xl text-slate-900 leading-tight">
             {{ __('Pengumuman') }}
         </h2>
     </x-slot>
 
-    <div class="h-full bg-slate-50 py-8 sm:py-10">
-        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div class="overflow-hidden rounded-none border border-sky-700 bg-gradient-to-r from-sky-700 to-sky-600 p-8 shadow-lg shadow-sky-300/20">
+    <div class="h-full bg-[#F0F5FF] py-6 sm:py-8">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
+            <!-- Hero Banner -->
+            <div class="overflow-hidden rounded-3xl border-2 border-slate-900 bg-gradient-to-r from-blue-700 via-blue-600 to-sky-600 p-6 sm:p-8 text-white shadow-[5px_5px_0px_0px_#0f172a]">
                 <div class="grid gap-5 lg:grid-cols-[1fr_auto] lg:items-end">
-                    <div class="space-y-3 text-white">
-                        <p class="text-xs font-semibold uppercase tracking-[0.32em] text-sky-200/80">Pengumuman Peserta</p>
-                        <h3 class="text-3xl font-bold leading-tight">Info Terbaru Untuk Anda</h3>
-                        <p class="max-w-3xl text-sm leading-6 text-sky-100/90">Lihat semua pengumuman yang ditujukan ke peserta dan pengumuman umum untuk seluruh platform.</p>
+                    <div class="space-y-2">
+                        <span class="inline-block rounded-full border-2 border-slate-900 bg-sky-200 px-3 py-0.5 text-xs font-black uppercase text-slate-900 shadow-[2px_2px_0px_0px_#0f172a]">
+                            Informasi Resmi
+                        </span>
+                        <h3 class="text-3xl font-black text-white">Info Terbaru Untuk Anda</h3>
+                        <p class="max-w-2xl text-xs sm:text-sm font-medium text-blue-100">Lihat semua pengumuman yang ditujukan ke peserta dan pengumuman umum untuk seluruh platform.</p>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-3 lg:justify-end">
-                        <a href="{{ route('peserta.kelas.index') }}" class="inline-flex items-center justify-center rounded-none bg-white px-4 py-3 text-sm font-semibold text-sky-700 transition hover:bg-slate-100">
+                        <a href="{{ route('peserta.kelas.index') }}" class="inline-flex items-center justify-center rounded-2xl border-2 border-slate-900 bg-white px-5 py-2.5 text-xs sm:text-sm font-black text-blue-700 shadow-[3px_3px_0px_0px_#0f172a] hover:bg-sky-50 transition">
                             <span>Kelas Saya</span>
                         </a>
-                        <a href="{{ route('peserta.jadwal') }}" class="inline-flex items-center justify-center rounded-none border border-white/20 bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/20">
-                            Jadwal
+                        <a href="{{ route('peserta.jadwal') }}" class="inline-flex items-center justify-center rounded-2xl border-2 border-slate-900 bg-sky-300 px-5 py-2.5 text-xs sm:text-sm font-black text-slate-950 shadow-[3px_3px_0px_0px_#0f172a] hover:bg-sky-200 transition">
+                            <span>Jadwal</span>
                         </a>
                     </div>
                 </div>
             </div>
 
-            <div class="mt-8 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+            <!-- Content Area -->
+            <div class="grid gap-6 lg:grid-cols-[1.3fr_0.7fr]">
                 <div class="space-y-6">
-                    <div class="rounded-none border border-slate-200 bg-white p-6 shadow-sm">
-                        <div class="flex items-center justify-between gap-4">
+                    <div class="rounded-3xl border-2 border-slate-900 bg-white p-5 sm:p-7 shadow-[4px_4px_0px_0px_#0f172a]">
+                        <div class="flex items-center justify-between gap-4 mb-6">
                             <div>
-                                <p class="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">Daftar Pengumuman</p>
-                                <h3 class="mt-2 text-2xl font-bold text-slate-900">Pengumuman Untuk Peserta</h3>
+                                <span class="text-[10px] font-black uppercase tracking-wider text-slate-400">Pemberitahuan</span>
+                                <h3 class="text-xl sm:text-2xl font-black text-slate-900">Pengumuman Untuk Peserta</h3>
                             </div>
-                            <span class="rounded-none border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-slate-700">{{ $announcements->count() }} ditemukan</span>
+                            <span class="rounded-full border-2 border-slate-900 bg-sky-100 px-3 py-1 text-xs font-black text-slate-800 shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                                {{ $announcements->count() }} Informasi
+                            </span>
                         </div>
 
-                        <div class="mt-6 space-y-5">
+                        <div class="space-y-4">
                             @forelse ($announcements as $announcement)
-                                <article class="rounded-none border border-slate-200 bg-slate-50 p-5 shadow-sm transition hover:border-sky-300">
-                                    @if ($announcement->image_path)
-                                        <img src="{{ asset('storage/'.$announcement->image_path) }}" alt="Gambar {{ $announcement->judul }}" class="mb-4 h-44 w-full rounded-none border border-slate-200 object-cover">
-                                    @endif
-                                    <div class="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-                                        <div class="min-w-0">
-                                            <h4 class="text-lg font-semibold text-slate-900">{{ $announcement->judul }}</h4>
-                                            <p class="mt-2 text-sm text-slate-600 line-clamp-2">{{ $announcement->isi }}</p>
+                                <article class="rounded-2xl border-2 border-slate-900 bg-slate-50 p-5 shadow-[3px_3px_0px_0px_#0f172a] hover:bg-sky-50/60 transition">
+                                    <div class="flex flex-col gap-3">
+                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                            <span class="rounded-full border-2 border-slate-900 bg-emerald-200 px-2.5 py-0.5 font-black uppercase text-[10px] text-slate-950 shadow-[1px_1px_0px_0px_#0f172a]">
+                                                Target: {{ ucfirst($announcement->target) }}
+                                            </span>
+                                            <span class="text-xs font-bold text-slate-400">
+                                                {{ $announcement->published_at?->format('d M Y H:i') }}
+                                            </span>
                                         </div>
-                                        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
-                                            <span class="rounded-none border border-slate-200 bg-white px-3 py-1 font-semibold uppercase tracking-[0.16em] text-slate-700">{{ ucfirst($announcement->target) }}</span>
-                                            <span class="rounded-none border border-slate-200 bg-slate-100 px-3 py-1 text-slate-700">{{ $announcement->creator?->name ?? 'Admin' }}</span>
-                                            <span class="rounded-none border border-slate-200 bg-slate-100 px-3 py-1 text-slate-700">{{ $announcement->published_at?->format('d M Y H:i') }}</span>
+
+                                        <div>
+                                            <h4 class="text-base sm:text-lg font-black text-slate-900">{{ $announcement->judul }}</h4>
+                                            <p class="mt-0.5 text-xs font-bold text-slate-500">
+                                                Diumumkan oleh: {{ $announcement->creator?->name ?? 'Admin Balatkop' }}
+                                            </p>
                                         </div>
+
+                                        <p class="text-xs sm:text-sm font-medium text-slate-700 leading-relaxed whitespace-pre-line">{{ $announcement->isi }}</p>
+
+                                        <x-announcement-attachment :announcement="$announcement" />
                                     </div>
                                 </article>
                             @empty
-                                <div class="rounded-none border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-slate-600">
+                                <div class="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-8 text-center text-sm font-bold text-slate-500">
                                     Belum ada pengumuman terbaru. Silakan periksa kembali nanti.
                                 </div>
                             @endforelse
@@ -65,36 +78,39 @@
                 </div>
 
                 <aside class="space-y-6">
-                    <div class="rounded-none border border-slate-200 bg-white p-6 shadow-sm">
-                        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">Akses Cepat</p>
-                        <div class="mt-4 grid gap-3">
-                            <a href="{{ route('peserta.kelas.index') }}" class="flex items-center justify-between rounded-none border border-sky-100 bg-sky-50 px-4 py-3 text-sm font-semibold text-slate-900 transition hover:bg-sky-100">
+                    <div class="rounded-3xl border-2 border-slate-900 bg-white p-5 sm:p-6 shadow-[4px_4px_0px_0px_#0f172a]">
+                        <h4 class="text-sm font-black uppercase tracking-wider text-slate-500 mb-3">Akses Cepat</h4>
+                        <div class="grid gap-2.5">
+                            <a href="{{ route('peserta.kelas.index') }}" class="flex items-center justify-between rounded-2xl border-2 border-slate-900 bg-sky-100 px-4 py-3 text-xs sm:text-sm font-black text-slate-900 shadow-[2px_2px_0px_0px_#0f172a] hover:bg-sky-200 transition">
                                 <span>Kelas Saya</span>
-                                <span>→</span>
+                                <span>&rarr;</span>
                             </a>
-                            <a href="{{ route('peserta.jadwal') }}" class="flex items-center justify-between rounded-none border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">
+                            <a href="{{ route('peserta.jadwal') }}" class="flex items-center justify-between rounded-2xl border-2 border-slate-900 bg-slate-50 px-4 py-3 text-xs sm:text-sm font-bold text-slate-800 shadow-[2px_2px_0px_0px_#0f172a] hover:bg-white transition">
                                 <span>Jadwal</span>
-                                <span>→</span>
+                                <span>&rarr;</span>
                             </a>
-                            <a href="{{ route('peserta.progress') }}" class="flex items-center justify-between rounded-none border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">
+                            <a href="{{ route('peserta.progress') }}" class="flex items-center justify-between rounded-2xl border-2 border-slate-900 bg-slate-50 px-4 py-3 text-xs sm:text-sm font-bold text-slate-800 shadow-[2px_2px_0px_0px_#0f172a] hover:bg-white transition">
                                 <span>Progress</span>
-                                <span>→</span>
+                                <span>&rarr;</span>
                             </a>
-                            <a href="{{ route('peserta.testimonial.index') }}" class="flex items-center justify-between rounded-none border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">
+                            <a href="{{ route('peserta.testimonial.index') }}" class="flex items-center justify-between rounded-2xl border-2 border-slate-900 bg-slate-50 px-4 py-3 text-xs sm:text-sm font-bold text-slate-800 shadow-[2px_2px_0px_0px_#0f172a] hover:bg-white transition">
                                 <span>Kirim Testimoni</span>
-                                <span>→</span>
+                                <span>&rarr;</span>
                             </a>
                         </div>
                     </div>
 
-                    <div class="rounded-none border border-blue-100 bg-blue-950 p-6 text-white shadow-sm">
-                        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-blue-200">Catatan Peserta</p>
-                        <p class="mt-3 text-sm leading-6 text-blue-100/90">
-                            Semua pengumuman di halaman ini adalah yang ditujukan untuk peserta dan seluruh pengguna. Pastikan melakukan refresh jika Anda tidak melihat update baru.
+                    <div class="rounded-3xl border-2 border-slate-900 bg-blue-900 p-6 text-white shadow-[4px_4px_0px_0px_#0f172a]">
+                        <span class="inline-block rounded-full border-2 border-slate-900 bg-amber-300 px-2.5 py-0.5 text-[10px] font-black uppercase text-slate-950 shadow-[1px_1px_0px_0px_#0f172a] mb-2">
+                            Catatan Penting
+                        </span>
+                        <p class="text-xs sm:text-sm leading-relaxed text-blue-100 font-medium">
+                            Semua pengumuman di halaman ini adalah pengumuman resmi dari Balatkop UKM Jateng. Pastikan selalu mengecek jadwal kelas dan presensi.
                         </p>
                     </div>
                 </aside>
             </div>
         </div>
     </div>
+    <x-announcement-modal />
 </x-layouts.app>

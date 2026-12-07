@@ -17,6 +17,7 @@ class StoreQuizRequest extends FormRequest
             'judul' => ['required', 'string', 'max:255'],
             'deskripsi' => ['nullable', 'string'],
             'tipe' => ['required', 'in:pretest,posttest'],
+            'url' => ['nullable', 'url:http,https', 'max:500'],
             'waktu_pengerjaan' => ['required', 'integer', 'min:5', 'max:300'],
             'nilai_maksimal' => ['required', 'integer', 'min:1', 'max:1000'],
             'mulai' => ['nullable', 'date'],

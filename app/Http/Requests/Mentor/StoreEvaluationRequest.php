@@ -17,7 +17,7 @@ class StoreEvaluationRequest extends FormRequest
             'judul' => ['required', 'string', 'max:255'],
             'isi' => ['nullable', 'string', 'required_without_all:url'],
             'pertemuan' => ['required', 'integer', 'min:1'],
-            'url' => ['nullable', 'url', 'max:255', 'required_without_all:isi'],
+            'url' => ['nullable', 'url:http,https', 'max:255', 'required_without_all:isi'],
         ];
     }
 

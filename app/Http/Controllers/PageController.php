@@ -24,9 +24,4 @@ class PageController extends Controller
             'testimonials' => Testimonial::with('user')->latest()->limit(3)->get(),
         ]);
     }
-
-    public function home(): View
-    {
-        return view('home');
-    }
 }

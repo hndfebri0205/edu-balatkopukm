@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
     <head>
         @include('partials.head')
     </head>
-    <body class="min-h-screen bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-        <flux:sidebar sticky stashable class="dark w-[18rem] sm:w-80 border-r border-blue-950/20 bg-linear-to-b from-blue-950 via-blue-900 to-sky-900 text-white">
+    <body class="min-h-screen bg-[#F0F5FF] text-slate-900 antialiased font-sans">
+        <flux:sidebar sticky stashable class="w-[18rem] sm:w-80 border-r-2 border-slate-900 bg-[#0F2447] text-white">
             <flux:sidebar.toggle class="lg:hidden" icon="x-mark" />
 
             @php
@@ -13,145 +13,225 @@
                 $roleMeta = [
                     'admin' => [
                         'subtitle' => 'Admin Control Center',
+                        'badge' => 'Admin',
+                        'badgeColor' => 'bg-amber-300 text-slate-900',
                     ],
                     'mentor' => [
                         'subtitle' => 'Mentor Teaching Panel',
+                        'badge' => 'Mentor',
+                        'badgeColor' => 'bg-emerald-300 text-slate-900',
                     ],
                     'peserta' => [
                         'subtitle' => 'Peserta Learning Panel',
+                        'badge' => 'Peserta',
+                        'badgeColor' => 'bg-sky-300 text-slate-900',
                     ],
                 ][$role] ?? [
                     'subtitle' => 'Learning Panel',
-                    'panel' => 'Akses Aktif',
-                    'description' => 'Akses fitur disesuaikan dengan peran akun Anda.',
-                    'chips' => ['Dashboard'],
+                    'badge' => ucfirst($role),
+                    'badgeColor' => 'bg-blue-300 text-slate-900',
                 ];
             @endphp
 
-            <a href="{{ route('dashboard') }}" class="flex items-start gap-3 px-5 py-4" wire:navigate>
-                <img src="/asset/bl.png" alt="Logo Akademi Balatkop" class="mt-0.5 h-12 w-12 shrink-0 object-contain">
+            <!-- Playful Claymorphic Logo Branding -->
+            <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-5 py-5 group" wire:navigate>
+                <div class="flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-slate-900 bg-sky-300 shadow-[3px_3px_0px_0px_#0f172a] group-hover:translate-x-[-1px] group-hover:translate-y-[-1px] transition-all">
+                    <img src="/asset/bl.png" alt="Logo Akademi Balatkop" class="h-8 w-8 object-contain">
+                </div>
 
-                <span class="grid min-w-0 pt-0.5 leading-tight">
-                    <span class="text-xl font-black tracking-tight sm:text-2xl">Akademi <br>
-                        <sup class="text-sky-200">Balatkop</sup></span>
-                    <span class="text-[0.62rem] uppercase tracking-[0.18em] text-blue-200/80 sm:text-[0.7rem] sm:tracking-[0.24em]">{{ $roleMeta['subtitle'] }}</span>
-                </span>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-xl font-black tracking-tight text-white">Akademi</span>
+                        <span class="rounded-full border-2 border-slate-900 {{ $roleMeta['badgeColor'] }} px-2 py-0.2 text-[10px] font-black uppercase shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                            {{ $roleMeta['badge'] }}
+                        </span>
+                    </div>
+                    <span class="text-[11px] font-bold text-sky-200 truncate block">{{ $roleMeta['subtitle'] }}</span>
+                </div>
             </a>
 
-            <flux:navlist variant="outline" class="mt-4 px-3">
+            <!-- Navlist in Playful Style -->
+            <flux:navlist variant="outline" class="mt-2 px-3.5 space-y-1">
                 <flux:navlist.group heading="Platform" class="grid">
-                    <flux:navlist.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" class="text-sm" wire:navigate>
-                        Dashboard
-                    </flux:navlist.item>
+                    <a href="{{ route('dashboard') }}"
+                       class="flex items-center gap-3 px-4 py-2.5 rounded-2xl border-2 border-slate-900 transition-all text-sm font-bold {{ request()->routeIs('dashboard') ? 'bg-sky-300 text-slate-950 shadow-[3px_3px_0px_0px_#0f172a]' : 'border-transparent text-blue-100 hover:border-slate-900 hover:bg-white/10 hover:text-white' }}"
+                       wire:navigate>
+                        <flux:icon name="home" class="size-4 shrink-0 {{ request()->routeIs('dashboard') ? 'text-slate-950' : 'text-sky-300' }}" />
+                        <span>Dashboard</span>
+                    </a>
                 </flux:navlist.group>
 
                 @if (auth()->user()->role === 'admin')
-                    <flux:navlist.group heading="Manajemen" class="mt-4 grid">
-                        <flux:navlist.item icon="user" :href="route('admin.akun.index')" :current="request()->routeIs('admin.akun.*')" class="text-sm" wire:navigate>
-                            Akun
-                        </flux:navlist.item>
-                        <flux:navlist.item icon="briefcase" :href="route('admin.program.index')" :current="request()->routeIs('admin.program.*')" class="text-sm" wire:navigate>
-                            Program
-                        </flux:navlist.item>
-                        <flux:navlist.item icon="book-open" :href="route('admin.kelas.index')" :current="request()->routeIs('admin.kelas.*')" class="text-sm" wire:navigate>
-                            Kelas
-                        </flux:navlist.item>
-                        <flux:navlist.item icon="check-circle" :href="route('admin.absensi.index')" :current="request()->routeIs('admin.absensi.*')" class="text-sm" wire:navigate>
-                            Presensi
-                        </flux:navlist.item>
-                        <flux:navlist.item icon="document" :href="route('admin.materi.index')" :current="request()->routeIs('admin.materi.*')" class="text-sm" wire:navigate>
-                            Materi
-                        </flux:navlist.item>
-                        <flux:navlist.item icon="clipboard" :href="route('admin.tugas.index')" :current="request()->routeIs('admin.tugas.*')" class="text-sm" wire:navigate>
-                            Tugas
-                        </flux:navlist.item>
-                        <flux:navlist.item icon="megaphone" :href="route('admin.pengumuman.index')" :current="request()->routeIs('admin.pengumuman.*')" class="text-sm" wire:navigate>
-                            Pengumuman
-                        </flux:navlist.item>
-                        <flux:navlist.item icon="chat-bubble-bottom-center-text" :href="route('admin.testimoni.index')" :current="request()->routeIs('admin.testimoni.*')" class="text-sm" wire:navigate>
-                            Testimoni
-                        </flux:navlist.item>
-                        <flux:navlist.item icon="chart-bar" :href="route('admin.laporan.index')" :current="request()->routeIs('admin.laporan.*')" class="text-sm" wire:navigate>
-                            Laporan
-                        </flux:navlist.item>
+                    <flux:navlist.group heading="Manajemen" class="mt-4 grid gap-1">
+                        <a href="{{ route('admin.akun.index') }}"
+                           class="flex items-center gap-3 px-4 py-2.5 rounded-2xl border-2 border-slate-900 transition-all text-sm font-bold {{ request()->routeIs('admin.akun.*') ? 'bg-sky-300 text-slate-950 shadow-[3px_3px_0px_0px_#0f172a]' : 'border-transparent text-blue-100 hover:border-slate-900 hover:bg-white/10 hover:text-white' }}"
+                           wire:navigate>
+                            <flux:icon name="user" class="size-4 shrink-0 {{ request()->routeIs('admin.akun.*') ? 'text-slate-950' : 'text-sky-300' }}" />
+                            <span>Akun Pengguna</span>
+                        </a>
+                        <a href="{{ route('admin.program.index') }}"
+                           class="flex items-center gap-3 px-4 py-2.5 rounded-2xl border-2 border-slate-900 transition-all text-sm font-bold {{ request()->routeIs('admin.program.*') ? 'bg-sky-300 text-slate-950 shadow-[3px_3px_0px_0px_#0f172a]' : 'border-transparent text-blue-100 hover:border-slate-900 hover:bg-white/10 hover:text-white' }}"
+                           wire:navigate>
+                            <flux:icon name="briefcase" class="size-4 shrink-0 {{ request()->routeIs('admin.program.*') ? 'text-slate-950' : 'text-sky-300' }}" />
+                            <span>Program</span>
+                        </a>
+                        <a href="{{ route('admin.kelas.index') }}"
+                           class="flex items-center gap-3 px-4 py-2.5 rounded-2xl border-2 border-slate-900 transition-all text-sm font-bold {{ request()->routeIs('admin.kelas.*') ? 'bg-sky-300 text-slate-950 shadow-[3px_3px_0px_0px_#0f172a]' : 'border-transparent text-blue-100 hover:border-slate-900 hover:bg-white/10 hover:text-white' }}"
+                           wire:navigate>
+                            <flux:icon name="book-open" class="size-4 shrink-0 {{ request()->routeIs('admin.kelas.*') ? 'text-slate-950' : 'text-sky-300' }}" />
+                            <span>Kelas</span>
+                        </a>
+                        <a href="{{ route('admin.absensi.index') }}"
+                           class="flex items-center gap-3 px-4 py-2.5 rounded-2xl border-2 border-slate-900 transition-all text-sm font-bold {{ request()->routeIs('admin.absensi.*') ? 'bg-sky-300 text-slate-950 shadow-[3px_3px_0px_0px_#0f172a]' : 'border-transparent text-blue-100 hover:border-slate-900 hover:bg-white/10 hover:text-white' }}"
+                           wire:navigate>
+                            <flux:icon name="check-circle" class="size-4 shrink-0 {{ request()->routeIs('admin.absensi.*') ? 'text-slate-950' : 'text-sky-300' }}" />
+                            <span>Presensi</span>
+                        </a>
+                        <a href="{{ route('admin.materi.index') }}"
+                           class="flex items-center gap-3 px-4 py-2.5 rounded-2xl border-2 border-slate-900 transition-all text-sm font-bold {{ request()->routeIs('admin.materi.*') ? 'bg-sky-300 text-slate-950 shadow-[3px_3px_0px_0px_#0f172a]' : 'border-transparent text-blue-100 hover:border-slate-900 hover:bg-white/10 hover:text-white' }}"
+                           wire:navigate>
+                            <flux:icon name="document" class="size-4 shrink-0 {{ request()->routeIs('admin.materi.*') ? 'text-slate-950' : 'text-sky-300' }}" />
+                            <span>Materi</span>
+                        </a>
+                        <a href="{{ route('admin.tugas.index') }}"
+                           class="flex items-center gap-3 px-4 py-2.5 rounded-2xl border-2 border-slate-900 transition-all text-sm font-bold {{ request()->routeIs('admin.tugas.*') ? 'bg-sky-300 text-slate-950 shadow-[3px_3px_0px_0px_#0f172a]' : 'border-transparent text-blue-100 hover:border-slate-900 hover:bg-white/10 hover:text-white' }}"
+                           wire:navigate>
+                            <flux:icon name="clipboard" class="size-4 shrink-0 {{ request()->routeIs('admin.tugas.*') ? 'text-slate-950' : 'text-sky-300' }}" />
+                            <span>Tugas</span>
+                        </a>
+                        <a href="{{ route('admin.pengumuman.index') }}"
+                           class="flex items-center gap-3 px-4 py-2.5 rounded-2xl border-2 border-slate-900 transition-all text-sm font-bold {{ request()->routeIs('admin.pengumuman.*') ? 'bg-sky-300 text-slate-950 shadow-[3px_3px_0px_0px_#0f172a]' : 'border-transparent text-blue-100 hover:border-slate-900 hover:bg-white/10 hover:text-white' }}"
+                           wire:navigate>
+                            <flux:icon name="megaphone" class="size-4 shrink-0 {{ request()->routeIs('admin.pengumuman.*') ? 'text-slate-950' : 'text-sky-300' }}" />
+                            <span class="flex-1 truncate">Pengumuman</span>
+                            <x-sidebar-announcement-badge :count="$unreadAnnouncementsCount ?? 0" />
+                        </a>
+                        <a href="{{ route('admin.testimoni.index') }}"
+                           class="flex items-center gap-3 px-4 py-2.5 rounded-2xl border-2 border-slate-900 transition-all text-sm font-bold {{ request()->routeIs('admin.testimoni.*') ? 'bg-sky-300 text-slate-950 shadow-[3px_3px_0px_0px_#0f172a]' : 'border-transparent text-blue-100 hover:border-slate-900 hover:bg-white/10 hover:text-white' }}"
+                           wire:navigate>
+                            <flux:icon name="chat-bubble-bottom-center-text" class="size-4 shrink-0 {{ request()->routeIs('admin.testimoni.*') ? 'text-slate-950' : 'text-sky-300' }}" />
+                            <span>Testimoni</span>
+                        </a>
+                        <a href="{{ route('admin.laporan.index') }}"
+                           class="flex items-center gap-3 px-4 py-2.5 rounded-2xl border-2 border-slate-900 transition-all text-sm font-bold {{ request()->routeIs('admin.laporan.*') ? 'bg-sky-300 text-slate-950 shadow-[3px_3px_0px_0px_#0f172a]' : 'border-transparent text-blue-100 hover:border-slate-900 hover:bg-white/10 hover:text-white' }}"
+                           wire:navigate>
+                            <flux:icon name="chart-bar" class="size-4 shrink-0 {{ request()->routeIs('admin.laporan.*') ? 'text-slate-950' : 'text-sky-300' }}" />
+                            <span>Monitoring</span>
+                        </a>
                     </flux:navlist.group>
                 @elseif (auth()->user()->canActAsMentor())
-                    <flux:navlist.group heading="Fitur Mentor" class="mt-4 grid">
-                        <flux:navlist.item icon="book-open" :href="route('mentor.kelas.index')" :current="request()->routeIs('mentor.kelas.index')" class="text-sm" wire:navigate>
-                            Kelas
-                        </flux:navlist.item>
-                        <flux:navlist.item icon="megaphone" :href="route('mentor.pengumuman.index').'#pengumuman'" :current="request()->routeIs('mentor.pengumuman.index')" class="text-sm" wire:navigate>
-                            Pengumuman
-                        </flux:navlist.item>
-                        <flux:navlist.item icon="check-circle" :href="route('mentor.absensi.index')" :current="request()->routeIs('mentor.absensi.index')" class="text-sm" wire:navigate>
-                            Presensi
-                        </flux:navlist.item>
+                    <flux:navlist.group heading="Fitur Mentor" class="mt-4 grid gap-1">
+                        <a href="{{ route('mentor.kelas.index') }}"
+                           class="flex items-center gap-3 px-4 py-2.5 rounded-2xl border-2 border-slate-900 transition-all text-sm font-bold {{ request()->routeIs('mentor.kelas.*') ? 'bg-sky-300 text-slate-950 shadow-[3px_3px_0px_0px_#0f172a]' : 'border-transparent text-blue-100 hover:border-slate-900 hover:bg-white/10 hover:text-white' }}"
+                           wire:navigate>
+                            <flux:icon name="book-open" class="size-4 shrink-0 {{ request()->routeIs('mentor.kelas.*') ? 'text-slate-950' : 'text-sky-300' }}" />
+                            <span>Kelas Saya</span>
+                        </a>
+                        <a href="{{ route('mentor.absensi.index') }}"
+                           class="flex items-center gap-3 px-4 py-2.5 rounded-2xl border-2 border-slate-900 transition-all text-sm font-bold {{ request()->routeIs('mentor.absensi.*') ? 'bg-sky-300 text-slate-950 shadow-[3px_3px_0px_0px_#0f172a]' : 'border-transparent text-blue-100 hover:border-slate-900 hover:bg-white/10 hover:text-white' }}"
+                           wire:navigate>
+                            <flux:icon name="check-circle" class="size-4 shrink-0 {{ request()->routeIs('mentor.absensi.*') ? 'text-slate-950' : 'text-sky-300' }}" />
+                            <span>Presensi</span>
+                        </a>
+                        <a href="{{ route('mentor.pengumuman.index').'#pengumuman' }}"
+                           class="flex items-center gap-3 px-4 py-2.5 rounded-2xl border-2 border-slate-900 transition-all text-sm font-bold {{ request()->routeIs('mentor.pengumuman.*') ? 'bg-sky-300 text-slate-950 shadow-[3px_3px_0px_0px_#0f172a]' : 'border-transparent text-blue-100 hover:border-slate-900 hover:bg-white/10 hover:text-white' }}"
+                           wire:navigate>
+                            <flux:icon name="megaphone" class="size-4 shrink-0 {{ request()->routeIs('mentor.pengumuman.*') ? 'text-slate-950' : 'text-sky-300' }}" />
+                            <span class="flex-1 truncate">Pengumuman</span>
+                            <x-sidebar-announcement-badge :count="$unreadAnnouncementsCount ?? 0" />
+                        </a>
+                         <a href="{{ route('mentor.monitoring.index') }}"
+                            class="flex items-center gap-3 px-4 py-2.5 rounded-2xl border-2 border-slate-900 transition-all text-sm font-bold {{ request()->routeIs('mentor.monitoring.*') ? 'bg-sky-300 text-slate-950 shadow-[3px_3px_0px_0px_#0f172a]' : 'border-transparent text-blue-100 hover:border-slate-900 hover:bg-white/10 hover:text-white' }}"
+                            wire:navigate>
+                             <flux:icon name="chart-bar" class="size-4 shrink-0 {{ request()->routeIs('mentor.monitoring.*') ? 'text-slate-950' : 'text-sky-300' }}" />
+                             <span>Monitoring</span>
+                         </a>
                     </flux:navlist.group>
-
                 @elseif (auth()->user()->role === 'peserta')
-                    <flux:navlist.group heading="Fitur Peserta" class="mt-4 grid">
-                        <flux:navlist.item icon="book-open" :href="route('peserta.kelas.index').'#kelas-saya'" :current="request()->routeIs('peserta.kelas.index')" class="text-sm" wire:navigate>
-                            Kelas
-                        </flux:navlist.item>
-                        <flux:navlist.item icon="check-circle" :href="route('peserta.absensi.index')" :current="request()->routeIs('peserta.absensi.*')" class="text-sm" wire:navigate>
-                            Presensi
-                        </flux:navlist.item>
-                        <flux:navlist.item icon="megaphone" :href="route('peserta.pengumuman.index').'#pengumuman'" :current="request()->routeIs('peserta.pengumuman.index')" class="text-sm" wire:navigate>
-                            Pengumuman
-                        </flux:navlist.item>
-                        <flux:navlist.item icon="chat-bubble-bottom-center-text" :href="route('peserta.testimonial.index')" :current="request()->routeIs('peserta.testimonial.*')" class="text-sm" wire:navigate>
-                            Testimoni
-                        </flux:navlist.item>
+                    <flux:navlist.group heading="Fitur Peserta" class="mt-4 grid gap-1">
+                        <a href="{{ route('peserta.kelas.index').'#kelas-saya' }}"
+                           class="flex items-center gap-3 px-4 py-2.5 rounded-2xl border-2 border-slate-900 transition-all text-sm font-bold {{ request()->routeIs('peserta.kelas.*') ? 'bg-sky-300 text-slate-950 shadow-[3px_3px_0px_0px_#0f172a]' : 'border-transparent text-blue-100 hover:border-slate-900 hover:bg-white/10 hover:text-white' }}"
+                           wire:navigate>
+                            <flux:icon name="book-open" class="size-4 shrink-0 {{ request()->routeIs('peserta.kelas.*') ? 'text-slate-950' : 'text-sky-300' }}" />
+                            <span>Kelas Saya</span>
+                        </a>
+                        <a href="{{ route('peserta.absensi.index') }}"
+                           class="flex items-center gap-3 px-4 py-2.5 rounded-2xl border-2 border-slate-900 transition-all text-sm font-bold {{ request()->routeIs('peserta.absensi.*') ? 'bg-sky-300 text-slate-950 shadow-[3px_3px_0px_0px_#0f172a]' : 'border-transparent text-blue-100 hover:border-slate-900 hover:bg-white/10 hover:text-white' }}"
+                           wire:navigate>
+                            <flux:icon name="check-circle" class="size-4 shrink-0 {{ request()->routeIs('peserta.absensi.*') ? 'text-slate-950' : 'text-sky-300' }}" />
+                            <span>Presensi</span>
+                        </a>
+                        <a href="{{ route('peserta.pengumuman.index').'#pengumuman' }}"
+                           class="flex items-center gap-3 px-4 py-2.5 rounded-2xl border-2 border-slate-900 transition-all text-sm font-bold {{ request()->routeIs('peserta.pengumuman.*') ? 'bg-sky-300 text-slate-950 shadow-[3px_3px_0px_0px_#0f172a]' : 'border-transparent text-blue-100 hover:border-slate-900 hover:bg-white/10 hover:text-white' }}"
+                           wire:navigate>
+                            <flux:icon name="megaphone" class="size-4 shrink-0 {{ request()->routeIs('peserta.pengumuman.*') ? 'text-slate-950' : 'text-sky-300' }}" />
+                            <span class="flex-1 truncate">Pengumuman</span>
+                            <x-sidebar-announcement-badge :count="$unreadAnnouncementsCount ?? 0" />
+                        </a>
+                        <a href="{{ route('peserta.testimonial.index') }}"
+                           class="flex items-center gap-3 px-4 py-2.5 rounded-2xl border-2 border-slate-900 transition-all text-sm font-bold {{ request()->routeIs('peserta.testimonial.*') ? 'bg-sky-300 text-slate-950 shadow-[3px_3px_0px_0px_#0f172a]' : 'border-transparent text-blue-100 hover:border-slate-900 hover:bg-white/10 hover:text-white' }}"
+                           wire:navigate>
+                            <flux:icon name="chat-bubble-bottom-center-text" class="size-4 shrink-0 {{ request()->routeIs('peserta.testimonial.*') ? 'text-slate-950' : 'text-sky-300' }}" />
+                            <span>Testimoni</span>
+                        </a>
                     </flux:navlist.group>
                 @endif
-
-                <!-- <flux:navlist.group heading="Akun" class="mt-4 grid">
-                    <flux:navlist.item icon="cog" href="{{ route('settings.profile') }}" class="text-sm" wire:navigate>
-                        Pengaturan
-                    </flux:navlist.item>
-                </flux:navlist.group> -->
             </flux:navlist>
 
             <flux:spacer />
 
-            <div class="px-4 pb-5">
-                <div class="rounded-none bg-white/10 p-4 ring-1 ring-white/10">
+            <!-- User Card with Playful Claymorphism -->
+            <div class="px-4 pb-5 pt-3">
+                <div class="rounded-3xl border-2 border-slate-900 bg-[#16325C] p-4 shadow-[3px_3px_0px_0px_#0f172a]">
                     <div class="flex items-center gap-3">
-                        <span class="flex size-11 shrink-0 items-center justify-center rounded-none bg-white/15 text-sm font-bold text-white ring-1 ring-white/15">
+                        <span class="flex size-11 shrink-0 items-center justify-center rounded-2xl border-2 border-slate-900 bg-sky-300 text-sm font-black text-slate-950 shadow-[2px_2px_0px_0px_#0f172a]">
                             {{ auth()->user()->initials() }}
                         </span>
 
                         <div class="min-w-0">
-                            <p class="truncate text-sm font-semibold text-white">{{ auth()->user()->name }}</p>
-                            <p class="truncate text-xs text-blue-200/80">{{ ucfirst(auth()->user()->role) }}</p>
+                            <p class="truncate text-sm font-bold text-white">{{ auth()->user()->name }}</p>
+                            <span class="inline-block mt-0.5 rounded-full border border-slate-900 bg-sky-200/90 px-2 py-0.2 text-[10px] font-bold text-slate-900 uppercase">
+                                {{ ucfirst(auth()->user()->role) }}
+                            </span>
                         </div>
                     </div>
 
-                    <form method="POST" action="{{ route('logout') }}" class="mt-4">
+                    <form method="POST" action="{{ route('logout') }}" class="mt-3.5">
                         @csrf
                         <button
                             type="submit"
-                            class="flex w-full items-center justify-center rounded-none bg-white px-4 py-3 text-sm font-semibold text-blue-700 transition hover:bg-sky-50"
+                            class="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-slate-900 bg-rose-400 hover:bg-rose-300 px-4 py-2.5 text-xs font-black text-slate-950 shadow-[2px_2px_0px_0px_#0f172a] hover:translate-x-[-1px] hover:translate-y-[-1px] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all"
                         >
-                            Keluar
+                            <flux:icon name="arrow-right-start-on-rectangle" class="size-3.5 text-slate-950" />
+                            <span>Keluar</span>
                         </button>
                     </form>
                 </div>
             </div>
         </flux:sidebar>
 
-        <flux:header class="border-b border-white/60 bg-white/85 backdrop-blur lg:hidden dark:border-slate-800 dark:bg-slate-950/85">
-            <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
+        <flux:header class="border-b-2 border-slate-900 bg-white/95 backdrop-blur-sm lg:hidden shadow-xs">
+            <div class="relative inline-flex items-center">
+                <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
+                @if (($unreadAnnouncementsCount ?? 0) > 0)
+                    <span
+                        data-mobile-announcement-indicator
+                        aria-hidden="true"
+                        class="pointer-events-none absolute right-0.5 top-0.5 size-2.5 rounded-full border border-slate-900 bg-amber-300"
+                    ></span>
+                    <span class="sr-only">Ada {{ $unreadAnnouncementsCount }} pengumuman belum dibaca</span>
+                @endif
+            </div>
 
             <div class="ml-3 flex min-w-0 flex-col">
-                <span class="truncate text-sm font-semibold text-slate-900 dark:text-white">Akademi Balatkop</span>
-                <span class="truncate text-xs text-slate-500 dark:text-slate-400">{{ $roleMeta['subtitle'] }}</span>
+                <span class="truncate text-sm font-black text-slate-900">Akademi Balatkop</span>
+                <span class="truncate text-xs font-bold text-blue-700">{{ $roleMeta['subtitle'] }}</span>
             </div>
 
             <flux:spacer />
 
             <div class="flex items-center gap-2">
-                <span class="flex size-9 items-center justify-center rounded-full bg-blue-600 text-xs font-semibold text-white">
+                <span class="flex size-9 items-center justify-center rounded-xl border-2 border-slate-900 bg-sky-300 text-xs font-black text-slate-950 shadow-[1.5px_1.5px_0px_0px_#0f172a]">
                     {{ auth()->user()->initials() }}
                 </span>
             </div>

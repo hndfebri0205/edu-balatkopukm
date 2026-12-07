@@ -80,9 +80,19 @@ class KelasController extends Controller
 
     public function destroy(Kelas $kelas): RedirectResponse
     {
+        $nama = $kelas->nama;
+
+        $kelas->quizzes()->with('submissions')->get()->each(function (Quiz $quiz): void {
+            foreach ($quiz->submissions as $submission) {
+                if ($submission->file) {
+                    Storage::disk('public')->delete($submission->file);
+                }
+            }
+        });
+
         $kelas->delete();
 
-        return back()->with('status', 'Kelas berhasil dihapus.');
+        return redirect()->route('admin.kelas.index')->with('status', 'Kelas ' . $nama . ' berhasil dihapus.');
     }
 
     public function show(Kelas $kelas): View
@@ -91,10 +101,10 @@ class KelasController extends Controller
             'kelas' => $kelas->load([
                 'program',
                 'enrollments.peserta',
-                'materis' => fn ($query) => $query->latest(),
-                'tugas' => fn ($query) => $query->latest(),
-                'quizzes' => fn ($query) => $query->latest(),
-                'absensis' => fn ($query) => $query->latest(),
+                'materis' => fn ($query) => $query->latest()->with(['creator', 'diskusiKomentars.user'])->withCount('diskusiKomentars'),
+                'tugas' => fn ($query) => $query->latest()->with(['creator', 'submissions']),
+                'quizzes' => fn ($query) => $query->latest()->with(['creator', 'submissions.peserta']),
+                'absensis' => fn ($query) => $query->latest()->with('creator'),
             ]),
         ]);
     }
@@ -135,6 +145,7 @@ class KelasController extends Controller
 
         Materi::create([
             'kelas_id' => $kelas->id,
+            'created_by' => Auth::id(),
             'judul' => $request->validated('judul'),
             'isi' => $request->validated('isi'),
             'pertemuan' => $request->validated('pertemuan'),
@@ -149,10 +160,15 @@ class KelasController extends Controller
 
     public function storeTugas(StoreTugasRequest $request, Kelas $kelas): RedirectResponse
     {
+        $filePath = Tugas::storeQuestionFile($request->file('file_soal') ?? $request->file('file'));
+
         Tugas::create([
             'kelas_id' => $kelas->id,
+            'created_by' => Auth::id(),
             'judul' => $request->validated('judul'),
             'deskripsi' => $request->validated('deskripsi'),
+            'file_soal' => $filePath,
+            'url' => $request->validated('url'),
             'deadline' => $request->validated('deadline'),
             'nilai_maksimal' => $request->validated('nilai_maksimal'),
             'status' => $request->validated('status'),
@@ -165,9 +181,11 @@ class KelasController extends Controller
     {
         Quiz::create([
             'kelas_id' => $kelas->id,
+            'created_by' => Auth::id(),
             'judul' => $request->validated('judul'),
             'deskripsi' => $request->validated('deskripsi'),
             'tipe' => $request->validated('tipe'),
+            'url' => $request->validated('url'),
             'waktu_pengerjaan' => $request->validated('waktu_pengerjaan'),
             'nilai_maksimal' => $request->validated('nilai_maksimal'),
             'mulai' => $request->validated('mulai'),
@@ -193,6 +211,12 @@ class KelasController extends Controller
     {
         abort_unless($quiz->kelas_id === $kelas->id, 403);
 
+        foreach ($quiz->submissions as $submission) {
+            if ($submission->file) {
+                Storage::disk('public')->delete($submission->file);
+            }
+        }
+
         $quiz->delete();
 
         return back()->with('status', 'Quiz berhasil dihapus.');
@@ -200,12 +224,21 @@ class KelasController extends Controller
 
     public function storeDiskusi(StoreDiskusiRequest $request, Kelas $kelas): RedirectResponse
     {
+        $file = $request->file('file');
+        $filePath = null;
+        if ($file) {
+            $filePath = $file->storeAs('materi-files', $file->getClientOriginalName(), 'public');
+        }
+        $filePath = $request->file('file')?->store('materi-files', 'public');
+
         Materi::create([
             'kelas_id' => $kelas->id,
+            'created_by' => Auth::id(),
             'judul' => 'Diskusi: '.Str::title($request->validated('topik')),
             'isi' => $request->validated('isi'),
             'pertemuan' => $request->validated('pertemuan'),
             'tipe' => 'artikel',
+            'file' => $filePath,
             'url' => null,
             'urutan' => (int) Materi::where('kelas_id', $kelas->id)->max('urutan') + 1,
         ]);
@@ -220,10 +253,12 @@ class KelasController extends Controller
             'isi' => ['nullable', 'string', 'required_without:url'],
             'pertemuan' => ['required', 'integer', 'min:1'],
             'url' => ['nullable', 'url', 'max:255', 'required_without:isi'],
+            'url' => ['nullable', 'url:http,https', 'max:255', 'required_without:isi'],
         ]);
 
         Materi::create([
             'kelas_id' => $kelas->id,
+            'created_by' => Auth::id(),
             'judul' => 'Evaluasi: '.trim($validated['judul']),
             'isi' => $validated['isi'] ?? null,
             'pertemuan' => $validated['pertemuan'],
@@ -244,8 +279,9 @@ class KelasController extends Controller
             'isi' => ['nullable', 'string'],
             'pertemuan' => ['required', 'integer', 'min:1'],
             'tipe' => ['required', 'in:pdf,ppt,video,link,artikel'],
-            'file' => ['nullable', 'file', 'mimes:pdf,ppt,pptx,mp4,mov,avi,wmv,mkv', 'max:51200'],
-            'url' => ['nullable', 'url', 'max:255'],
+            'file' => ['nullable', 'file', 'mimes:pdf,doc,docx,ppt,pptx,xls,xlsx,zip,rar,png,jpg,jpeg,gif,webp,txt,csv,md,json,mp4,webm,ogg,mov,avi,wmv,mkv', 'max:51200'],
+            'url' => ['nullable', 'url', 'max:500'],
+            'url' => ['nullable', 'url:http,https', 'max:500'],
         ]);
 
         if ($request->hasFile('file')) {
@@ -278,7 +314,20 @@ class KelasController extends Controller
     {
         abort_unless($tugas->kelas_id === $kelas->id, 403);
 
-        $tugas->update($request->validated());
+        $filePath = Tugas::storeQuestionFile(
+            $request->file('file_soal') ?? $request->file('file'),
+            $tugas->file_soal,
+        );
+
+        $tugas->update([
+            'judul' => $request->validated('judul'),
+            'deskripsi' => $request->validated('deskripsi'),
+            'file_soal' => $filePath,
+            'url' => $request->validated('url'),
+            'deadline' => $request->validated('deadline'),
+            'nilai_maksimal' => $request->validated('nilai_maksimal'),
+            'status' => $request->validated('status'),
+        ]);
 
         return back()->with('status', 'Tugas berhasil diperbarui.');
     }
@@ -287,6 +336,7 @@ class KelasController extends Controller
     {
         abort_unless($tugas->kelas_id === $kelas->id, 403);
 
+        Tugas::deleteQuestionFile($tugas->file_soal);
         $tugas->delete();
 
         return back()->with('status', 'Tugas berhasil dihapus.');

@@ -15,6 +15,8 @@ class AnnouncementController extends Controller
         /** @var User $user */
         $user = $request->user();
 
+        Announcement::markAllAsReadFor($user);
+
         return view('peserta.pengumuman.index', [
             'announcements' => Announcement::with('creator')
                 ->visibleTo($user)

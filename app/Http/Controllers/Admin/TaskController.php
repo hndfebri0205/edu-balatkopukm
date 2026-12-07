@@ -3,17 +3,19 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreTaskRequest;
+use App\Http\Requests\Admin\UpdateTaskRequest;
 use App\Models\Tugas;
 use App\Models\Kelas;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class TaskController extends Controller
 {
     public function index()
     {
-        $tasks = Tugas::with('kelas')
+        $tasks = Tugas::with(['kelas.mentor', 'creator'])
             ->when(request('q'), fn($q) => $q->where('judul', 'like', '%'.request('q').'%'))
             ->latest()
             ->paginate(15)
@@ -31,7 +33,11 @@ class TaskController extends Controller
     {
         $ids = (array) $request->input('ids', []);
 
-        Tugas::whereIn('id', $ids)->delete();
+        $tasks = Tugas::whereIn('id', $ids)->get();
+        foreach ($tasks as $task) {
+            Tugas::deleteQuestionFile($task->file_soal);
+            $task->delete();
+        }
 
         return redirect()->route('admin.tugas.index')->with('status', 'Tugas terpilih berhasil dihapus.');
     }
@@ -43,21 +49,11 @@ class TaskController extends Controller
         return view('admin.tugas.create', compact('kelas'));
     }
 
-    public function store(\App\Http\Requests\Admin\StoreTaskRequest $request): RedirectResponse
+    public function store(StoreTaskRequest $request): RedirectResponse
     {
-        $data = $request->validate([
-            'kelas_id' => ['required', 'exists:kelas,id'],
-            'judul' => ['required', 'string', 'max:255'],
-            'deskripsi' => ['nullable', 'string'],
-            'file_soal' => ['nullable', 'file', 'max:51200'],
-            'deadline' => ['required', 'date'],
-            'nilai_maksimal' => ['required', 'integer', 'min:1'],
-            'status' => ['required', 'in:draft,aktif,selesai'],
-        ]);
-
-        if ($request->hasFile('file_soal')) {
-            $data['file_soal'] = $request->file('file_soal')->store('tugas_files', 'public');
-        }
+        $data = $request->validated();
+        $data['created_by'] = Auth::id();
+        $data['file_soal'] = Tugas::storeQuestionFile($request->file('file_soal'));
 
         Tugas::create($data);
 
@@ -71,24 +67,10 @@ class TaskController extends Controller
         return view('admin.tugas.edit', ['task' => $task, 'kelas' => $kelas]);
     }
 
-    public function update(\App\Http\Requests\Admin\UpdateTaskRequest $request, Tugas $task): RedirectResponse
+    public function update(UpdateTaskRequest $request, Tugas $task): RedirectResponse
     {
-        $data = $request->validate([
-            'kelas_id' => ['required', 'exists:kelas,id'],
-            'judul' => ['required', 'string', 'max:255'],
-            'deskripsi' => ['nullable', 'string'],
-            'file_soal' => ['nullable', 'file', 'max:51200'],
-            'deadline' => ['required', 'date'],
-            'nilai_maksimal' => ['required', 'integer', 'min:1'],
-            'status' => ['required', 'in:draft,aktif,selesai'],
-        ]);
-
-        if ($request->hasFile('file_soal')) {
-            if ($task->file_soal) {
-                Storage::disk('public')->delete($task->file_soal);
-            }
-            $data['file_soal'] = $request->file('file_soal')->store('tugas_files', 'public');
-        }
+        $data = $request->validated();
+        $data['file_soal'] = Tugas::storeQuestionFile($request->file('file_soal'), $task->file_soal);
 
         $task->update($data);
 
@@ -97,10 +79,7 @@ class TaskController extends Controller
 
     public function destroy(Tugas $task): RedirectResponse
     {
-        if ($task->file_soal) {
-            Storage::disk('public')->delete($task->file_soal);
-        }
-
+        Tugas::deleteQuestionFile($task->file_soal);
         $task->delete();
 
         return redirect()->route('admin.tugas.index')->with('status', 'Tugas berhasil dihapus.');

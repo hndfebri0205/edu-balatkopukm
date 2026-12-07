@@ -8,11 +8,28 @@
 						<h1 class="text-3xl font-extrabold tracking-tight text-slate-900">{{ $tugas->judul }}</h1>
 						<p class="mt-2 text-sm text-slate-600">Kelas: {{ $kelas->nama }}</p>
 						<p class="mt-1 text-sm text-slate-600">Nilai maksimal: {{ $tugas->nilai_maksimal }}</p>
+						<div class="mt-2 flex flex-wrap items-center gap-2">
+							<x-creator-badge :creator="$tugas->creator" />
+						</div>
 					</div>
 
 					<a href="{{ route('admin.kelas.show', $kelas) }}" class="inline-flex items-center justify-center rounded-none border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-100">Kembali ke Kelas</a>
 				</div>
 			</section>
+
+			@if (trim((string) $tugas->deskripsi) !== '' || $tugas->file_soal || count($tugas->mediaLinks()) > 0)
+				<section class="overflow-hidden rounded-none border border-slate-200 bg-white shadow-sm">
+					<div class="p-6 space-y-2">
+						<h2 class="text-xs font-semibold uppercase tracking-[0.2em] text-slate-600">Instruksi &amp; Lampiran Soal Tugas</h2>
+						@if (trim((string) $tugas->deskripsi) !== '')
+							<div class="text-sm leading-relaxed text-slate-800">
+								{!! $tugas->formattedDeskripsiHtml() !!}
+							</div>
+						@endif
+					</div>
+					<x-tugas-media-preview :tugas="$tugas" :embedded="true" />
+				</section>
+			@endif
 
 			@if (session('status'))
 				<div class="rounded-none border border-emerald-200 bg-emerald-50 px-4 py-3 text-emerald-800">{{ session('status') }}</div>

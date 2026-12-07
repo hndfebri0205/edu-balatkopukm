@@ -1,91 +1,111 @@
 <x-layouts.app>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-[#0b2158] dark:text-gray-200 leading-tight">
-            {{ __('Detail Kelas') }}
+        <h2 class="font-black text-xl text-slate-900 leading-tight">
+            {{ __('Kelola Detail Kelas (Admin)') }}
         </h2>
     </x-slot>
 
-    <!-- Header Profiling Banner (Moodle style dark blue) -->
-    <div class="bg-[#0b2158] px-4 py-8 sm:py-10 text-white sm:px-6 md:px-8 lg:px-12">
-        <div class="max-w-7xl mx-auto space-y-4">
-            <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                <h1 class="flex items-center gap-3 text-2xl font-bold sm:text-3xl lg:text-4xl">
-                    <span class="text-white/60">&raquo;</span>
-                    {{ $kelas->nama }} @if($kelas->program) ({{ $kelas->program->nama }}) @endif
-                </h1>
+    <div class="min-h-full bg-[#F0F5FF] py-6 sm:py-8 lg:py-10">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-6">
 
-                <a href="{{ route('admin.kelas.index', ['edit' => $kelas->id]) }}" class="inline-flex items-center justify-center rounded-none bg-white px-4 py-2 text-sm font-semibold text-[#0b2158] transition hover:bg-slate-100">
-                    Edit Kelas & Alur
-                </a>
-            </div>
-            
-            <div class="flex items-center gap-2 text-sm text-white/80 font-medium">
-                <a href="{{ route('admin.dashboard') }}" class="hover:underline flex items-center shrink-0">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-4 shrink-0">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
-                    </svg>
-                </a>
-                <span class="text-white/60">&rsaquo;</span>
-                <a href="{{ route('admin.kelas.index') }}" class="hover:underline shrink-0">Daftar Kelas</a>
-                <span class="text-white/60">&rsaquo;</span>
-                <span class="shrink-0 line-clamp-1">{{ \Illuminate\Support\Str::limit($kelas->nama, 30) }}</span>
-            </div>
-        </div>
-    </div>
+            <!-- Hero Banner Claymorphic Blue -->
+            <section class="relative overflow-hidden rounded-3xl border-2 border-slate-900 bg-gradient-to-r from-blue-700 via-blue-600 to-sky-600 p-6 sm:p-8 text-white shadow-[5px_5px_0px_0px_#0f172a]">
+                <!-- Playful Decorative Circles -->
+                <div class="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full border-2 border-slate-900 bg-sky-400/30"></div>
+                <div class="pointer-events-none absolute right-24 bottom-2 h-20 w-20 rounded-full border-2 border-slate-900 bg-amber-300/30"></div>
 
-    <!-- Tabs Content -->
-    <div x-data="{ tab: 'konten' }" class="min-h-screen bg-slate-50">
-        <!-- Tabs Container -->
-        <div class="border-b border-slate-200 bg-white shadow-sm">
-            <div class="mx-auto flex items-center justify-between max-w-7xl px-4 sm:px-6 md:px-8 lg:px-12">
-                <div class="flex gap-4 overflow-x-auto">
-                    <button @click="tab = 'konten'" :class="tab === 'konten' ? 'border-b-2 border-sky-600 text-sky-700' : 'text-slate-500 hover:text-slate-700'" class="px-4 py-4 text-sm font-semibold whitespace-nowrap">Konten</button>
-                    <button @click="tab = 'kelola'" :class="tab === 'kelola' ? 'border-b-2 border-sky-600 text-sky-700' : 'text-slate-500 hover:text-slate-700'" class="px-4 py-4 text-sm font-semibold whitespace-nowrap">Kelola &amp; Upload</button>
-                    <button @click="tab = 'peserta'" :class="tab === 'peserta' ? 'border-b-2 border-sky-600 text-sky-700' : 'text-slate-500 hover:text-slate-700'" class="px-4 py-4 text-sm font-semibold whitespace-nowrap">Peserta ({{ $kelas->enrollments->count() }})</button>
-                </div>
+                <div class="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+                    <div class="space-y-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="inline-flex items-center gap-1.5 rounded-full border-2 border-slate-900 bg-sky-300 px-3 py-0.5 text-xs font-black uppercase text-slate-950 shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                                <flux:icon name="shield-check" class="size-3.5" />
+                                <span>Kelola Kelas Administrator</span>
+                            </span>
+                            <span class="rounded-full border-2 border-slate-900 bg-white px-3 py-0.5 text-xs font-black uppercase text-slate-900 shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                                {{ $kelas->kode_kelas }}
+                            </span>
+                            <span class="rounded-full border-2 border-slate-900 {{ $kelas->status === 'aktif' ? 'bg-emerald-300 text-slate-950' : 'bg-slate-200 text-slate-800' }} px-3 py-0.5 text-xs font-black uppercase shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                                {{ ucfirst($kelas->status) }}
+                            </span>
+                        </div>
 
-                <div class="flex items-center gap-2">
-                    <!-- Mobile icon buttons -->
-                    <div class="flex gap-2 sm:hidden">
-                        <button @click="tab = 'kelola'" aria-label="Tambah Materi" title="Tambah Materi" class="inline-flex items-center justify-center w-9 h-9 rounded bg-sky-600 text-white hover:bg-sky-700">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                        </button>
-                        <button @click="tab = 'kelola'" aria-label="Tambah Tugas" title="Tambah Tugas" class="inline-flex items-center justify-center w-9 h-9 rounded bg-emerald-600 text-white hover:bg-emerald-700">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m2 0a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.5a2 2 0 0 0-1.415.586L12 9l-1.085-1.414A2 2 0 0 0 9.5 7H6a2 2 0 0 0-2 2v3a2 2 0 0 0 2 2h2"/></svg>
-                        </button>
-                        <button @click="tab = 'kelola'" aria-label="Tambah Quiz" title="Tambah Quiz" class="inline-flex items-center justify-center w-9 h-9 rounded bg-indigo-600 text-white hover:bg-indigo-700">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6M12 9v6M21 12a9 9 0 1 0-18 0 9 9 0 0 0 18 0z"/></svg>
-                        </button>
-                        <button @click="tab = 'peserta'" aria-label="Kelola Peserta" title="Kelola Peserta" class="inline-flex items-center justify-center w-9 h-9 rounded border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 0 0-4-4h-1M9 20H4v-2a4 4 0 0 1 4-4h1m8-4a4 4 0 1 1-8 0 4 4 0 0 1 8 0z"/></svg>
-                        </button>
+                        <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight">
+                            {{ $kelas->nama }}
+                        </h1>
+
+                        <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-blue-100">
+                            <span>Program: <strong class="text-white">{{ $kelas->program->nama ?? 'Balatkop UKM' }}</strong></span>
+                            <span>·</span>
+                            <span>Mentor: <strong class="text-white">{{ $kelas->mentor->name ?? 'Belum Ditentukan' }}</strong></span>
+                            <span>·</span>
+                            <span>Peserta: <strong class="text-white">{{ $kelas->enrollments->count() }}/{{ $kelas->kapasitas }}</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                        <a href="{{ route('admin.kelas.index', ['edit' => $kelas->id]) }}" class="inline-flex items-center gap-1.5 rounded-2xl border-2 border-slate-900 bg-amber-300 hover:bg-amber-200 px-4 py-2.5 text-xs font-black text-slate-950 shadow-[2px_2px_0px_0px_#0f172a] hover:translate-x-[-1px] hover:translate-y-[-1px] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all">
+                            <flux:icon name="pencil-square" class="size-3.5" />
+                            <span>Edit Kelas &amp; Alur</span>
+                        </a>
+
+                        <!-- Tombol Hapus Kelas Admin -->
+                        <form method="POST" action="{{ route('admin.kelas.destroy', $kelas) }}" onsubmit="return confirm('Apakah Anda yakin ingin menghapus kelas {{ addslashes($kelas->nama) }}? Semua materi, tugas, kuis, dan data peserta di kelas ini akan terhapus secara permanen.');" class="inline">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="inline-flex items-center gap-1.5 rounded-2xl border-2 border-slate-900 bg-rose-200 hover:bg-rose-300 px-4 py-2.5 text-xs font-black text-rose-950 shadow-[2px_2px_0px_0px_#0f172a] hover:translate-x-[-1px] hover:translate-y-[-1px] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all">
+                                <flux:icon name="trash" class="size-3.5 text-rose-700" />
+                                <span>Hapus Kelas</span>
+                            </button>
+                        </form>
+
+                        <a href="{{ route('admin.kelas.index') }}" class="inline-flex items-center gap-1.5 rounded-2xl border-2 border-slate-900 bg-white hover:bg-slate-50 px-4 py-2.5 text-xs font-black text-slate-800 shadow-[2px_2px_0px_0px_#0f172a] hover:translate-x-[-1px] hover:translate-y-[-1px] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all">
+                            <flux:icon name="arrow-left" class="size-3.5" />
+                            <span>Daftar Kelas</span>
+                        </a>
                     </div>
                 </div>
-            </div>
-        </div>
+            </section>
 
-        <div class="h-full bg-slate-50 pb-8 sm:pb-10">
-            <div class="mx-auto max-w-7xl space-y-6">
-
-                @if (session('status'))
-                    <div class="rounded border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-                        {{ session('status') }}
+            <!-- Alerts -->
+            @if (session('status'))
+                <div class="rounded-2xl border-2 border-slate-900 bg-emerald-300 p-4 text-center font-bold text-slate-950 shadow-[3px_3px_0px_0px_#0f172a]">
+                    <div class="flex items-center justify-center gap-2">
+                        <flux:icon name="check-circle" class="size-5" />
+                        <span>{{ session('status') }}</span>
                     </div>
-                @endif
+                </div>
+            @endif
 
-                @if ($errors->any())
-                    <div class="rounded border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-                        <p class="font-semibold">Periksa input berikut:</p>
-                        <ul class="mt-2 list-disc space-y-1 pl-5">
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
+            @if ($errors->any())
+                <div class="rounded-2xl border-2 border-slate-900 bg-rose-200 p-4 text-xs font-bold text-rose-950 shadow-[3px_3px_0px_0px_#0f172a]">
+                    <p class="font-black text-sm mb-1">Periksa kembali input Anda:</p>
+                    <ul class="list-disc pl-5 space-y-1">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
 
-                <!-- TAB KONTEN (PREVIEW PESERTA) -->
-                <div x-show="tab === 'konten'">
+            <!-- Tabs Claymorphic Navigation -->
+            <div x-data="{ tab: 'konten' }" class="space-y-6">
+                <div class="flex flex-wrap gap-2.5 sm:gap-3">
+                    <button type="button" @click="tab = 'konten'" :class="tab === 'konten' ? 'bg-blue-600 text-white shadow-[3px_3px_0px_0px_#0f172a]' : 'bg-white text-slate-800 hover:bg-slate-50 shadow-[2px_2px_0px_0px_#0f172a]'" class="inline-flex items-center gap-2 rounded-2xl border-2 border-slate-900 px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-black transition-all">
+                        <flux:icon name="book-open" class="size-4" />
+                        <span>Alur Konten Pembelajaran</span>
+                    </button>
+                    <button type="button" @click="tab = 'kelola'" :class="tab === 'kelola' ? 'bg-blue-600 text-white shadow-[3px_3px_0px_0px_#0f172a]' : 'bg-white text-slate-800 hover:bg-slate-50 shadow-[2px_2px_0px_0px_#0f172a]'" class="inline-flex items-center gap-2 rounded-2xl border-2 border-slate-900 px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-black transition-all">
+                        <flux:icon name="plus-circle" class="size-4" />
+                        <span>Kelola &amp; Tambah Konten</span>
+                    </button>
+                    <button type="button" @click="tab = 'peserta'" :class="tab === 'peserta' ? 'bg-blue-600 text-white shadow-[3px_3px_0px_0px_#0f172a]' : 'bg-white text-slate-800 hover:bg-slate-50 shadow-[2px_2px_0px_0px_#0f172a]'" class="inline-flex items-center gap-2 rounded-2xl border-2 border-slate-900 px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-black transition-all">
+                        <flux:icon name="user-group" class="size-4" />
+                        <span>Peserta Terdaftar ({{ $kelas->enrollments->count() }})</span>
+                    </button>
+                </div>
+
+                <!-- TAB 1: KONTEN PEMBELAJARAN (ACCORDION ALUR LENGKAP) -->
+                <div x-show="tab === 'konten'" class="space-y-5">
                     @php
                         $materiPembelajaran = $kelas->materis->reject(fn ($materi) => str_starts_with(strtolower($materi->judul), 'diskusi:') || str_starts_with(strtolower($materi->judul), 'evaluasi:'))->values();
                         $diskusiKelas = $kelas->materis->filter(fn ($materi) => str_starts_with(strtolower($materi->judul), 'diskusi:'))->values();
@@ -93,706 +113,936 @@
                         $pretests = $kelas->quizzes->where('tipe', 'pretest')->values();
                         $posttests = $kelas->quizzes->where('tipe', 'posttest')->values();
                     @endphp
-                    <div class="h-auto bg-white py-8 sm:py-10 min-h-screen">
-                        <div class="mx-auto max-w-7xl space-y-6 px-4 sm:px-6 lg:px-8">                            
-                            <!-- Presensi -->
-                            <details class="group mb-5" open>
-                                <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
-                                    <div class="flex items-center gap-4">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5 transition-transform group-open:rotate-180 text-slate-500">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-                                        </svg>
-                                        <h2 class="text-xl font-medium tracking-tight">Presensi</h2>
-                                    </div>
-                                </summary>
-                                <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-5">
-                                    @if ($kelas->absensis->isEmpty())
-                                        <div class="text-sm text-slate-500 pl-11">Belum ada sesi presensi untuk kelas ini.</div>
-                                    @else
-                                        @foreach ($kelas->absensis as $session)
-                                            <div class="flex items-start gap-4 p-2 transition hover:bg-slate-50 rounded-md">
-                                                <div class="bg-emerald-100 text-emerald-600 p-2.5 rounded shadow-sm shrink-0">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-6h.008v.008H12v-.008ZM12 15h.008v.008H12V15Zm0 2.25h.008v.008H12v-.008ZM9.75 15h.008v.008H9.75V15Zm0 2.25h.008v.008H9.75v-.008ZM7.5 15h.008v.008H7.5V15Zm0 2.25h.008v.008H7.5v-.008Zm6.75-4.5h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V15Zm0 2.25h.008v.008h-.008v-.008Zm2.25-4.5h.008v.008H16.5v-.008Zm0 2.25h.008v.008H16.5V15Z" />
-                                                    </svg>
+
+                    <!-- 1. Presensi -->
+                    <details class="group rounded-3xl border-2 border-slate-900 bg-white shadow-[4px_4px_0px_0px_#0f172a] overflow-hidden" open>
+                        <summary class="flex cursor-pointer list-none items-center justify-between bg-sky-50/70 p-5 font-black text-slate-900 transition hover:bg-sky-100">
+                            <div class="flex items-center gap-3">
+                                <span class="flex size-9 items-center justify-center rounded-xl border-2 border-slate-900 bg-emerald-300 shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                                    <flux:icon name="calendar" class="size-4 text-slate-950" />
+                                </span>
+                                <div>
+                                    <span class="text-base sm:text-lg">1. Presensi &amp; Kehadiran</span>
+                                    <span class="block text-xs font-medium text-slate-500">Sesi kehadiran pertemuan kelas</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="rounded-full border-2 border-slate-900 bg-sky-200 px-3 py-0.5 text-xs font-black text-slate-950 shadow-[1px_1px_0px_0px_#0f172a]">
+                                    {{ $kelas->absensis->count() }} Sesi
+                                </span>
+                                <flux:icon name="chevron-down" class="size-5 transition-transform group-open:rotate-180 text-slate-700" />
+                            </div>
+                        </summary>
+
+                        <div class="border-t-2 border-slate-900 p-5 sm:p-6 space-y-4">
+                            @if ($kelas->absensis->isEmpty())
+                                <div class="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-6 text-center text-xs sm:text-sm font-bold text-slate-500">
+                                    Belum ada sesi presensi yang dibuat untuk kelas ini.
+                                </div>
+                            @else
+                                <div class="grid gap-3">
+                                    @foreach ($kelas->absensis as $session)
+                                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border-2 border-slate-900 bg-slate-50 p-4 shadow-[2px_2px_0px_0px_#0f172a]">
+                                            <div class="space-y-1">
+                                                <div class="flex flex-wrap items-center gap-2">
+                                                    <span class="rounded-full border border-slate-900 bg-emerald-200 px-2.5 py-0.5 text-[10px] font-black text-slate-950">
+                                                        Pertemuan {{ $session->pertemuan }}
+                                                    </span>
+                                                    <h3 class="text-sm font-black text-slate-900">Daftar Hadir Sesi</h3>
+                                                    <x-creator-badge :creator="$session->creator" />
                                                 </div>
-                                                <div class="flex-1 py-1">
-                                                    <h3 class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">Pertemuan {{ $session->pertemuan }} · Daftar Hadir</h3>
-                                                    <p class="text-[11px] text-slate-500 mt-0.5">Waktu sesi: {{ $session->mulai?->format('d M Y H:i') ?? '-' }}</p>
-                                                    <div class="mt-2">
-                                                        <a href="{{ route('admin.absensi.show', $session) }}" class="text-xs text-sky-600 hover:text-sky-700 font-medium">Lihat Detail & Rekap</a>
+                                                <p class="text-xs font-medium text-slate-600">Waktu: {{ $session->mulai?->translatedFormat('d M Y, H:i') ?? '-' }} s/d {{ $session->selesai?->translatedFormat('H:i') ?? '-' }}</p>
+                                            </div>
+
+                                            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                                <a href="{{ route('admin.absensi.show', $session) }}" class="inline-flex items-center gap-1.5 rounded-xl border-2 border-slate-900 bg-blue-600 hover:bg-blue-500 px-3 py-1.5 text-xs font-black text-white shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                                                    <flux:icon name="eye" class="size-3.5" />
+                                                    <span>Lihat Rekap</span>
+                                                </a>
+                                                <a href="{{ route('admin.absensi.edit', $session) }}" class="inline-flex items-center gap-1.5 rounded-xl border-2 border-slate-900 bg-sky-200 hover:bg-sky-300 px-3 py-1.5 text-xs font-black text-slate-950 shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                                                    <flux:icon name="pencil-square" class="size-3.5" />
+                                                    <span>Edit</span>
+                                                </a>
+                                                <form method="POST" action="{{ route('admin.absensi.destroy', $session) }}" onsubmit="return confirm('Yakin ingin menghapus sesi presensi ini?');">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl border-2 border-slate-900 bg-rose-100 hover:bg-rose-200 px-3 py-1.5 text-xs font-black text-rose-950 shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                                                        <flux:icon name="trash" class="size-3.5 text-rose-700" />
+                                                        <span>Hapus</span>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @endif
+                        </div>
+                    </details>
+
+                    <!-- 2. Pretest -->
+                    <details class="group rounded-3xl border-2 border-slate-900 bg-white shadow-[4px_4px_0px_0px_#0f172a] overflow-hidden" open>
+                        <summary class="flex cursor-pointer list-none items-center justify-between bg-sky-50/70 p-5 font-black text-slate-900 transition hover:bg-sky-100">
+                            <div class="flex items-center gap-3">
+                                <span class="flex size-9 items-center justify-center rounded-xl border-2 border-slate-900 bg-sky-300 shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                                    <flux:icon name="academic-cap" class="size-4 text-slate-950" />
+                                </span>
+                                <div>
+                                    <span class="text-base sm:text-lg">2. Pretest Pembelajaran</span>
+                                    <span class="block text-xs font-medium text-slate-500">Evaluasi awal kompetensi peserta</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="rounded-full border-2 border-slate-900 bg-sky-200 px-3 py-0.5 text-xs font-black text-slate-950 shadow-[1px_1px_0px_0px_#0f172a]">
+                                    {{ $pretests->count() }} Pretest
+                                </span>
+                                <flux:icon name="chevron-down" class="size-5 transition-transform group-open:rotate-180 text-slate-700" />
+                            </div>
+                        </summary>
+
+                        <div class="border-t-2 border-slate-900 p-5 sm:p-6 space-y-4">
+                            @if ($pretests->isEmpty())
+                                <div class="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-6 text-center text-xs sm:text-sm font-bold text-slate-500">
+                                    Belum ada soal Pretest. Tambahkan melalui tab <strong>Kelola &amp; Tambah Konten</strong>.
+                                </div>
+                            @else
+                                <div class="grid gap-3">
+                                    @foreach ($pretests as $quiz)
+                                        <div x-data="{ editing: false }" class="rounded-2xl border-2 border-slate-900 bg-slate-50 p-4 sm:p-5 shadow-[2px_2px_0px_0px_#0f172a] space-y-3">
+                                            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                                                <div class="space-y-1">
+                                                    <div class="flex flex-wrap items-center gap-2">
+                                                        <h3 class="text-base font-black text-slate-900">{{ $quiz->judul }}</h3>
+                                                        <span class="rounded-full border border-slate-900 bg-sky-200 px-2.5 py-0.5 text-[10px] font-black uppercase text-slate-950">Pretest</span>
+                                                        <span class="rounded-full border border-slate-900 {{ $quiz->status === 'aktif' ? 'bg-emerald-300 text-slate-950' : 'bg-slate-200 text-slate-800' }} px-2 py-0.2 text-[10px] font-black uppercase">
+                                                            {{ ucfirst($quiz->status) }}
+                                                        </span>
+                                                        <x-creator-badge :creator="$quiz->creator" />
                                                     </div>
+                                                    @if ($quiz->deskripsi)
+                                                        <p class="text-xs font-medium text-slate-600 line-clamp-2">{{ $quiz->deskripsi }}</p>
+                                                    @endif
+                                                    <p class="text-[11px] font-bold text-slate-500">Durasi: {{ $quiz->waktu_pengerjaan }} Menit · Nilai Maks: {{ $quiz->nilai_maksimal }} Poin</p>
+                                                    @if ($quiz->url)
+                                                        <div class="pt-1">
+                                                            <a href="{{ $quiz->url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-900 bg-amber-300 px-2.5 py-1 text-xs font-black text-slate-950 hover:bg-amber-200">
+                                                                <flux:icon name="arrow-top-right-on-square" class="size-3.5" />
+                                                                <span>Link Google Form / Classroom: {{ Str::limit($quiz->url, 45) }}</span>
+                                                            </a>
+                                                        </div>
+                                                    @endif
                                                 </div>
-                                                <div class="flex flex-col items-end gap-2 shrink-0 pt-1">
-                                                    <a href="{{ route('admin.absensi.edit', $session) }}" class="text-xs font-medium text-sky-600 hover:text-sky-700">Edit</a>
-                                                    <form method="POST" action="{{ route('admin.absensi.destroy', $session) }}" onsubmit="return confirm('Yakin ingin menghapus sesi presensi ini?');">
+
+                                                <div class="flex items-center gap-2 shrink-0">
+                                                    <button type="button" @click="editing = !editing" class="inline-flex items-center gap-1 rounded-xl border-2 border-slate-900 bg-sky-200 hover:bg-sky-300 px-3 py-1.5 text-xs font-black text-slate-950 shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                                                        <flux:icon name="pencil-square" class="size-3.5" />
+                                                        <span x-text="editing ? 'Tutup' : 'Edit'"></span>
+                                                    </button>
+                                                    <form method="POST" action="{{ route('admin.kelas.quiz.destroy', [$kelas, $quiz]) }}" onsubmit="return confirm('Yakin ingin menghapus quiz ini?');">
                                                         @csrf
                                                         @method('DELETE')
-                                                        <button type="submit" class="text-xs font-medium text-rose-600 hover:text-rose-700">Hapus</button>
+                                                        <button type="submit" class="inline-flex items-center gap-1 rounded-xl border-2 border-slate-900 bg-rose-100 hover:bg-rose-200 px-3 py-1.5 text-xs font-black text-rose-950 shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                                                            <flux:icon name="trash" class="size-3.5 text-rose-700" />
+                                                            <span>Hapus</span>
+                                                        </button>
                                                     </form>
                                                 </div>
                                             </div>
-                                        @endforeach
-                                    @endif
-                                </div>
-                            </details>
 
-                            <!-- Pretest -->
-                            <details class="group mb-5" open>
-                                <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
-                                    <div class="flex items-center gap-4">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5 transition-transform group-open:rotate-180 text-slate-500">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-                                        </svg>
-                                        <h2 class="text-xl font-medium tracking-tight">Pretest</h2>
-                                    </div>
-                                </summary>
-                                <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-5">
-                                    @if ($pretests->isEmpty())
-                                        <div class="text-sm text-slate-500 pl-11">Tidak ada Pretest.</div>
-                                    @else
-                                        @foreach ($pretests as $quiz)
-                                            <div x-data="{ editing: false }" class="rounded-md p-2 transition hover:bg-slate-50">
-                                                <div x-show="!editing" class="flex items-start gap-4">
-                                                    <div class="bg-orange-100 text-orange-500 p-2.5 rounded shadow-sm shrink-0">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-file-text" viewBox="0 0 16 16">
-                                                            <path d="M5 4a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1zm-.5 2.5A.5.5 0 0 1 5 6h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5M5 8a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1zm0 2a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1z"/>
-                                                            <path d="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm10-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1"/>
-                                                        </svg>
-                                                    </div>
-                                                    <div class="flex-1 py-1">
-                                                        <div class="flex flex-wrap items-center gap-2">
-                                                            <h3 class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">{{ $quiz->judul }}</h3>
-                                                            <span class="inline-flex items-center rounded-full bg-orange-100 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-orange-700">Pretest</span>
-                                                        </div>
-                                                        @if ($quiz->deskripsi)
-                                                            <p class="text-sm text-slate-600 mt-1 line-clamp-2">{{ $quiz->deskripsi }}</p>
-                                                        @endif
-                                                        <p class="text-[11px] text-slate-500 mt-0.5">Durasi: {{ $quiz->waktu_pengerjaan }} menit · Nilai maks: {{ $quiz->nilai_maksimal }} · Status: {{ ucfirst($quiz->status) }}</p>
-                                                    </div>
-                                                    <div class="flex flex-col items-end gap-2 shrink-0 pt-1">
-                                                        <button @click="editing = true" class="text-xs font-medium text-sky-600 hover:text-sky-700">Edit</button>
-                                                        <form method="POST" action="{{ route('admin.kelas.quiz.destroy', [$kelas, $quiz]) }}" onsubmit="return confirm('Yakin ingin menghapus quiz ini?');">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <button type="submit" class="text-xs font-medium text-rose-600 hover:text-rose-700">Hapus</button>
-                                                        </form>
-                                                    </div>
-                                                </div>
+                                            <x-quiz-proof-list :quiz="$quiz" />
 
-                                                <!-- edit mode -->
-                                                <div x-show="editing" style="display: none;" class="mt-3 rounded-md border border-slate-200 bg-slate-50 p-4 text-black!">
-                                                    <form method="POST" action="{{ route('admin.kelas.quiz.update', [$kelas, $quiz]) }}" class="grid gap-3">
-                                                        @csrf
-                                                        @method('PUT')
-                                                        <input type="text" name="judul" value="{{ $quiz->judul }}" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                                        <textarea name="deskripsi" rows="3" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500">{{ $quiz->deskripsi }}</textarea>
-                                                        <div class="grid gap-3 sm:grid-cols-2">
-                                                            <select name="tipe" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                                                <option value="pretest" {{ $quiz->tipe === 'pretest' ? 'selected' : '' }}>Pretest</option>
-                                                                <option value="posttest" {{ $quiz->tipe === 'posttest' ? 'selected' : '' }}>Post Test</option>
-                                                            </select>
-                                                            <select name="status" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                                                <option value="draft" {{ $quiz->status === 'draft' ? 'selected' : '' }}>Draft</option>
-                                                                <option value="aktif" {{ $quiz->status === 'aktif' ? 'selected' : '' }}>Aktif</option>
-                                                                <option value="selesai" {{ $quiz->status === 'selesai' ? 'selected' : '' }}>Selesai</option>
-                                                            </select>
-                                                        </div>
-                                                        <div class="grid gap-3 sm:grid-cols-2">
-                                                            <input type="number" name="waktu_pengerjaan" min="5" max="300" value="{{ $quiz->waktu_pengerjaan }}" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                                            <input type="number" name="nilai_maksimal" min="1" max="1000" value="{{ $quiz->nilai_maksimal }}" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                                        </div>
-                                                        <div class="grid gap-3 sm:grid-cols-2">
-                                                            <input type="datetime-local" name="mulai" value="{{ $quiz->mulai?->format('Y-m-d\\TH:i') }}" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500">
-                                                            <input type="datetime-local" name="selesai" value="{{ $quiz->selesai?->format('Y-m-d\\TH:i') }}" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500">
-                                                        </div>
-                                                        <div class="flex justify-end gap-2 pt-2">
-                                                            <button type="button" @click="editing = false" class="rounded bg-slate-100 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-200">Batal</button>
-                                                            <button type="submit" class="rounded bg-sky-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-sky-700">Simpan Perubahan</button>
-                                                        </div>
-                                                    </form>
-                                                </div>
-                                            </div>
-                                        @endforeach
-                                    @endif
-                                </div>
-                            </details>
-
-                            <!-- Pembelajaran mandiri -->
-                            <details class="group mb-5" open>
-                                <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
-                                    <div class="flex items-center gap-4">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5 transition-transform group-open:rotate-180 text-slate-500">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-                                        </svg>
-                                        <h2 class="text-xl font-medium tracking-tight">Pembelajaran Mandiri</h2>
-                                    </div>
-                                </summary>
-
-                                <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-4">
-                                    @if ($materiPembelajaran->isEmpty())
-                                        <div class="text-sm text-slate-500 pl-11">Tidak ada referensi maupun materi yang diunggah.</div>
-                                    @else
-                                        @foreach ($materiPembelajaran->sortBy('pertemuan') as $materi)
-                                            @php
-                                                // Determine icon and color based on material type
-                                                $iconConfig = [
-                                                    'pdf' => ['bg' => 'bg-blue-100', 'text' => 'text-blue-600', 'icon' => 'M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z'],
-                                                    'ppt' => ['bg' => 'bg-orange-100', 'text' => 'text-orange-600', 'icon' => 'M2.25 7.125C2.25 6.504 2.754 6 3.375 6h6.375c.621 0 1.125.504 1.125 1.125v3.75c0 .621-.504 1.125-1.125 1.125H3.375c-.621 0-1.125-.504-1.125-1.125v-3.75zm0 9.75c0-.621.504-1.125 1.125-1.125h6.375c.621 0 1.125.504 1.125 1.125v3.75c0 .621-.504 1.125-1.125 1.125H3.375c-.621 0-1.125-.504-1.125-1.125v-3.75zm11.25-9.75c0-.621.504-1.125 1.125-1.125h6.375c.621 0 1.125.504 1.125 1.125v3.75c0 .621-.504 1.125-1.125 1.125h-6.375c-.621 0-1.125-.504-1.125-1.125v-3.75zm0 9.75c0-.621.504-1.125 1.125-1.125h6.375c.621 0 1.125.504 1.125 1.125v3.75c0 .621-.504 1.125-1.125 1.125h-6.375c-.621 0-1.125-.504-1.125-1.125v-3.75Z'],
-                                                    'video' => ['bg' => 'bg-red-100', 'text' => 'text-red-600', 'icon' => 'M27 6.75C27 5.505 25.995 4.5 24.75 4.5h-21C2.505 4.5 1.5 5.505 1.5 6.75v12c0 1.245 1.005 2.25 2.25 2.25h21c1.245 0 2.25-1.005 2.25-2.25v-12zm-9 6l-6-4.5v9l6-4.5z'],
-                                                    'artikel' => ['bg' => 'bg-cyan-100', 'text' => 'text-cyan-600', 'icon' => 'M12 6.253v13m0-13C6.504 6.232 2.118 7.924 2.118 10.319c0 2.396 4.386 4.088 9.882 4.088.9 0 1.769-.066 2.646-.15m0-13c5.496.019 9.882 1.711 9.882 4.088 0 2.376-4.386 4.066-9.882 4.088m.006 5.501c.934.074 1.851.123 2.75.12 5.384 0 9.748-1.595 9.748-3.565 0-2.834-4.716-5.181-10.423-5.181-.243 0-.484.015-.722.04m0 0c-.263-.015-.526-.023-.79-.023C6.36 16.5 2.25 18.82 2.25 21.5c0 3.5 3.612 6.5 8.25 6.5 3.263 0 6.06-1.765 7.346-4.245.673-1.542.972-3.2.972-4.991 0-.188-.007-.375-.022-.56m-4.194-11.604a23.848 23.848 0 003.909 4.882m-7.381 0a23.847 23.847 0 00-4.167-4.604'],
-                                                    'link' => ['bg' => 'bg-green-100', 'text' => 'text-green-600', 'icon' => 'M13.19 8.688a4.5 4.5 0 0 1 8.436 0l-3.77 2.192a2.25 2.25 0 0 0-1.897-1.03 2.25 2.25 0 0 0-1.897 1.03l-3.872-2.192zm0 7.776l3.872 2.192a2.25 2.25 0 0 0 1.897 1.03 2.25 2.25 0 0 0 1.897-1.03l3.77 2.192a4.5 4.5 0 0 1-8.436 0zM9.06 9.47l-.47.47a2.25 2.25 0 1 0 3.182 3.182l1.414-1.415M9.172 16.172a4.5 4.5 0 0 1 6.364-6.364l1.414 1.414a7.5 7.5 0 1 1-10.606 0L9.172 9.172zm9.9-3.536a2.25 2.25 0 1 0-3.182-3.182m0 0l-1.414 1.414M15.75 9.75h6m-6 3h6'],
-                                                ];
-                                                $currentConfig = $iconConfig[$materi->tipe] ?? $iconConfig['artikel'];
-                                            @endphp
-                                            <div x-data="{editing: false}" class="mb-4">
-                                                <div class="flex items-start gap-4 p-2 transition hover:bg-slate-50 rounded-md">
-                                                    <div class="{{ $currentConfig['bg'] }} {{ $currentConfig['text'] }} p-2.5 rounded shadow-sm shrink-0">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" d="{{ $currentConfig['icon'] }}" />
-                                                        </svg>
-                                                    </div>
-                                                    <div class="flex-1 py-1">
-                                                        <h3 class="text-blue-800 text-base font-semibold leading-tight">{{ $materi->judul }}</h3>
-                                                        @if(trim($materi->isi))
-                                                            <p class="text-sm text-slate-600 mt-1 line-clamp-2">{{ $materi->isi }}</p>
-                                                        @endif
-                                                        <p class="text-[11px] text-slate-500 mt-0.5">Pertemuan {{ $materi->pertemuan }} · Tipe: {{ ucfirst($materi->tipe) }}</p>
-                                                    </div>
-                                                    <div class="flex flex-col items-end gap-2 shrink-0 pt-1">
-                                                        <div class="flex items-center gap-2">
-                                                            <button @click="editing = true" class="text-xs font-medium text-sky-600 hover:text-sky-700">Edit</button>
-                                                            <form method="POST" action="{{ route('admin.kelas.materi.destroy', [$kelas, $materi]) }}" onsubmit="return confirm('Yakin ingin menghapus materi ini?');">
-                                                                @csrf
-                                                                @method('DELETE')
-                                                                <button type="submit" class="text-xs font-medium text-rose-600 hover:text-rose-700">Hapus</button>
-                                                            </form>
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                                <!-- Tampilan Embedded File di bawah card -->
-                                                @if ($materi->file)
-                                                    @php
-                                                        $fileUrl = asset('storage/' . $materi->file);
-                                                        $extension = strtolower(pathinfo($materi->file, PATHINFO_EXTENSION));
-                                                    @endphp
-                                                    <div class="ml-14 mt-2 overflow-hidden rounded-md border border-slate-200 bg-slate-100 shadow-sm relative">
-                                                        @if(in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp']))
-                                                            <!-- Menampilkan jika berupa Gambar -->
-                                                            <img src="{{ $fileUrl }}" alt="{{ $materi->judul }}" class="w-full h-auto max-h-96 object-contain">
-                                                        @elseif(in_array($extension, ['mp4', 'webm', 'ogg']))
-                                                            <!-- Menampilkan jika berupa Video -->
-                                                            <video controls class="w-full h-auto max-h-96 bg-black">
-                                                                <source src="{{ $fileUrl }}" type="video/{{ $extension == 'mp4' ? 'mp4' : ($extension == 'webm' ? 'webm' : 'ogg') }}">
-                                                                Browser Anda tidak mendukung video HTML5.
-                                                            </video>
-                                                        @elseif($extension == 'pdf')
-                                                            <!-- Menampilkan PDF Iframe Viewer -->
-                                                            <iframe src="{{ $fileUrl }}" class="w-full h-96 border-0" title="{{ $materi->judul }}"></iframe>
-                                                        @else
-                                                            <!-- Fallback: Untuk Dokumen lain dsb -->
-                                                            <div class="flex flex-col items-center justify-center p-8 text-slate-500 gap-3">
-                                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-12 text-indigo-300">
-                                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
-                                                                </svg>
-                                                                <p class="text-sm font-medium">Format file ini membutuhkan aplikasi eksternal</p>
-                                                                <a href="{{ $fileUrl }}" target="_blank" class="inline-flex items-center justify-center rounded bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700">
-                                                                    Unduh {{ strtoupper($extension) }}
-                                                                </a>
-                                                            </div>
-                                                        @endif
-                                                    </div>
+                                            <!-- Inline Edit Mode -->
+                                            <div x-show="editing" style="display: none;" class="mt-4 rounded-2xl border-2 border-slate-900 bg-white p-5 shadow-[2px_2px_0px_0px_#0f172a]">
+                                                <h4 class="text-xs font-black uppercase tracking-wider text-slate-500 mb-3">Edit Pretest</h4>
+                                                <form method="POST" action="{{ route('admin.kelas.quiz.update', [$kelas, $quiz]) }}" class="grid gap-3">
+                                                    @csrf
+                                                    @method('PUT')
+                                                    <input type="text" name="judul" value="{{ $quiz->judul }}" class="rounded-2xl border-2 border-slate-900 bg-slate-50 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-900 shadow-[1.5px_1.5px_0px_0px_#0f172a]" placeholder="Judul Pretest" required>
+                                                    <textarea name="deskripsi" rows="2" class="rounded-2xl border-2 border-slate-900 bg-slate-50 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-900 shadow-[1.5px_1.5px_0px_0px_#0f172a]" placeholder="Deskripsi/instruksi">{{ $quiz->deskripsi }}</textarea>
+                                                    <input type="url" name="url" value="{{ $quiz->url }}" class="rounded-2xl border-2 border-slate-900 bg-slate-50 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-900 shadow-[1.5px_1.5px_0px_0px_#0f172a]" placeholder="Link Google Form / Google Classroom">
                                                     
-                                                    <div class="ml-14 mt-2 text-left">
-                                                        <a href="{{ $fileUrl }}" target="_blank" download class="text-xs font-medium text-blue-600 hover:text-blue-800 hover:underline">
-                                                            Unduh file
-                                                        </a>
-                                                    </div>
-                                                @endif
-
-                                                <!-- Edit Mode -->
-                                                <div x-show="editing" style="display: none;" class="bg-slate-50 p-6 rounded-md border border-slate-200 max-w-4xl mx-auto mt-4 text-left shadow-sm text-black!">
-                                                    <h4 class="text-lg font-semibold text-slate-800 mb-4 border-b pb-2">Edit Materi Pembelajaran</h4>
-                                                    <form method="POST" action="{{ route('admin.kelas.materi.update', [$kelas, $materi]) }}" enctype="multipart/form-data" class="grid gap-4">
-                                                        @csrf
-                                                        @method('PUT')
-                                                        <div class="grid sm:grid-cols-2 gap-4">
-                                                            <div>
-                                                                <label class="block text-xs font-medium text-slate-700 mb-1">Judul Materi</label>
-                                                                <input type="text" name="judul" value="{{ $materi->judul }}" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                                            </div>
-                                                            <div>
-                                                                <label class="block text-xs font-medium text-slate-700 mb-1">Pertemuan Ke-</label>
-                                                                <input type="number" name="pertemuan" min="1" value="{{ $materi->pertemuan }}" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                                            </div>
-                                                        </div>
-                                                        
+                                                    <div class="grid gap-3 sm:grid-cols-3">
+                                                        <input type="hidden" name="tipe" value="pretest">
                                                         <div>
-                                                            <label class="block text-xs font-medium text-slate-700 mb-1">Isi Materi</label>
-                                                            <textarea name="isi" rows="4" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500">{{ $materi->isi }}</textarea>
+                                                            <label class="text-[10px] font-black uppercase text-slate-500">Durasi (Menit)</label>
+                                                            <input type="number" name="waktu_pengerjaan" min="5" max="300" value="{{ $quiz->waktu_pengerjaan }}" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-900" required>
                                                         </div>
-
-                                                        <div class="grid sm:grid-cols-2 gap-4">
-                                                            <div>
-                                                                <label class="block text-xs font-medium text-slate-700 mb-1">Tipe</label>
-                                                                <select name="tipe" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                                                    <option value="artikel" {{ $materi->tipe === 'artikel' ? 'selected' : '' }}>Artikel</option>
-                                                                    <option value="link" {{ $materi->tipe === 'link' ? 'selected' : '' }}>Link</option>
-                                                                    <option value="video" {{ $materi->tipe === 'video' ? 'selected' : '' }}>Video</option>
-                                                                    <option value="pdf" {{ $materi->tipe === 'pdf' ? 'selected' : '' }}>PDF</option>
-                                                                    <option value="ppt" {{ $materi->tipe === 'ppt' ? 'selected' : '' }}>PPT</option>
-                                                                </select>
-                                                            </div>
-                                                            <div>
-                                                                <label class="block text-xs font-medium text-slate-700 mb-1">Ganti File (Opsional)</label>
-                                                                <input type="file" name="file" class="w-full rounded border border-slate-300 px-3 py-2 text-sm bg-white" accept=".pdf,.ppt,.pptx,.mp4,.mov,.avi,.wmv,.mkv">
-                                                                <p class="text-[10px] text-slate-500 mt-1">Kosongkan jika tidak ingin mengganti file lama.</p>
-                                                            </div>
-                                                        </div>
-
                                                         <div>
-                                                            <label class="block text-xs font-medium text-slate-700 mb-1">URL YouTube / Link</label>
-                                                            <input type="url" name="url" value="{{ $materi->url }}" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="https://www.youtube.com/watch?v=...">
+                                                            <label class="text-[10px] font-black uppercase text-slate-500">Nilai Maksimal</label>
+                                                            <input type="number" name="nilai_maksimal" min="1" max="1000" value="{{ $quiz->nilai_maksimal }}" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-900" required>
                                                         </div>
-
-                                                        <div class="flex justify-end gap-3 pt-4 border-t mt-2">
-                                                            <button type="button" @click="editing = false" class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-800 bg-slate-100 rounded hover:bg-slate-200 transition">Batal</button>
-                                                            <button type="submit" class="rounded bg-sky-600 px-6 py-2 text-sm font-semibold text-white hover:bg-sky-700 transition shadow-sm">Simpan Perubahan</button>
-                                                        </div>
-                                                    </form>
-                                                </div>
-                                            </div>
-                                        @endforeach
-                                    @endif
-                                </div>
-                            </details>
-
-                            <!-- Post Test -->
-                            <details class="group mb-5" open>
-                                <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
-                                    <div class="flex items-center gap-4">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5 transition-transform group-open:rotate-180 text-slate-500">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-                                        </svg>
-                                        <h2 class="text-xl font-medium tracking-tight">Post Test</h2>
-                                    </div>
-                                </summary>
-                                <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-5">
-                                    @if ($posttests->isEmpty())
-                                        <div class="text-sm text-slate-500 pl-11">Tidak ada Post Test.</div>
-                                    @else
-                                        @foreach ($posttests as $quiz)
-                                            <div x-data="{ editing: false }" class="rounded-md p-2 transition hover:bg-slate-50">
-                                                <div x-show="!editing" class="flex items-start gap-4">
-                                                    <div class="bg-violet-100 text-violet-600 p-2.5 rounded shadow-sm shrink-0">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-file-text" viewBox="0 0 16 16">
-                                                            <path d="M5 4a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1zm-.5 2.5A.5.5 0 0 1 5 6h6a.5.5 0 0 1 0 1H5a.5.5 0 0 1-.5-.5M5 8a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1zm0 2a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1z"/>
-                                                            <path d="M2 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm10-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1"/>
-                                                        </svg>
-                                                    </div>
-                                                    <div class="flex-1 py-1">
-                                                        <div class="flex flex-wrap items-center gap-2">
-                                                            <h3 class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">{{ $quiz->judul }}</h3>
-                                                        </div>
-                                                        <span class="inline-flex items-center px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">Post Test</span>
-                                                        @if ($quiz->deskripsi)
-                                                            <p class="text-sm text-slate-600 mt-1 line-clamp-2">{{ $quiz->deskripsi }}</p>
-                                                        @endif
-                                                        <p class="text-[11px] text-slate-500 mt-0.5">Durasi: {{ $quiz->waktu_pengerjaan }} menit · Nilai maks: {{ $quiz->nilai_maksimal }} · Status: {{ ucfirst($quiz->status) }}</p>
-                                                    </div>
-                                                    <div class="flex flex-col items-end gap-2 shrink-0 pt-1">
-                                                        <button @click="editing = true" class="text-xs font-medium text-sky-600 hover:text-sky-700">Edit</button>
-                                                        <form method="POST" action="{{ route('admin.kelas.quiz.destroy', [$kelas, $quiz]) }}" onsubmit="return confirm('Yakin ingin menghapus quiz ini?');">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <button type="submit" class="text-xs font-medium text-rose-600 hover:text-rose-700">Hapus</button>
-                                                        </form>
-                                                    </div>
-                                                </div>
-
-                                                <!-- edit mode -->
-                                                <div x-show="editing" style="display: none;" class="mt-3 rounded-md border border-slate-200 bg-slate-50 p-4 text-black!">
-                                                    <form method="POST" action="{{ route('admin.kelas.quiz.update', [$kelas, $quiz]) }}" class="grid gap-3">
-                                                        @csrf
-                                                        @method('PUT')
-                                                        <input type="text" name="judul" value="{{ $quiz->judul }}" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                                        <textarea name="deskripsi" rows="3" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500">{{ $quiz->deskripsi }}</textarea>
-                                                        <div class="grid gap-3 sm:grid-cols-2">
-                                                            <select name="tipe" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                                                <option value="pretest" {{ $quiz->tipe === 'pretest' ? 'selected' : '' }}>Pretest</option>
-                                                                <option value="posttest" {{ $quiz->tipe === 'posttest' ? 'selected' : '' }}>Post Test</option>
-                                                            </select>
-                                                            <select name="status" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                                                        <div>
+                                                            <label class="text-[10px] font-black uppercase text-slate-500">Status</label>
+                                                            <select name="status" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-900" required>
                                                                 <option value="draft" {{ $quiz->status === 'draft' ? 'selected' : '' }}>Draft</option>
                                                                 <option value="aktif" {{ $quiz->status === 'aktif' ? 'selected' : '' }}>Aktif</option>
                                                                 <option value="selesai" {{ $quiz->status === 'selesai' ? 'selected' : '' }}>Selesai</option>
                                                             </select>
                                                         </div>
-                                                        <div class="grid gap-3 sm:grid-cols-2">
-                                                            <input type="number" name="waktu_pengerjaan" min="5" max="300" value="{{ $quiz->waktu_pengerjaan }}" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                                            <input type="number" name="nilai_maksimal" min="1" max="1000" value="{{ $quiz->nilai_maksimal }}" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                                        </div>
-                                                        <div class="grid gap-3 sm:grid-cols-2">
-                                                            <input type="datetime-local" name="mulai" value="{{ $quiz->mulai?->format('Y-m-d\\TH:i') }}" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500">
-                                                            <input type="datetime-local" name="selesai" value="{{ $quiz->selesai?->format('Y-m-d\\TH:i') }}" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500">
-                                                        </div>
-                                                        <div class="flex justify-end gap-2 pt-2">
-                                                            <button type="button" @click="editing = false" class="rounded bg-slate-100 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-200">Batal</button>
-                                                            <button type="submit" class="rounded bg-sky-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-sky-700">Simpan Perubahan</button>
-                                                        </div>
-                                                    </form>
-                                                </div>
+                                                    </div>
+                                                    <div class="flex justify-end gap-2 pt-2">
+                                                        <button type="button" @click="editing = false" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-100">Batal</button>
+                                                        <button type="submit" class="rounded-xl border-2 border-slate-900 bg-blue-600 hover:bg-blue-500 px-4 py-1.5 text-xs font-black text-white shadow-[1.5px_1.5px_0px_0px_#0f172a]">Simpan Perubahan</button>
+                                                    </div>
+                                                </form>
                                             </div>
-                                        @endforeach
-                                    @endif
+                                        </div>
+                                    @endforeach
                                 </div>
-                            </details>
+                            @endif
+                        </div>
+                    </details>
 
-                            <!-- Diskusi -->
-                            <details class="group mb-5" open>
-                                <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
-                                    <div class="flex items-center gap-4">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5 transition-transform group-open:rotate-180 text-slate-500">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-                                        </svg>
-                                        <h2 class="text-xl font-medium tracking-tight">Diskusi</h2>
-                                    </div>
-                                </summary>
-                                <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-5">
-                                    @if ($diskusiKelas->isEmpty())
-                                        <div class="text-sm text-slate-500 pl-11">Tidak ada diskusi general.</div>
-                                    @else
-                                        @foreach ($diskusiKelas as $diskusi)
-                                            <div x-data="{ editing: false }" class="p-2 transition hover:bg-slate-50 rounded-md">
-                                                <!-- View Mode -->
-                                                <div x-show="!editing" class="flex items-start gap-4">
-                                                    <div class="bg-orange-100 text-orange-500 p-2.5 rounded shadow-sm shrink-0">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z" />
-                                                        </svg>
-                                                    </div>
-                                                    <div class="flex-1 py-1">
-                                                        <h3 class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">{{ str_replace('Diskusi: ', '', $diskusi->judul) }}</h3>
-                                                        <p class="text-sm font-semibold text-slate-600 mt-1">Deskripsi: <span class="font-normal">{{ $diskusi->deskripsi ?? $diskusi->isi }}</span></p>
-                                                        <p class="text-[11px] text-slate-500 mt-0.5">Dibuat: {{ $diskusi->created_at?->format('l, d F Y, h:i A') ?? '-' }}</p>
-                                                    </div>
-                                                    <div class="flex flex-col items-end gap-2 shrink-0 pt-1">
-                                                        <button @click="editing = true" class="text-xs text-sky-600 hover:text-sky-700 font-medium">Edit</button>
-                                                        <form method="POST" action="{{ route('admin.kelas.materi.destroy', [$kelas, $diskusi]) }}" onsubmit="return confirm('Yakin ingin menghapus diskusi ini?');">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <button type="submit" class="text-xs text-rose-600 hover:text-rose-700 font-medium">Hapus</button>
-                                                        </form>
-                                                    </div>
-                                                </div>
-
-                                                <!-- Edit Mode -->
-                                                <div x-show="editing" style="display: none;" class="bg-slate-100 p-4 rounded-md border border-slate-200 mt-2 text-black!">
-                                                    <form method="POST" action="{{ route('admin.kelas.materi.update', [$kelas, $diskusi]) }}" class="grid gap-3">
-                                                        @csrf
-                                                        @method('PUT')
-                                                        <input type="hidden" name="tipe" value="artikel">
-                                                        <input type="text" name="judul" value="{{ $diskusi->judul }}" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                                        <textarea name="isi" rows="3" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>{{ $diskusi->isi }}</textarea>
-                                                        <input type="number" name="pertemuan" value="{{ $diskusi->pertemuan }}" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                                        <div class="flex justify-end gap-2 pt-2">
-                                                            <button type="button" @click="editing = false" class="px-3 py-1.5 text-sm font-medium text-slate-600 hover:text-slate-800">Batal</button>
-                                                            <button type="submit" class="rounded bg-sky-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-sky-700">Simpan Perubahan</button>
-                                                        </div>
-                                                    </form>
-                                                </div>
-                                            </div>
-                                        @endforeach
-                                    @endif
+                    <!-- 3. Pembelajaran Mandiri (Materi) -->
+                    <details class="group rounded-3xl border-2 border-slate-900 bg-white shadow-[4px_4px_0px_0px_#0f172a] overflow-hidden" open>
+                        <summary class="flex cursor-pointer list-none items-center justify-between bg-sky-50/70 p-5 font-black text-slate-900 transition hover:bg-sky-100">
+                            <div class="flex items-center gap-3">
+                                <span class="flex size-9 items-center justify-center rounded-xl border-2 border-slate-900 bg-blue-300 shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                                    <flux:icon name="book-open" class="size-4 text-slate-950" />
+                                </span>
+                                <div>
+                                    <span class="text-base sm:text-lg">3. Pembelajaran Mandiri (Materi)</span>
+                                    <span class="block text-xs font-medium text-slate-500">Bahan ajar modul, slide, video, dan dokumen</span>
                                 </div>
-                            </details>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="rounded-full border-2 border-slate-900 bg-sky-200 px-3 py-0.5 text-xs font-black text-slate-950 shadow-[1px_1px_0px_0px_#0f172a]">
+                                    {{ $materiPembelajaran->count() }} Materi
+                                </span>
+                                <flux:icon name="chevron-down" class="size-5 transition-transform group-open:rotate-180 text-slate-700" />
+                            </div>
+                        </summary>
 
-                            <!-- Evaluasi -->
-                            <details class="group mb-5" open>
-                                <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
-                                    <div class="flex items-center gap-4">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5 transition-transform group-open:rotate-180 text-slate-500">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-                                        </svg>
-                                        <h2 class="text-xl font-medium tracking-tight">Evaluasi</h2>
+                        <div class="border-t-2 border-slate-900">
+                            @if ($materiPembelajaran->isEmpty())
+                                <div class="p-5 sm:p-6">
+                                    <div class="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-6 text-center text-xs sm:text-sm font-bold text-slate-500">
+                                        Belum ada materi pembelajaran yang diunggah.
                                     </div>
-                                </summary>
-
-                                <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-4">
-                                    @if ($evaluasiKelas->isEmpty())
-                                        <div class="text-sm text-slate-500 pl-11">Tidak ada evaluasi.</div>
-                                    @else
-                                        @foreach ($evaluasiKelas as $evaluasi)
-                                            <div class="flex items-start gap-4 p-2 transition hover:bg-slate-50 rounded-md">
-                                                <div class="bg-amber-100 text-amber-600 p-2.5 rounded shadow-sm shrink-0">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9.75h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z" />
-                                                    </svg>
-                                                </div>
-                                                <div class="flex-1 py-1">
+                                </div>
+                            @else
+                                <div class="divide-y divide-slate-200">
+                                    @foreach ($materiPembelajaran->sortBy('pertemuan') as $materi)
+                                        <div x-data="{ editing: false }" class="p-5 sm:p-6 space-y-3 bg-white">
+                                            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                                                <div class="min-w-0 space-y-1.5">
                                                     <div class="flex flex-wrap items-center gap-2">
-                                                        <h3 class="text-blue-800 text-base font-semibold leading-tight">{{ preg_replace('/^Evaluasi:\s*/i', '', $evaluasi->judul) }}</h3>
-                                                        @if ($evaluasi->url)
-                                                            <a href="{{ $evaluasi->url }}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-amber-700 hover:underline">Buka link</a>
-                                                        @endif
+                                                        <span class="rounded-full border border-slate-900 bg-sky-200 px-2.5 py-0.5 text-[10px] font-black uppercase text-slate-950">
+                                                            Pertemuan {{ $materi->pertemuan }} · {{ strtoupper($materi->tipe) }}
+                                                        </span>
+                                                        <x-creator-badge :creator="$materi->creator" />
+                                                    </div>
+                                                    <h3 class="text-base font-black text-slate-900 leading-snug">{{ $materi->judul }}</h3>
+                                                    @if (trim((string) $materi->isi) !== '')
+                                                        <div class="text-xs sm:text-sm font-medium leading-relaxed text-slate-700">{!! $materi->formattedIsiHtml() !!}</div>
+                                                    @endif
+                                                </div>
+
+                                                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                                    <button type="button" @click="editing = !editing" class="inline-flex items-center gap-1 rounded-xl border-2 border-slate-900 bg-sky-200 hover:bg-sky-300 px-3 py-1.5 text-xs font-black text-slate-950 shadow-[1.5px_1.5px_0px_0px_#0f172a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 cursor-pointer">
+                                                        <flux:icon name="pencil-square" class="size-3.5" aria-hidden="true" />
+                                                        <span x-text="editing ? 'Tutup' : 'Edit'"></span>
+                                                    </button>
+                                                    <form method="POST" action="{{ route('admin.kelas.materi.destroy', [$kelas, $materi]) }}" onsubmit="return confirm('Yakin ingin menghapus materi ini?');">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="inline-flex items-center gap-1 rounded-xl border-2 border-slate-900 bg-rose-100 hover:bg-rose-200 px-3 py-1.5 text-xs font-black text-rose-950 shadow-[1.5px_1.5px_0px_0px_#0f172a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 cursor-pointer">
+                                                            <flux:icon name="trash" class="size-3.5 text-rose-700" aria-hidden="true" />
+                                                            <span>Hapus</span>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </div>
+
+                                            <x-media-preview :item="$materi" :collapsible="true" :open="true" />
+
+                                            <!-- Inline Edit Mode -->
+                                            <div x-show="editing" style="display: none;" class="mt-4 rounded-xl border border-slate-300 bg-slate-50 p-5">
+                                                <h4 class="text-xs font-black uppercase tracking-wider text-slate-500 mb-3">Edit Materi</h4>
+                                                <form method="POST" action="{{ route('admin.kelas.materi.update', [$kelas, $materi]) }}" enctype="multipart/form-data" class="grid gap-3">
+                                                    @csrf
+                                                    @method('PUT')
+                                                    <input type="text" name="judul" value="{{ $materi->judul }}" class="rounded-2xl border-2 border-slate-900 bg-slate-50 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-900" required>
+                                                    <textarea name="isi" rows="3" class="rounded-2xl border-2 border-slate-900 bg-slate-50 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-900">{{ $materi->isi }}</textarea>
+                                                    <div class="grid gap-3 sm:grid-cols-2">
+                                                        <input type="number" name="pertemuan" value="{{ $materi->pertemuan }}" class="rounded-2xl border-2 border-slate-900 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-900" placeholder="Pertemuan" required>
+                                                        <select name="tipe" class="rounded-2xl border-2 border-slate-900 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-900" required>
+                                                            <option value="pdf" {{ $materi->tipe === 'pdf' ? 'selected' : '' }}>PDF</option>
+                                                            <option value="ppt" {{ $materi->tipe === 'ppt' ? 'selected' : '' }}>PPT / Slides</option>
+                                                            <option value="video" {{ $materi->tipe === 'video' ? 'selected' : '' }}>Video</option>
+                                                            <option value="artikel" {{ $materi->tipe === 'artikel' ? 'selected' : '' }}>Artikel</option>
+                                                            <option value="link" {{ $materi->tipe === 'link' ? 'selected' : '' }}>Tautan Link</option>
+                                                        </select>
+                                                    </div>
+                                                    <input type="file" name="file" class="rounded-2xl border-2 border-slate-900 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-900">
+                                                    <input type="url" name="url" value="{{ $materi->url }}" class="rounded-2xl border-2 border-slate-900 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-900" placeholder="https://...">
+                                                    <div class="flex justify-end gap-2 pt-2">
+                                                        <button type="button" @click="editing = false" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-100">Batal</button>
+                                                        <button type="submit" class="rounded-xl border-2 border-slate-900 bg-blue-600 hover:bg-blue-500 px-4 py-1.5 text-xs font-black text-white shadow-[1.5px_1.5px_0px_0px_#0f172a]">Simpan</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @endif
+                        </div>
+                    </details>
+
+                    <!-- 4. Diskusi -->
+                    <details class="group rounded-3xl border-2 border-slate-900 bg-white shadow-[4px_4px_0px_0px_#0f172a] overflow-hidden" open>
+                        <summary class="flex cursor-pointer list-none items-center justify-between bg-sky-50/70 p-5 font-black text-slate-900 transition hover:bg-sky-100">
+                            <div class="flex items-center gap-3">
+                                <span class="flex size-9 items-center justify-center rounded-xl border-2 border-slate-900 bg-sky-300 shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                                    <flux:icon name="chat-bubble-left-right" class="size-4 text-slate-950" />
+                                </span>
+                                <div>
+                                    <span class="text-base sm:text-lg">4. Forum Diskusi Kelas</span>
+                                    <span class="block text-xs font-medium text-slate-500">Topik tanya jawab interaktif</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="rounded-full border-2 border-slate-900 bg-sky-200 px-3 py-0.5 text-xs font-black text-slate-950 shadow-[1px_1px_0px_0px_#0f172a]">
+                                    {{ $diskusiKelas->count() }} Topik
+                                </span>
+                                <flux:icon name="chevron-down" class="size-5 transition-transform group-open:rotate-180 text-slate-700" />
+                            </div>
+                        </summary>
+
+                        <div class="border-t-2 border-slate-900">
+                            @if ($diskusiKelas->isEmpty())
+                                <div class="p-5 sm:p-6">
+                                    <div class="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-6 text-center text-xs sm:text-sm font-bold text-slate-500 space-y-3">
+                                        <p>Belum ada topik diskusi. Buat topik melalui tab <strong>Kelola &amp; Tambah Konten</strong>.</p>
+                                        <div>
+                                            <button type="button" @click="tab = 'kelola'" class="inline-flex items-center gap-1.5 rounded-xl border-2 border-slate-900 bg-amber-300 hover:bg-amber-400 px-3.5 py-1.5 text-xs font-black text-slate-950 shadow-[1.5px_1.5px_0px_0px_#0f172a] active:translate-x-[1px] active:translate-y-[1px] transition-all cursor-pointer">
+                                                <flux:icon name="plus-circle" class="size-3.5" />
+                                                <span>Buka Topik Diskusi Baru</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            @else
+                                <div class="divide-y divide-slate-200">
+                                    @foreach ($diskusiKelas as $diskusi)
+                                        <x-diskusi-thread
+                                            :kelas="$kelas"
+                                            :diskusi="$diskusi"
+                                            :can-manage="true"
+                                            :update-route="route('admin.kelas.materi.update', [$kelas, $diskusi])"
+                                            :destroy-route="route('admin.kelas.materi.destroy', [$kelas, $diskusi])"
+                                        />
+                                    @endforeach
+                                </div>
+                            @endif
+                        </div>
+                    </details>
+
+                    <!-- 5. Post Test -->
+                    <details class="group rounded-3xl border-2 border-slate-900 bg-white shadow-[4px_4px_0px_0px_#0f172a] overflow-hidden" open>
+                        <summary class="flex cursor-pointer list-none items-center justify-between bg-purple-50/70 p-5 font-black text-slate-900 transition hover:bg-purple-100">
+                            <div class="flex items-center gap-3">
+                                <span class="flex size-9 items-center justify-center rounded-xl border-2 border-slate-900 bg-purple-300 shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                                    <flux:icon name="document-check" class="size-4 text-slate-950" />
+                                </span>
+                                <div>
+                                    <span class="text-base sm:text-lg">5. Post Test Pembelajaran</span>
+                                    <span class="block text-xs font-medium text-slate-500">Evaluasi pencapaian akhir kompetensi</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="rounded-full border-2 border-slate-900 bg-purple-200 px-3 py-0.5 text-xs font-black text-slate-950 shadow-[1px_1px_0px_0px_#0f172a]">
+                                    {{ $posttests->count() }} Post Test
+                                </span>
+                                <flux:icon name="chevron-down" class="size-5 transition-transform group-open:rotate-180 text-slate-700" />
+                            </div>
+                        </summary>
+
+                        <div class="border-t-2 border-slate-900 p-5 sm:p-6 space-y-4">
+                            @if ($posttests->isEmpty())
+                                <div class="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-6 text-center text-xs sm:text-sm font-bold text-slate-500">
+                                    Belum ada soal Post Test. Tambahkan melalui tab <strong>Kelola &amp; Tambah Konten</strong>.
+                                </div>
+                            @else
+                                <div class="grid gap-3">
+                                    @foreach ($posttests as $quiz)
+                                        <div x-data="{ editing: false }" class="rounded-2xl border-2 border-slate-900 bg-slate-50 p-4 sm:p-5 shadow-[2px_2px_0px_0px_#0f172a] space-y-3">
+                                            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                                                <div class="space-y-1">
+                                                    <div class="flex flex-wrap items-center gap-2">
+                                                        <h3 class="text-base font-black text-slate-900">{{ $quiz->judul }}</h3>
+                                                        <span class="rounded-full border border-slate-900 bg-purple-200 px-2.5 py-0.5 text-[10px] font-black uppercase text-slate-950">Post Test</span>
+                                                        <span class="rounded-full border border-slate-900 {{ $quiz->status === 'aktif' ? 'bg-emerald-300 text-slate-950' : 'bg-slate-200 text-slate-800' }} px-2 py-0.2 text-[10px] font-black uppercase">
+                                                            {{ ucfirst($quiz->status) }}
+                                                        </span>
+                                                        <x-creator-badge :creator="$quiz->creator" />
+                                                    </div>
+                                                    @if ($quiz->deskripsi)
+                                                        <p class="text-xs font-medium text-slate-600 line-clamp-2">{{ $quiz->deskripsi }}</p>
+                                                    @endif
+                                                    <p class="text-[11px] font-bold text-slate-500">Durasi: {{ $quiz->waktu_pengerjaan }} Menit · Nilai Maks: {{ $quiz->nilai_maksimal }} Poin</p>
+                                                    @if ($quiz->url)
+                                                        <div class="pt-1">
+                                                            <a href="{{ $quiz->url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-900 bg-amber-300 px-2.5 py-1 text-xs font-black text-slate-950 hover:bg-amber-200">
+                                                                <flux:icon name="arrow-top-right-on-square" class="size-3.5" />
+                                                                <span>Link Google Form / Classroom: {{ Str::limit($quiz->url, 45) }}</span>
+                                                            </a>
+                                                        </div>
+                                                    @endif
+                                                </div>
+
+                                                <div class="flex items-center gap-2 shrink-0">
+                                                    <button type="button" @click="editing = !editing" class="inline-flex items-center gap-1 rounded-xl border-2 border-slate-900 bg-sky-200 hover:bg-sky-300 px-3 py-1.5 text-xs font-black text-slate-950 shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                                                        <flux:icon name="pencil-square" class="size-3.5" />
+                                                        <span x-text="editing ? 'Tutup' : 'Edit'"></span>
+                                                    </button>
+                                                    <form method="POST" action="{{ route('admin.kelas.quiz.destroy', [$kelas, $quiz]) }}" onsubmit="return confirm('Yakin ingin menghapus quiz ini?');">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="inline-flex items-center gap-1 rounded-xl border-2 border-slate-900 bg-rose-100 hover:bg-rose-200 px-3 py-1.5 text-xs font-black text-rose-950 shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                                                            <flux:icon name="trash" class="size-3.5 text-rose-700" />
+                                                            <span>Hapus</span>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </div>
+
+                                            <x-quiz-proof-list :quiz="$quiz" />
+
+                                            <!-- Inline Edit Mode -->
+                                            <div x-show="editing" style="display: none;" class="mt-4 rounded-2xl border-2 border-slate-900 bg-white p-5 shadow-[2px_2px_0px_0px_#0f172a]">
+                                                <h4 class="text-xs font-black uppercase tracking-wider text-slate-500 mb-3">Edit Post Test</h4>
+                                                <form method="POST" action="{{ route('admin.kelas.quiz.update', [$kelas, $quiz]) }}" class="grid gap-3">
+                                                    @csrf
+                                                    @method('PUT')
+                                                    <input type="text" name="judul" value="{{ $quiz->judul }}" class="rounded-2xl border-2 border-slate-900 bg-slate-50 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-900 shadow-[1.5px_1.5px_0px_0px_#0f172a]" placeholder="Judul Post Test" required>
+                                                    <textarea name="deskripsi" rows="2" class="rounded-2xl border-2 border-slate-900 bg-slate-50 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-900 shadow-[1.5px_1.5px_0px_0px_#0f172a]" placeholder="Deskripsi/instruksi">{{ $quiz->deskripsi }}</textarea>
+                                                    <input type="url" name="url" value="{{ $quiz->url }}" class="rounded-2xl border-2 border-slate-900 bg-slate-50 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-900 shadow-[1.5px_1.5px_0px_0px_#0f172a]" placeholder="Link Google Form / Google Classroom">
+                                                    
+                                                    <div class="grid gap-3 sm:grid-cols-3">
+                                                        <input type="hidden" name="tipe" value="posttest">
+                                                        <div>
+                                                            <label class="text-[10px] font-black uppercase text-slate-500">Durasi (Menit)</label>
+                                                            <input type="number" name="waktu_pengerjaan" min="5" max="300" value="{{ $quiz->waktu_pengerjaan }}" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-900" required>
+                                                        </div>
+                                                        <div>
+                                                            <label class="text-[10px] font-black uppercase text-slate-500">Nilai Maksimal</label>
+                                                            <input type="number" name="nilai_maksimal" min="1" max="1000" value="{{ $quiz->nilai_maksimal }}" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-900" required>
+                                                        </div>
+                                                        <div>
+                                                            <label class="text-[10px] font-black uppercase text-slate-500">Status</label>
+                                                            <select name="status" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-900" required>
+                                                                <option value="draft" {{ $quiz->status === 'draft' ? 'selected' : '' }}>Draft</option>
+                                                                <option value="aktif" {{ $quiz->status === 'aktif' ? 'selected' : '' }}>Aktif</option>
+                                                                <option value="selesai" {{ $quiz->status === 'selesai' ? 'selected' : '' }}>Selesai</option>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                    <div class="flex justify-end gap-2 pt-2">
+                                                        <button type="button" @click="editing = false" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-100">Batal</button>
+                                                        <button type="submit" class="rounded-xl border-2 border-slate-900 bg-blue-600 hover:bg-blue-500 px-4 py-1.5 text-xs font-black text-white shadow-[1.5px_1.5px_0px_0px_#0f172a]">Simpan Perubahan</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @endif
+                        </div>
+                    </details>
+
+                    <!-- 6. Evaluasi -->
+                    <details class="group rounded-3xl border-2 border-slate-900 bg-white shadow-[4px_4px_0px_0px_#0f172a] overflow-hidden" open>
+                        <summary class="flex cursor-pointer list-none items-center justify-between bg-amber-50/70 p-5 font-black text-slate-900 transition hover:bg-amber-100">
+                            <div class="flex items-center gap-3">
+                                <span class="flex size-9 items-center justify-center rounded-xl border-2 border-slate-900 bg-amber-300 shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                                    <flux:icon name="star" class="size-4 text-slate-950" />
+                                </span>
+                                <div>
+                                    <span class="text-base sm:text-lg">6. Evaluasi Pelatihan</span>
+                                    <span class="block text-xs font-medium text-slate-500">Kuesioner evaluasi mutu dan Google Form</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="rounded-full border-2 border-slate-900 bg-amber-200 px-3 py-0.5 text-xs font-black text-slate-950 shadow-[1px_1px_0px_0px_#0f172a]">
+                                    {{ $evaluasiKelas->count() }} Evaluasi
+                                </span>
+                                <flux:icon name="chevron-down" class="size-5 transition-transform group-open:rotate-180 text-slate-700" />
+                            </div>
+                        </summary>
+
+                        <div class="border-t-2 border-slate-900 p-5 sm:p-6 space-y-4">
+                            @if ($evaluasiKelas->isEmpty())
+                                <div class="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-6 text-center text-xs sm:text-sm font-bold text-slate-500">
+                                    Belum ada instrumen evaluasi yang diunggah.
+                                </div>
+                            @else
+                                <div class="grid gap-3">
+                                    @foreach ($evaluasiKelas as $evaluasi)
+                                        <div x-data="{ editing: false }" class="rounded-2xl border-2 border-slate-900 bg-slate-50 p-4 sm:p-5 shadow-[2px_2px_0px_0px_#0f172a] space-y-3">
+                                            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                                                <div class="space-y-1">
+                                                    <div class="flex flex-wrap items-center gap-2">
+                                                        <h3 class="text-base font-black text-slate-900">{{ preg_replace('/^Evaluasi:\s*/i', '', $evaluasi->judul) }}</h3>
+                                                        <x-creator-badge :creator="$evaluasi->creator" />
                                                     </div>
                                                     @if ($evaluasi->isi)
-                                                        <p class="text-sm text-slate-600 mt-1 line-clamp-3">{{ $evaluasi->isi }}</p>
+                                                        <p class="text-xs font-medium text-slate-600 line-clamp-2">{{ $evaluasi->isi }}</p>
                                                     @endif
-                                                    <p class="text-[11px] text-slate-500 mt-0.5">Dibuat: {{ $evaluasi->created_at?->format('l, d F Y, h:i A') ?? '-' }}</p>
+                                                    @if ($evaluasi->url)
+                                                        <div class="pt-1">
+                                                            <a href="{{ $evaluasi->url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-900 bg-amber-300 px-2.5 py-1 text-xs font-black text-slate-950 hover:bg-amber-200">
+                                                                <flux:icon name="arrow-top-right-on-square" class="size-3.5" />
+                                                                <span>Link Google Form: {{ Str::limit($evaluasi->url, 45) }}</span>
+                                                            </a>
+                                                        </div>
+                                                    @endif
                                                 </div>
-                                                <div class="flex flex-col items-end gap-2 shrink-0 pt-1">
+
+                                                <div class="flex items-center gap-2 shrink-0">
+                                                    <button type="button" @click="editing = !editing" class="inline-flex items-center gap-1 rounded-xl border-2 border-slate-900 bg-sky-200 hover:bg-sky-300 px-3 py-1.5 text-xs font-black text-slate-950 shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                                                        <flux:icon name="pencil-square" class="size-3.5" />
+                                                        <span x-text="editing ? 'Tutup' : 'Edit'"></span>
+                                                    </button>
                                                     <form method="POST" action="{{ route('admin.kelas.materi.destroy', [$kelas, $evaluasi]) }}" onsubmit="return confirm('Yakin ingin menghapus evaluasi ini?');">
                                                         @csrf
                                                         @method('DELETE')
-                                                        <button type="submit" class="text-xs font-medium text-rose-600 hover:text-rose-700">Hapus</button>
+                                                        <button type="submit" class="inline-flex items-center gap-1 rounded-xl border-2 border-slate-900 bg-rose-100 hover:bg-rose-200 px-3 py-1.5 text-xs font-black text-rose-950 shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                                                            <flux:icon name="trash" class="size-3.5 text-rose-700" />
+                                                            <span>Hapus</span>
+                                                        </button>
                                                     </form>
                                                 </div>
                                             </div>
-                                        @endforeach
-                                    @endif
-                                </div>
-                            </details>
-                            <!-- Tugas Section -->
-                            <details class="group mb-5" open>
-                                <summary class="flex cursor-pointer list-none items-center justify-between bg-[#f1f1f1] px-5 py-4 text-slate-800 shadow-sm transition hover:bg-[#e8e8e8]">
-                                    <div class="flex items-center gap-4">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-5 transition-transform group-open:rotate-180 text-slate-500">
-                                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-                                        </svg>
-                                        <h2 class="text-xl font-medium tracking-tight">Tugas</h2>
-                                    </div>
-                                </summary>
-                                
-                                <div class="bg-white border-x border-[#f1f1f1] py-4 px-5 space-y-5">
-                                    @if ($kelas->tugas->isEmpty())
-                                        <div class="text-sm text-slate-500 pl-11">Tidak ada modul tugas yang diberikan.</div>
-                                    @else
-                                        @foreach ($kelas->tugas as $tugas)
-                                            <div x-data="{ editing: false }" id="tugas-edit-{{ $tugas->id }}" class="transition border rounded-md">
-                                                <!-- View Mode -->
-                                                <div x-show="!editing" class="flex flex-col sm:flex-row items-start gap-4 p-4">
-                                                    <div class="bg-pink-100 text-pink-600 p-2.5 rounded shadow-sm shrink-0">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.125 2.25h-4.5c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125v-9M10.125 2.25h.375a9 9 0 0 1 9 9v.375M10.125 2.25A3.375 3.375 0 0 1 13.5 5.625v1.5c0 .621.504 1.125 1.125 1.125h1.5a3.375 3.375 0 0 1 3.375 3.375M9 15l2.25 2.25L15 12" />
-                                                        </svg>
+
+                                            <!-- Inline Edit Mode -->
+                                            <div x-show="editing" style="display: none;" class="mt-4 rounded-2xl border-2 border-slate-900 bg-white p-5 shadow-[2px_2px_0px_0px_#0f172a]">
+                                                <h4 class="text-xs font-black uppercase tracking-wider text-slate-500 mb-3">Edit Evaluasi</h4>
+                                                <form method="POST" action="{{ route('admin.kelas.materi.update', [$kelas, $evaluasi]) }}" class="grid gap-3">
+                                                    @csrf
+                                                    @method('PUT')
+                                                    <input type="hidden" name="tipe" value="link">
+                                                    <input type="text" name="judul" value="{{ $evaluasi->judul }}" class="rounded-2xl border-2 border-slate-900 bg-slate-50 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-900" required>
+                                                    <textarea name="isi" rows="2" class="rounded-2xl border-2 border-slate-900 bg-slate-50 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-900">{{ $evaluasi->isi }}</textarea>
+                                                    <input type="url" name="url" value="{{ $evaluasi->url }}" class="rounded-2xl border-2 border-slate-900 bg-slate-50 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-900" placeholder="https://forms.gle/...">
+                                                    <input type="number" name="pertemuan" value="{{ $evaluasi->pertemuan }}" class="rounded-2xl border-2 border-slate-900 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-900" required>
+                                                    <div class="flex justify-end gap-2 pt-2">
+                                                        <button type="button" @click="editing = false" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-100">Batal</button>
+                                                        <button type="submit" class="rounded-xl border-2 border-slate-900 bg-blue-600 hover:bg-blue-500 px-4 py-1.5 text-xs font-black text-white shadow-[1.5px_1.5px_0px_0px_#0f172a]">Simpan</button>
                                                     </div>
-                                                    <div class="flex-1 w-full">
-                                                        <div class="flex items-start justify-between">
-                                                            <h3 class="text-blue-800 text-base font-semibold leading-tight hover:underline cursor-pointer">{{ $tugas->judul }}</h3>
-                                                            <div class="flex items-center gap-2 shrink-0">
-                                                                <button @click="editing = true" class="text-xs text-sky-600 hover:text-sky-700 font-medium px-2 border-r border-pink-200">Edit</button>
-                                                                <form method="POST" action="{{ route('admin.kelas.tugas.destroy', [$kelas, $tugas]) }}" onsubmit="return confirm('Yakin ingin menghapus tugas ini?');">
-                                                                    @csrf
-                                                                    @method('DELETE')
-                                                                    <button type="submit" class="text-xs text-rose-600 hover:text-rose-700 font-medium px-1">Hapus</button>
-                                                                </form>
-                                                            </div>
-                                                        </div>
-                                                        
-                                                        <p class="text-sm text-slate-700 mt-2">{{ $tugas->deskripsi }}</p>
-                                                        
-                                                        <div class="flex-1 gap-2 text-xs font-medium pt-3">
-                                                            <p class="text-slate-600">Terbuka: {{ $tugas->created_at?->format('l, d F Y, H:i') }}</p>
-                                                            <p class="text-slate-600">Tenggat Waktu: {{ \Illuminate\Support\Carbon::parse($tugas->deadline)->format('l, d F Y, H:i') }}</p>
-                                                        </div>
-
-                                                        <div class="mt-3">
-                                                            <a href="{{ route('admin.kelas.tugas.show', [$kelas, $tugas]) }}" class="inline-flex items-center rounded bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800">Nilai Pengumpulan</a>
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                                <!-- Edit Mode -->
-                                                <div x-show="editing" style="display: none;" class="p-6 bg-white rounded-b-md border-t border-pink-200 shadow-inner text-black!">
-                                                    <h4 class="text-lg font-semibold text-slate-800 mb-4 border-b pb-2">Edit Tugas</h4>
-                                                    <form method="POST" action="{{ route('admin.kelas.tugas.update', [$kelas, $tugas]) }}" class="grid gap-4">
-                                                        @csrf
-                                                        @method('PUT')
-                                                        <div class="grid sm:grid-cols-2 gap-4">
-                                                            <div>
-                                                                <label class="block text-xs font-medium text-slate-700 mb-1">Judul Tugas</label>
-                                                                <input type="text" name="judul" value="{{ $tugas->judul }}" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                                            </div>
-                                                            <div>
-                                                                <label class="block text-xs font-medium text-slate-700 mb-1">Status</label>
-                                                                <select name="status" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                                                    <option value="draft" {{ $tugas->status === 'draft' ? 'selected' : '' }}>Draft</option>
-                                                                    <option value="aktif" {{ $tugas->status === 'aktif' ? 'selected' : '' }}>Aktif</option>
-                                                                    <option value="selesai" {{ $tugas->status === 'selesai' ? 'selected' : '' }}>Selesai</option>
-                                                                </select>
-                                                            </div>
-                                                        </div>
-                                                        
-                                                        <div>
-                                                            <label class="block text-xs font-medium text-slate-700 mb-1">Deskripsi Tugas</label>
-                                                            <textarea name="deskripsi" rows="3" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>{{ $tugas->deskripsi }}</textarea>
-                                                        </div>
-
-                                                        <div class="grid sm:grid-cols-2 gap-4">
-                                                            <div>
-                                                                <label class="block text-xs font-medium text-slate-700 mb-1">Tenggat Waktu / Deadline</label>
-                                                                <input type="datetime-local" name="deadline" value="{{ date('Y-m-d\TH:i', strtotime($tugas->deadline)) }}" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                                            </div>
-                                                            <div>
-                                                                <label class="block text-xs font-medium text-slate-700 mb-1">Nilai Maksimal</label>
-                                                                <input type="number" name="nilai_maksimal" min="1" max="100" value="{{ $tugas->nilai_maksimal }}" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                                            </div>
-                                                        </div>
-
-                                                        <div class="flex justify-end gap-3 mt-4 pt-4 border-t">
-                                                            <button type="button" @click="editing = false" class="px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-800 bg-slate-100 rounded hover:bg-slate-200 transition">Batal</button>
-                                                            <button type="submit" class="rounded bg-sky-600 px-6 py-2 text-sm font-semibold text-white hover:bg-sky-700 transition shadow-sm">Simpan Perubahan</button>
-                                                        </div>
-                                                    </form>
-                                                </div>
+                                                </form>
                                             </div>
-                                        @endforeach
-                                    @endif
+                                        </div>
+                                    @endforeach
                                 </div>
-                            </details>
+                            @endif
                         </div>
-                    </div>
-                </div>
+                    </details>
 
-                <!-- TAB KELOLA / UPLOAD -->
-                <div x-show="tab === 'kelola'" style="display: none;">
-                    <div class="grid gap-6 lg:grid-cols-2 p-4">
-                        <article class="rounded border border-slate-200 bg-white p-6 shadow-sm">
-                            <h4 class="text-xl font-semibold text-slate-900">Tambah Materi</h4>
-                            <form method="POST" action="{{ route('admin.kelas.materi.store', $kelas) }}" enctype="multipart/form-data" class="mt-4 grid gap-3 [&_input]:bg-slate-50 [&_input]:text-slate-900 [&_input]:placeholder:text-slate-400 [&_textarea]:bg-slate-50 [&_textarea]:text-slate-900 [&_textarea]:placeholder:text-slate-400 [&_select]:bg-slate-50 [&_select]:text-slate-900">
-                                @csrf
-                                <input type="text" name="judul" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Judul materi" required>
-                                <textarea name="isi" rows="3" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Isi materi"></textarea>
-                                <div class="grid gap-3 sm:grid-cols-3">
-                                    <input type="number" name="pertemuan" min="1" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Pertemuan" required>
-                                    <select name="tipe" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                        <option value="artikel">Artikel</option>
-                                        <option value="link">Link</option>
-                                        <option value="video">Video</option>
-                                        <option value="pdf">PDF</option>
-                                        <option value="ppt">PPT</option>
-                                    </select>
-                                    <input type="url" name="url" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="URL (opsional)">
-                                </div>
-                                <input type="file" name="file" class="rounded border border-slate-300 px-3 py-2 text-sm bg-white" accept=".pdf,.ppt,.pptx,.mp4,.mov,.avi,.wmv,.mkv">
-                                <p class="text-xs text-slate-500">Upload file untuk materi PDF, PPT, atau video.</p>
-                                <button type="submit" class="w-full sm:w-auto rounded bg-sky-600 px-4 py-2 mt-2 text-sm font-semibold text-white hover:bg-sky-700">Simpan Materi</button>
-                            </form>
-                        </article>
-
-                        <article class="rounded border border-slate-200 bg-white p-6 shadow-sm">
-                            <h4 class="text-xl font-semibold text-slate-900">Tambah Tugas</h4>
-                            <form method="POST" action="{{ route('admin.kelas.tugas.store', $kelas) }}" class="mt-4 grid gap-3 [&_input]:bg-slate-50 [&_input]:text-slate-900 [&_input]:placeholder:text-slate-400 [&_textarea]:bg-slate-50 [&_textarea]:text-slate-900 [&_textarea]:placeholder:text-slate-400 [&_select]:bg-slate-50 [&_select]:text-slate-900">
-                                @csrf
-                                <input type="text" name="judul" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Judul tugas" required>
-                                <textarea name="deskripsi" rows="3" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Deskripsi tugas"></textarea>
-                                <div class="grid gap-3 sm:grid-cols-3">
-                                    <input type="datetime-local" name="deadline" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                    <input type="number" name="nilai_maksimal" min="1" max="1000" value="100" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                    <select name="status" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                        <option value="draft">Draft</option>
-                                        <option value="aktif">Aktif</option>
-                                        <option value="selesai">Selesai</option>
-                                    </select>
-                                </div>
-                                <button type="submit" class="w-full sm:w-auto rounded bg-sky-600 px-4 py-2 mt-2 text-sm font-semibold text-white hover:bg-sky-700">Simpan Tugas</button>
-                            </form>
-                        </article>
-
-                        <article class="rounded border border-slate-200 bg-white p-6 shadow-sm">
-                            <h4 class="text-xl font-semibold text-slate-900">Tambah Diskusi</h4>
-                            <form method="POST" action="{{ route('admin.kelas.diskusi.store', $kelas) }}" class="mt-4 grid gap-3 [&_input]:bg-slate-50 [&_input]:text-slate-900 [&_input]:placeholder:text-slate-400 [&_textarea]:bg-slate-50 [&_textarea]:text-slate-900 [&_textarea]:placeholder:text-slate-400 [&_select]:bg-slate-50 [&_select]:text-slate-900">
-                                @csrf
-                                <input type="text" name="topik" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Topik diskusi" required>
-                                <textarea name="isi" rows="4" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Pertanyaan pemantik diskusi" required></textarea>
-                                <input type="number" name="pertemuan" min="1" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Pertemuan" required>
-                                <button type="submit" class="w-full sm:w-auto rounded bg-sky-600 px-4 py-2 mt-2 text-sm font-semibold text-white hover:bg-sky-700">Publikasikan Diskusi</button>
-                            </form>
-                        </article>
-
-                        <article class="rounded border border-slate-200 bg-white p-6 shadow-sm">
-                            <h4 class="text-xl font-semibold text-slate-900">Tambah Evaluasi</h4>
-                            <form method="POST" action="{{ route('admin.kelas.evaluasi.store', $kelas) }}" class="mt-4 grid gap-3 [&_input]:bg-slate-50 [&_input]:text-slate-900 [&_input]:placeholder:text-slate-400 [&_textarea]:bg-slate-50 [&_textarea]:text-slate-900 [&_textarea]:placeholder:text-slate-400">
-                                @csrf
-                                <input type="text" name="judul" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Judul evaluasi" required>
-                                <textarea name="isi" rows="4" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Deskripsi atau instruksi evaluasi"></textarea>
-                                <div class="grid gap-3 sm:grid-cols-2">
-                                    <input type="number" name="pertemuan" min="1" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Pertemuan" required>
-                                    <input type="url" name="url" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Link evaluasi (opsional)">
-                                </div>
-                                <p class="text-xs text-slate-500">Isi deskripsi atau link evaluasi agar peserta bisa membuka instruksi yang diberikan.</p>
-                                <button type="submit" class="w-full sm:w-auto rounded bg-sky-600 px-4 py-2 mt-2 text-sm font-semibold text-white hover:bg-sky -700">Publikasikan Evaluasi</button>
-                            </form>
-                        </article>
-
-                        <article class="rounded border border-slate-200 bg-white p-6 shadow-sm">
-                            <h4 class="text-xl font-semibold text-slate-900">Tambah Quiz</h4>
-                            <form method="POST" action="{{ route('admin.kelas.quiz.store', $kelas) }}" class="mt-4 grid gap-3 [&_input]:bg-slate-50 [&_input]:text-slate-900 [&_input]:placeholder:text-slate-400 [&_textarea]:bg-slate-50 [&_textarea]:text-slate-900 [&_textarea]:placeholder:text-slate-400 [&_select]:bg-slate-50 [&_select]:text-slate-900">
-                                @csrf
-                                <input type="text" name="judul" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Judul quiz" required>
-                                <textarea name="deskripsi" rows="3" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Deskripsi quiz"></textarea>
+                    <!-- 7. Penugasan -->
+                    <details class="group rounded-3xl border-2 border-slate-900 bg-white shadow-[4px_4px_0px_0px_#0f172a] overflow-hidden" open>
+                        <summary class="flex cursor-pointer list-none items-center justify-between bg-sky-50/70 p-5 font-black text-slate-900 transition hover:bg-sky-100">
+                            <div class="flex items-center gap-3">
+                                <span class="flex size-9 items-center justify-center rounded-xl border-2 border-slate-900 bg-sky-300 shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                                    <flux:icon name="clipboard-document-list" class="size-4 text-slate-950" />
+                                </span>
                                 <div>
-                                    <label class="mb-1 block text-xs font-medium text-slate-700">Tipe Quiz</label>
-                                    <select name="tipe" class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                        <option value="pretest">Pretest</option>
-                                        <option value="posttest">Post Test</option>
-                                    </select>
+                                    <span class="text-base sm:text-lg">7. Penugasan &amp; Proyek Akhir</span>
+                                    <span class="block text-xs font-medium text-slate-500">Tugas yang dikumpulkan peserta</span>
                                 </div>
-                                <div class="grid gap-3 sm:grid-cols-2">
-                                    <input type="number" name="waktu_pengerjaan" min="5" max="300" value="60" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" placeholder="Durasi (menit)" required>
-                                    <input type="number" name="nilai_maksimal" min="1" max="1000" value="100" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="rounded-full border-2 border-slate-900 bg-sky-200 px-3 py-0.5 text-xs font-black text-slate-950 shadow-[1px_1px_0px_0px_#0f172a]">
+                                    {{ $kelas->tugas->count() }} Tugas
+                                </span>
+                                <flux:icon name="chevron-down" class="size-5 transition-transform group-open:rotate-180 text-slate-700" />
+                            </div>
+                        </summary>
+
+                        <div class="border-t-2 border-slate-900">
+                            @if ($kelas->tugas->isEmpty())
+                                <div class="p-5 sm:p-6">
+                                    <div class="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-6 text-center text-xs sm:text-sm font-bold text-slate-500">
+                                        Belum ada penugasan untuk kelas ini.
+                                    </div>
                                 </div>
-                                <div class="grid gap-3 sm:grid-cols-3">
-                                    <input type="datetime-local" name="mulai" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500">
-                                    <input type="datetime-local" name="selesai" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500">
-                                    <select name="status" class="rounded border border-slate-300 px-3 py-2 text-sm focus:border-sky-500 focus:ring-sky-500" required>
-                                        <option value="draft">Draft</option>
-                                        <option value="aktif">Aktif</option>
-                                        <option value="selesai">Selesai</option>
-                                    </select>
+                            @else
+                                <div class="divide-y divide-slate-200">
+                                    @foreach ($kelas->tugas as $tugas)
+                                        <div x-data="{ editing: false }" class="p-5 sm:p-6 space-y-3 bg-white">
+                                            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                                                <div class="min-w-0 space-y-1.5">
+                                                    <div class="flex flex-wrap items-center gap-2">
+                                                        <span class="rounded-full border border-slate-900 {{ $tugas->status === 'aktif' ? 'bg-emerald-300 text-slate-950' : ($tugas->status === 'draft' ? 'bg-amber-200 text-slate-950' : 'bg-slate-200 text-slate-800') }} px-2.5 py-0.5 text-[10px] font-black uppercase">
+                                                            {{ ucfirst($tugas->status) }}
+                                                        </span>
+                                                        <x-creator-badge :creator="$tugas->creator" />
+                                                    </div>
+                                                    <h3 class="text-base font-black text-slate-900 leading-snug">{{ $tugas->judul }}</h3>
+                                                    @if (trim((string) $tugas->deskripsi) !== '')
+                                                        <div class="text-xs sm:text-sm font-medium leading-relaxed text-slate-700">{!! $tugas->formattedDeskripsiHtml() !!}</div>
+                                                    @endif
+                                                    <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-500 pt-0.5">
+                                                        <span>Nilai Maks: {{ $tugas->nilai_maksimal }} Poin</span>
+                                                        <span>·</span>
+                                                        <span>Batas Waktu: {{ $tugas->deadline?->translatedFormat('d M Y, H:i') ?? '-' }}</span>
+                                                        <span>·</span>
+                                                        <span class="text-blue-700">Terkumpul: {{ $tugas->submissions->count() }} Tugas</span>
+                                                    </div>
+                                                </div>
+
+                                                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                                    <a href="{{ route('admin.kelas.tugas.show', [$kelas, $tugas]) }}" class="inline-flex items-center gap-1.5 rounded-xl border-2 border-slate-900 bg-blue-600 hover:bg-blue-500 px-3 py-1.5 text-xs font-black text-white shadow-[1.5px_1.5px_0px_0px_#0f172a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 cursor-pointer">
+                                                        <flux:icon name="eye" class="size-3.5" aria-hidden="true" />
+                                                        <span>Periksa Pengumpulan</span>
+                                                    </a>
+                                                    <button type="button" @click="editing = !editing" class="inline-flex items-center gap-1 rounded-xl border-2 border-slate-900 bg-sky-200 hover:bg-sky-300 px-3 py-1.5 text-xs font-black text-slate-950 shadow-[1.5px_1.5px_0px_0px_#0f172a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 cursor-pointer">
+                                                        <flux:icon name="pencil-square" class="size-3.5" aria-hidden="true" />
+                                                        <span x-text="editing ? 'Tutup' : 'Edit'"></span>
+                                                    </button>
+                                                    <form method="POST" action="{{ route('admin.kelas.tugas.destroy', [$kelas, $tugas]) }}" onsubmit="return confirm('Yakin ingin menghapus tugas ini?');">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="inline-flex items-center gap-1.5 rounded-xl border-2 border-slate-900 bg-rose-100 hover:bg-rose-200 px-3 py-1.5 text-xs font-black text-rose-950 shadow-[1.5px_1.5px_0px_0px_#0f172a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 cursor-pointer">
+                                                            <flux:icon name="trash" class="size-3.5 text-rose-700" aria-hidden="true" />
+                                                            <span>Hapus</span>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </div>
+
+                                            <x-tugas-media-preview :tugas="$tugas" :collapsible="true" :open="true" />
+
+                                            <!-- Inline Edit Mode -->
+                                            <div x-show="editing" style="display: none;" class="mt-4 rounded-xl border border-slate-300 bg-slate-50 p-5">
+                                                <h4 class="text-xs font-black uppercase tracking-wider text-slate-500 mb-3">Edit Penugasan</h4>
+                                                <form method="POST" action="{{ route('admin.kelas.tugas.update', [$kelas, $tugas]) }}" enctype="multipart/form-data" class="grid gap-3">
+                                                    @csrf
+                                                    @method('PUT')
+                                                    <input type="text" name="judul" value="{{ $tugas->judul }}" class="rounded-2xl border-2 border-slate-900 bg-slate-50 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-900" placeholder="Judul Tugas" required>
+                                                    <textarea name="deskripsi" rows="3" class="rounded-2xl border-2 border-slate-900 bg-slate-50 px-3.5 py-2 text-xs sm:text-sm font-bold text-slate-900" placeholder="Instruksi tugas">{{ $tugas->deskripsi }}</textarea>
+                                                    <div class="grid gap-3 sm:grid-cols-3">
+                                                        <div>
+                                                            <label class="text-[10px] font-black uppercase text-slate-500">Nilai Maksimal</label>
+                                                            <input type="number" name="nilai_maksimal" min="1" max="1000" value="{{ $tugas->nilai_maksimal }}" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-900" required>
+                                                        </div>
+                                                        <div>
+                                                            <label class="text-[10px] font-black uppercase text-slate-500">Deadline</label>
+                                                            <input type="datetime-local" name="deadline" value="{{ $tugas->deadline?->format('Y-m-d\TH:i') }}" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-900" required>
+                                                        </div>
+                                                        <div>
+                                                            <label class="text-[10px] font-black uppercase text-slate-500">Status</label>
+                                                            <select name="status" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-900" required>
+                                                                <option value="aktif" @selected($tugas->status === 'aktif')>Aktif</option>
+                                                                <option value="draft" @selected($tugas->status === 'draft')>Draft</option>
+                                                                <option value="selesai" @selected($tugas->status === 'selesai')>Selesai</option>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                    <div>
+                                                        <label class="text-[10px] font-black uppercase text-slate-500">Ganti Lampiran Soal / Template (Opsional)</label>
+                                                        <input type="file" name="file_soal" class="mt-1 w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-900">
+                                                    </div>
+                                                    <div>
+                                                        <label class="text-[10px] font-black uppercase text-slate-500">Tautan YouTube / Referensi (Opsional)</label>
+                                                        <input type="url" name="url" value="{{ $tugas->url }}" class="mt-1 w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-900" placeholder="https://www.youtube.com/watch?v=...">
+                                                    </div>
+                                                    <div class="flex justify-end gap-2 pt-2">
+                                                        <button type="button" @click="editing = false" class="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-100">Batal</button>
+                                                        <button type="submit" class="rounded-xl border-2 border-slate-900 bg-blue-600 hover:bg-blue-500 px-4 py-1.5 text-xs font-black text-white shadow-[1.5px_1.5px_0px_0px_#0f172a]">Simpan Perubahan</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    @endforeach
                                 </div>
-                                <button type="submit" class="w-full sm:w-auto rounded bg-sky-600 px-4 py-2 mt-2 text-sm font-semibold text-white hover:bg-sky-700">Simpan Quiz</button>
-                            </form>
-                        </article>
-                    </div>
+                            @endif
+                        </div>
+                    </details>
                 </div>
 
-                <!-- TAB PESERTA -->
-                <div x-show="tab === 'peserta'" style="display: none;">
-                    <section class="rounded border border-slate-200 bg-white p-6 shadow-sm">
-                        <h3 class="text-xl font-bold text-slate-900">Peserta Kelas ({{ $kelas->enrollments->count() }})</h3>
-                        <p class="text-sm text-slate-600 mt-1">Daftar peserta yang terdaftar pada kelas ini beserta statusnya.</p>
-                        
-                        <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                            @forelse ($kelas->enrollments as $enrollment)
-                                <div class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm hover:shadow-md transition">
+                <!-- TAB 2: KELOLA & TAMBAH KONTEN (FORMULIR CLAYMORPHIC) -->
+                <div x-show="tab === 'kelola'" style="display: none;" class="grid gap-6 md:grid-cols-2">
+                    <!-- Form 1: Tambah Materi Pembelajaran -->
+                    <article class="rounded-3xl border-2 border-slate-900 bg-white p-6 sm:p-7 shadow-[4px_4px_0px_0px_#0f172a] space-y-4">
+                        <div class="flex items-center gap-3 pb-3 border-b-2 border-slate-900">
+                            <span class="flex size-9 items-center justify-center rounded-xl border-2 border-slate-900 bg-blue-300 shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                                <flux:icon name="book-open" class="size-4 text-slate-950" />
+                            </span>
+                            <div>
+                                <h4 class="text-base sm:text-lg font-black text-slate-900">Tambah Materi Pembelajaran</h4>
+                                <p class="text-xs font-medium text-slate-500">Unggah bahan bacaan, PDF, PPT, atau video</p>
+                            </div>
+                        </div>
+
+                        <form method="POST" action="{{ route('admin.kelas.materi.store', $kelas) }}" enctype="multipart/form-data" class="grid gap-3">
+                            @csrf
+                            <div>
+                                <label class="mb-1 block text-xs font-black text-slate-700">Judul Materi</label>
+                                <input type="text" name="judul" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-900 shadow-[2px_2px_0px_0px_#0f172a] focus:bg-white" placeholder="Contoh: Modul 1 - Riset Pasar" required>
+                            </div>
+                            <div>
+                                <label class="mb-1 block text-xs font-black text-slate-700">Uraian / Ringkasan Materi</label>
+                                <textarea name="isi" rows="3" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-900 shadow-[2px_2px_0px_0px_#0f172a] focus:bg-white" placeholder="Penjelasan materi..."></textarea>
+                            </div>
+                            <div class="grid gap-3 sm:grid-cols-2">
+                                <div>
+                                    <label class="mb-1 block text-xs font-black text-slate-700">Pertemuan Ke</label>
+                                    <input type="number" name="pertemuan" min="1" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-4 py-2 text-xs sm:text-sm font-bold text-slate-900 shadow-[2px_2px_0px_0px_#0f172a]" placeholder="1" required>
+                                </div>
+                                <div>
+                                    <label class="mb-1 block text-xs font-black text-slate-700">Format Materi</label>
+                                    <select name="tipe" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-4 py-2 text-xs sm:text-sm font-bold text-slate-900 shadow-[2px_2px_0px_0px_#0f172a]" required>
+                                        <option value="pdf">Dokumen PDF</option>
+                                        <option value="ppt">Presentasi PPT</option>
+                                        <option value="video">File Video</option>
+                                        <option value="artikel">Artikel / Teks</option>
+                                        <option value="link">Tautan Eksternal</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="mb-1 block text-xs font-black text-slate-700">File Unggahan (PDF/PPT/Video)</label>
+                                <input type="file" name="file" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-900 shadow-[2px_2px_0px_0px_#0f172a]">
+                            </div>
+                            <div>
+                                <label class="mb-1 block text-xs font-black text-slate-700">Tautan URL Eksternal (Opsional)</label>
+                                <input type="url" name="url" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-4 py-2 text-xs sm:text-sm font-bold text-slate-900 shadow-[2px_2px_0px_0px_#0f172a]" placeholder="https://...">
+                            </div>
+                            <button type="submit" class="mt-2 inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-slate-900 bg-blue-600 hover:bg-blue-500 py-3 text-xs sm:text-sm font-black text-white shadow-[3px_3px_0px_0px_#0f172a] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all">
+                                <flux:icon name="plus" class="size-4" />
+                                <span>Publikasikan Materi</span>
+                            </button>
+                        </form>
+                    </article>
+
+                    <!-- Form 2: Tambah Penugasan -->
+                    <article class="rounded-3xl border-2 border-slate-900 bg-white p-6 sm:p-7 shadow-[4px_4px_0px_0px_#0f172a] space-y-4">
+                        <div class="flex items-center gap-3 pb-3 border-b-2 border-slate-900">
+                            <span class="flex size-9 items-center justify-center rounded-xl border-2 border-slate-900 bg-emerald-300 shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                                <flux:icon name="clipboard-document-list" class="size-4 text-slate-950" />
+                            </span>
+                            <div>
+                                <h4 class="text-base sm:text-lg font-black text-slate-900">Tambah Penugasan</h4>
+                                <p class="text-xs font-medium text-slate-500">Berikan tugas proyek mandiri kepada peserta</p>
+                            </div>
+                        </div>
+
+                        <form method="POST" action="{{ route('admin.kelas.tugas.store', $kelas) }}" enctype="multipart/form-data" class="grid gap-3">
+                            @csrf
+                            <div>
+                                <label class="mb-1 block text-xs font-black text-slate-700">Judul Tugas</label>
+                                <input type="text" name="judul" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-900 shadow-[2px_2px_0px_0px_#0f172a] focus:bg-white" placeholder="Contoh: Tugas Praktik BMC" required>
+                            </div>
+                            <div>
+                                <label class="mb-1 block text-xs font-black text-slate-700">Instruksi Tugas</label>
+                                <textarea name="deskripsi" rows="3" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-900 shadow-[2px_2px_0px_0px_#0f172a] focus:bg-white" placeholder="Jelaskan ketentuan pengerjaan tugas..."></textarea>
+                            </div>
+                            <div class="grid gap-3 sm:grid-cols-3">
+                                <div>
+                                    <label class="mb-1 block text-xs font-black text-slate-700">Nilai Maksimal</label>
+                                    <input type="number" name="nilai_maksimal" value="100" min="1" max="1000" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-4 py-2 text-xs sm:text-sm font-bold text-slate-900 shadow-[2px_2px_0px_0px_#0f172a]" required>
+                                </div>
+                                <div>
+                                    <label class="mb-1 block text-xs font-black text-slate-700">Batas Pengumpulan (Deadline)</label>
+                                    <input type="datetime-local" name="deadline" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-4 py-2 text-xs sm:text-sm font-bold text-slate-900 shadow-[2px_2px_0px_0px_#0f172a]" required>
+                                </div>
+                                <div>
+                                    <label class="mb-1 block text-xs font-black text-slate-700">Status Publikasi</label>
+                                    <select name="status" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-4 py-2 text-xs sm:text-sm font-bold text-slate-900 shadow-[2px_2px_0px_0px_#0f172a]" required>
+                                        <option value="aktif">Aktif (Dibuka)</option>
+                                        <option value="draft">Draft (Disimpan)</option>
+                                        <option value="selesai">Selesai (Ditutup)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="mb-1 block text-xs font-black text-slate-700">Lampiran Soal/Template (Opsional)</label>
+                                <input type="file" name="file_soal" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-900 shadow-[2px_2px_0px_0px_#0f172a]">
+                            </div>
+                            <div>
+                                <label class="mb-1 block text-xs font-black text-slate-700">Tautan YouTube / Referensi (Opsional)</label>
+                                <input type="url" name="url" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-4 py-2 text-xs sm:text-sm font-bold text-slate-900 shadow-[2px_2px_0px_0px_#0f172a]" placeholder="https://www.youtube.com/watch?v=... atau link dokumen">
+                            </div>
+                            <button type="submit" class="mt-2 inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-slate-900 bg-emerald-400 hover:bg-emerald-300 py-3 text-xs sm:text-sm font-black text-slate-950 shadow-[3px_3px_0px_0px_#0f172a] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all">
+                                <flux:icon name="plus" class="size-4" />
+                                <span>Publikasikan Tugas</span>
+                            </button>
+                        </form>
+                    </article>
+
+                    <!-- Form 3: Tambah Evaluasi -->
+                    <article class="rounded-3xl border-2 border-slate-900 bg-white p-6 sm:p-7 shadow-[4px_4px_0px_0px_#0f172a] space-y-4">
+                        <div class="flex items-center gap-3 pb-3 border-b-2 border-slate-900">
+                            <span class="flex size-9 items-center justify-center rounded-xl border-2 border-slate-900 bg-amber-300 shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                                <flux:icon name="star" class="size-4 text-slate-950" />
+                            </span>
+                            <div>
+                                <h4 class="text-base sm:text-lg font-black text-slate-900">Tambah Evaluasi Pelatihan</h4>
+                                <p class="text-xs font-medium text-slate-500">Sematkan formulir umpan balik atau Google Form</p>
+                            </div>
+                        </div>
+
+                        <form method="POST" action="{{ route('admin.kelas.evaluasi.store', $kelas) }}" class="grid gap-3">
+                            @csrf
+                            <div>
+                                <label class="mb-1 block text-xs font-black text-slate-700">Judul Evaluasi</label>
+                                <input type="text" name="judul" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-900 shadow-[2px_2px_0px_0px_#0f172a] focus:bg-white" placeholder="Contoh: Evaluasi Penyelenggaraan Pelatihan" required>
+                            </div>
+                            <div>
+                                <label class="mb-1 block text-xs font-black text-slate-700">Instruksi Pengisian</label>
+                                <textarea name="isi" rows="3" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-900 shadow-[2px_2px_0px_0px_#0f172a] focus:bg-white" placeholder="Petunjuk pengisian evaluasi..."></textarea>
+                            </div>
+                            <div class="grid gap-3 sm:grid-cols-2">
+                                <div>
+                                    <label class="mb-1 block text-xs font-black text-slate-700">Pertemuan Terkait</label>
+                                    <input type="number" name="pertemuan" min="1" value="1" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-4 py-2 text-xs sm:text-sm font-bold text-slate-900 shadow-[2px_2px_0px_0px_#0f172a]" required>
+                                </div>
+                                <div>
+                                    <label class="mb-1 block text-xs font-black text-slate-700">Link Google Form Evaluasi</label>
+                                    <input type="url" name="url" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-4 py-2 text-xs sm:text-sm font-bold text-slate-900 shadow-[2px_2px_0px_0px_#0f172a]" placeholder="https://forms.gle/..." required>
+                                </div>
+                            </div>
+                            <button type="submit" class="mt-2 inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-slate-900 bg-amber-400 hover:bg-amber-300 py-3 text-xs sm:text-sm font-black text-slate-950 shadow-[3px_3px_0px_0px_#0f172a] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all">
+                                <flux:icon name="plus" class="size-4" />
+                                <span>Publikasikan Evaluasi</span>
+                            </button>
+                        </form>
+                    </article>
+
+                    <!-- Form 4: Tambah Quiz (Pretest / Post Test via Google Form) -->
+                    <article class="rounded-3xl border-2 border-slate-900 bg-white p-6 sm:p-7 shadow-[4px_4px_0px_0px_#0f172a] space-y-4">
+                        <div class="flex items-center gap-3 pb-3 border-b-2 border-slate-900">
+                            <span class="flex size-9 items-center justify-center rounded-xl border-2 border-slate-900 bg-sky-300 shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                                <flux:icon name="pencil-square" class="size-4 text-slate-950" />
+                            </span>
+                            <div>
+                                <h4 class="text-base sm:text-lg font-black text-slate-900">Tambah Pretest / Post Test</h4>
+                                <p class="text-xs font-medium text-slate-500">Sematkan Google Form / Classroom untuk ujian peserta</p>
+                            </div>
+                        </div>
+
+                        <form method="POST" action="{{ route('admin.kelas.quiz.store', $kelas) }}" class="grid gap-3">
+                            @csrf
+                            <div>
+                                <label class="mb-1 block text-xs font-black text-slate-700">Judul Soal</label>
+                                <input type="text" name="judul" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-900 shadow-[2px_2px_0px_0px_#0f172a] focus:bg-white" placeholder="Contoh: Pretest Materi Strategi Bisnis" required>
+                            </div>
+                            <div>
+                                <label class="mb-1 block text-xs font-black text-slate-700">Instruksi Pengerjaan</label>
+                                <textarea name="deskripsi" rows="2" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-900 shadow-[2px_2px_0px_0px_#0f172a] focus:bg-white" placeholder="Petunjuk pengerjaan soal..."></textarea>
+                            </div>
+                            <div>
+                                <label class="mb-1 block text-xs font-black text-slate-700">Tipe Ujian</label>
+                                <select name="tipe" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-4 py-2 text-xs sm:text-sm font-bold text-slate-900 shadow-[2px_2px_0px_0px_#0f172a]" required>
+                                    <option value="pretest">Pretest (Tahap Awal)</option>
+                                    <option value="posttest">Post Test (Tahap Akhir)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="mb-1 block text-xs font-black text-slate-700">Link Google Form / Google Classroom</label>
+                                <input type="url" name="url" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-900 shadow-[2px_2px_0px_0px_#0f172a] focus:bg-white" placeholder="https://forms.gle/... atau https://classroom.google.com/..." required>
+                                <p class="mt-1 text-[11px] font-bold text-slate-500">Tautan ini yang akan dibuka langsung oleh peserta saat menekan tombol "Kerjakan".</p>
+                            </div>
+                            <div class="grid gap-3 sm:grid-cols-2">
+                                <div>
+                                    <label class="mb-1 block text-xs font-black text-slate-700">Durasi Pengerjaan (Menit)</label>
+                                    <input type="number" name="waktu_pengerjaan" min="5" max="300" value="60" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-900 shadow-[2px_2px_0px_0px_#0f172a]" required>
+                                </div>
+                                <div>
+                                    <label class="mb-1 block text-xs font-black text-slate-700">Nilai Maksimal</label>
+                                    <input type="number" name="nilai_maksimal" min="1" max="1000" value="100" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-900 shadow-[2px_2px_0px_0px_#0f172a]" required>
+                                </div>
+                            </div>
+                            <input type="hidden" name="status" value="aktif">
+                            <button type="submit" class="mt-2 inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-slate-900 bg-blue-600 hover:bg-blue-500 py-3 text-xs sm:text-sm font-black text-white shadow-[3px_3px_0px_0px_#0f172a] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all">
+                                <flux:icon name="plus" class="size-4" />
+                                <span>Publikasikan Quiz Soal</span>
+                            </button>
+                        </form>
+                    </article>
+
+                    <!-- Form 5: Buka Topik Forum Diskusi -->
+                    <article class="rounded-3xl border-2 border-slate-900 bg-white p-6 sm:p-7 shadow-[4px_4px_0px_0px_#0f172a] space-y-4">
+                        <div class="flex items-center gap-3 pb-3 border-b-2 border-slate-900">
+                            <span class="flex size-9 items-center justify-center rounded-xl border-2 border-slate-900 bg-amber-300 shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                                <flux:icon name="chat-bubble-left-right" class="size-4 text-slate-950" />
+                            </span>
+                            <div>
+                                <h4 class="text-base sm:text-lg font-black text-slate-900">Buka Topik Forum Diskusi</h4>
+                                <p class="text-xs font-medium text-slate-500">Mulai topik pembahasan dan ruang tanya jawab bersama peserta</p>
+                            </div>
+                        </div>
+
+                        <form method="POST" action="{{ route('admin.kelas.diskusi.store', $kelas) }}" enctype="multipart/form-data" class="grid gap-3">
+                            @csrf
+                            <div>
+                                <label class="mb-1 block text-xs font-black text-slate-700">Topik Diskusi</label>
+                                <input type="text" name="topik" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-900 shadow-[2px_2px_0px_0px_#0f172a] focus:bg-white" placeholder="Contoh: Strategi Menghadapi Kenaikan Biaya Operasional" required>
+                            </div>
+                            <div>
+                                <label class="mb-1 block text-xs font-black text-slate-700">Instruksi &amp; Pemantik Diskusi</label>
+                                <textarea name="isi" rows="3" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-900 shadow-[2px_2px_0px_0px_#0f172a] focus:bg-white" placeholder="Sampaikan pertanyaan pemantik atau panduan diskusi untuk ditanggapi oleh peserta..." required></textarea>
+                            </div>
+                            <div class="grid gap-3 sm:grid-cols-2">
+                                <div>
+                                    <label class="mb-1 block text-xs font-black text-slate-700">Pertemuan Terkait</label>
+                                    <input type="number" name="pertemuan" min="1" value="1" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-4 py-2 text-xs sm:text-sm font-bold text-slate-900 shadow-[2px_2px_0px_0px_#0f172a]" required>
+                                </div>
+                                <div>
+                                    <label class="mb-1 block text-xs font-black text-slate-700">Lampiran Dokumen Diskusi (Opsional)</label>
+                                    <input type="file" name="file" class="w-full rounded-2xl border-2 border-slate-900 bg-slate-50 px-4 py-2 text-xs font-bold text-slate-900 shadow-[2px_2px_0px_0px_#0f172a]">
+                                </div>
+                            </div>
+                            <button type="submit" class="mt-2 inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-slate-900 bg-amber-400 hover:bg-amber-300 py-3 text-xs sm:text-sm font-black text-slate-950 shadow-[3px_3px_0px_0px_#0f172a] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition-all">
+                                <flux:icon name="plus" class="size-4" />
+                                <span>Publikasikan Topik Diskusi</span>
+                            </button>
+                        </form>
+                    </article>
+                </div>
+
+                <!-- TAB 3: DAFTAR PESERTA -->
+                <div x-show="tab === 'peserta'" style="display: none;" class="rounded-3xl border-2 border-slate-900 bg-white p-6 sm:p-8 shadow-[4px_4px_0px_0px_#0f172a] space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b-2 border-slate-900">
+                        <div>
+                            <h3 class="text-xl sm:text-2xl font-black text-slate-900">Daftar Peserta Terdaftar</h3>
+                            <p class="text-xs sm:text-sm font-medium text-slate-500">Seluruh peserta yang mengikuti pelatihan pada kelas ini.</p>
+                        </div>
+                        <span class="rounded-full border-2 border-slate-900 bg-sky-200 px-3.5 py-1 text-xs font-black text-slate-950 shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                            Total: {{ $kelas->enrollments->count() }} Peserta
+                        </span>
+                    </div>
+
+                    @if ($kelas->enrollments->isEmpty())
+                        <div class="rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 p-8 text-center text-xs sm:text-sm font-bold text-slate-500">
+                            Belum ada peserta yang mendaftar atau bergabung ke kelas ini.
+                        </div>
+                    @else
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            @foreach ($kelas->enrollments as $enrollment)
+                                <div class="rounded-2xl border-2 border-slate-900 bg-slate-50 p-4 shadow-[2px_2px_0px_0px_#0f172a] hover:bg-sky-50/40 transition-all space-y-3">
                                     <div class="flex items-center gap-3">
-                                        <div class="h-10 w-10 flex items-center justify-center rounded-full bg-blue-100 text-blue-700 font-bold uppercase shrink-0">
-                                            {{ substr($enrollment->peserta?->name ?? '?', 0, 2) }}
+                                        <div class="flex size-11 items-center justify-center rounded-2xl border-2 border-slate-900 bg-sky-300 font-black text-slate-950 shadow-[1.5px_1.5px_0px_0px_#0f172a] shrink-0 text-sm">
+                                            {{ strtoupper(substr($enrollment->peserta?->name ?? '?', 0, 2)) }}
                                         </div>
-                                        <div class="min-w-0">
-                                            <p class="font-semibold text-slate-900 truncate">{{ $enrollment->peserta?->name ?? 'Peserta Terhapus' }}</p>
-                                            <p class="text-xs text-slate-500 truncate">{{ $enrollment->peserta?->email ?? '-' }}</p>
+                                        <div class="min-w-0 flex-1">
+                                            <p class="font-black text-sm text-slate-900 truncate">{{ $enrollment->peserta?->name ?? 'Peserta' }}</p>
+                                            <p class="text-xs font-medium text-slate-500 truncate">{{ $enrollment->peserta?->email ?? '-' }}</p>
                                         </div>
                                     </div>
-                                    <div class="mt-4 flex justify-between items-center text-xs">
-                                        <span class="text-slate-500">Status:</span>
-                                        <span class="font-semibold px-2 py-1 rounded {{ $enrollment->status === 'selesai' ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-100 text-blue-700' }}">
+                                    <div class="flex items-center justify-between text-xs font-bold pt-2 border-t border-slate-200">
+                                        <span class="text-slate-500">Status Belajar:</span>
+                                        <span class="rounded-full border border-slate-900 {{ $enrollment->status === 'selesai' ? 'bg-emerald-300 text-slate-950' : 'bg-sky-200 text-slate-950' }} px-2.5 py-0.5 text-[10px] font-black uppercase">
                                             {{ ucfirst($enrollment->status) }}
                                         </span>
                                     </div>
                                 </div>
-                            @empty
-                                <div class="col-span-full py-8 text-center text-slate-500 border border-dashed border-slate-300 rounded-lg">
-                                    Belum ada peserta yang mendaftar ke kelas ini.
-                                </div>
-                            @endforelse
+                            @endforeach
                         </div>
-                    </section>
+                    @endif
                 </div>
             </div>
+
         </div>
     </div>
 </x-layouts.app>
