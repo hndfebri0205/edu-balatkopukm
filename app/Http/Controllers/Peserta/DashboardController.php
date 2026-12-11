@@ -175,13 +175,20 @@ class DashboardController extends Controller
         return $weeks;
     }
 
-    public function indexKelas(): View
+    public function indexKelas(MaterialAccessService $materialAccessService): View
     {
-        $enrolledClasses = KelasEnrollment::where('peserta_id', Auth::id())
-            ->with('kelas.mentor')
+        $user = Auth::user();
+        $enrolledClasses = KelasEnrollment::where('peserta_id', $user->id)
+            ->with('kelas.mentor', 'kelas.program')
             ->get();
 
-        return view('peserta.kelas.index', compact('enrolledClasses'));
+        $progressByKelasId = $enrolledClasses
+            ->filter(fn (KelasEnrollment $enrollment): bool => $enrollment->kelas !== null)
+            ->mapWithKeys(fn (KelasEnrollment $enrollment): array => [
+                (int) $enrollment->kelas_id => $materialAccessService->getStudentProgressSummary($user, $enrollment->kelas, $enrollment),
+            ]);
+
+        return view('peserta.kelas.index', compact('enrolledClasses', 'progressByKelasId'));
     }
 
     public function showKelas(Kelas $kelas, MaterialAccessService $materialAccessService): View
@@ -222,6 +229,7 @@ class DashboardController extends Controller
 
         $flowState = $materialAccessService->getFlowState(Auth::user(), $kelas);
         $accessiblePertemuan = $materialAccessService->getAccessiblePertemuan(Auth::user(), $kelas);
+        $progressSummary = $materialAccessService->getStudentProgressSummary(Auth::user(), $kelas, $enrollment);
 
         return view('peserta.kelas.show', [
             'kelas' => $kelas,
@@ -230,6 +238,7 @@ class DashboardController extends Controller
             'evaluasiKelas' => $evaluasiKelas,
             'enrollment' => $enrollment,
             'flowState' => $flowState,
+            'progressSummary' => $progressSummary,
             'attendanceSessions' => $kelas->absensis,
             'materialAccessService' => $materialAccessService,
             'accessiblePertemuan' => $accessiblePertemuan,
@@ -327,7 +336,7 @@ class DashboardController extends Controller
         }
 
         abort_unless($materi->kelas_id === $kelas->id, 404);
-        abort_unless($materialAccessService->canAccessMaterials(Auth::user(), $kelas), 403, 'Materi belum terbuka.');
+        $this->authorizeMateriStageAccess($kelas, $materi, $materialAccessService);
 
         $materialAccessService->recordMaterialViewed(Auth::user(), $kelas, $materi);
 
@@ -351,7 +360,7 @@ class DashboardController extends Controller
         }
 
         abort_unless($materi->kelas_id === $kelas->id, 404);
-        abort_unless($materialAccessService->canAccessMaterials(Auth::user(), $kelas), 403, 'Materi belum terbuka.');
+        $this->authorizeMateriStageAccess($kelas, $materi, $materialAccessService);
 
         $materialAccessService->recordMaterialDownloaded(Auth::user(), $kelas, $materi);
 
@@ -485,13 +494,20 @@ class DashboardController extends Controller
         return view('peserta.sertifikat', compact('completedEnrollments'));
     }
 
-    public function progress(): View
+    public function progress(MaterialAccessService $materialAccessService): View
     {
-        $enrollments = KelasEnrollment::where('peserta_id', Auth::id())
-            ->with('kelas')
+        $user = Auth::user();
+        $enrollments = KelasEnrollment::where('peserta_id', $user->id)
+            ->with('kelas.program', 'kelas.mentor')
             ->get();
 
-        return view('peserta.progress', compact('enrollments'));
+        $progressByKelasId = $enrollments
+            ->filter(fn (KelasEnrollment $enrollment): bool => $enrollment->kelas !== null)
+            ->mapWithKeys(fn (KelasEnrollment $enrollment): array => [
+                (int) $enrollment->kelas_id => $materialAccessService->getStudentProgressSummary($user, $enrollment->kelas, $enrollment),
+            ]);
+
+        return view('peserta.progress', compact('enrollments', 'progressByKelasId'));
     }
 
     public function jadwal(): View
@@ -581,5 +597,22 @@ class DashboardController extends Controller
             'flowState' => $flowState,
             'isSingleView' => $isSingleView,
         ]);
+    }
+
+    private function authorizeMateriStageAccess(Kelas $kelas, Materi $materi, MaterialAccessService $materialAccessService): void
+    {
+        $judulLower = strtolower((string) $materi->judul);
+
+        if (str_starts_with($judulLower, 'diskusi:')) {
+            abort_unless($materialAccessService->canAccessDiscussion(Auth::user(), $kelas), 403, 'Forum diskusi belum terbuka.');
+            return;
+        }
+
+        if (str_starts_with($judulLower, 'evaluasi:')) {
+            abort_unless($materialAccessService->canAccessEvaluation(Auth::user(), $kelas), 403, 'Evaluasi belum terbuka.');
+            return;
+        }
+
+        abort_unless($materialAccessService->canAccessMaterials(Auth::user(), $kelas), 403, 'Materi belum terbuka.');
     }
 }

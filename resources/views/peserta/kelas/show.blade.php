@@ -66,68 +66,130 @@
             @php
                 $pretests = $kelas->quizzes->where('tipe', 'pretest')->values();
                 $posttests = $kelas->quizzes->where('tipe', 'posttest')->values();
+                $progressPct = $progressSummary['percentage'] ?? 0;
+                $completedStagesCount = $progressSummary['completed_stages'] ?? 0;
+                $totalStagesCount = $progressSummary['total_stages'] ?? 0;
                 $stageCards = [
                     [
                         'label' => 'Presensi',
-                        'value' => ($flowState['requirements']['attendance'] ?? true)
-                            ? ($flowState['attendance_completed'] ? 'Selesai' : 'Belum')
-                            : 'Dilewati',
-                        'badge' => ($flowState['requirements']['attendance'] ?? true)
-                            ? ($flowState['attendance_completed'] ? 'bg-emerald-300 text-slate-950' : 'bg-slate-200 text-slate-800')
-                            : 'bg-slate-200 text-slate-700',
+                        'value' => ! ($flowState['requirements']['attendance'] ?? true)
+                            ? 'Dilewati'
+                            : (($progressSummary['attendance_done'] ?? false)
+                                ? 'Selesai'
+                                : ($attendanceSessions->isEmpty() ? 'Tidak Ada' : 'Belum')),
+                        'badge' => ! ($flowState['requirements']['attendance'] ?? true)
+                            ? 'bg-slate-200 text-slate-700'
+                            : (($progressSummary['attendance_done'] ?? false)
+                                ? 'bg-emerald-300 text-slate-950'
+                                : 'bg-slate-200 text-slate-800'),
                     ],
                     [
                         'label' => 'Pretest',
-                        'value' => ($flowState['requirements']['pretest'] ?? true)
-                            ? ($flowState['pretest_completed'] ? 'Selesai' : ($flowState['pretest_open'] ? 'Terbuka' : 'Terkunci'))
-                            : 'Dilewati',
-                        'badge' => ($flowState['requirements']['pretest'] ?? true)
-                            ? ($flowState['pretest_completed'] ? 'bg-emerald-300 text-slate-950' : ($flowState['pretest_open'] ? 'bg-amber-300 text-slate-950' : 'bg-slate-200 text-slate-700'))
-                            : 'bg-slate-200 text-slate-700',
+                        'value' => ! ($flowState['requirements']['pretest'] ?? true)
+                            ? 'Dilewati'
+                            : ($pretests->isEmpty() && ! ($progressSummary['pretest_done'] ?? false)
+                                ? 'Tidak Ada'
+                                : (($progressSummary['pretest_done'] ?? false)
+                                    ? 'Selesai'
+                                    : ($flowState['pretest_open'] ? 'Terbuka' : 'Terkunci'))),
+                        'badge' => ! ($flowState['requirements']['pretest'] ?? true) || ($pretests->isEmpty() && ! ($progressSummary['pretest_done'] ?? false))
+                            ? 'bg-slate-200 text-slate-700'
+                            : (($progressSummary['pretest_done'] ?? false)
+                                ? 'bg-emerald-300 text-slate-950'
+                                : ($flowState['pretest_open'] ? 'bg-amber-300 text-slate-950' : 'bg-slate-200 text-slate-700')),
                     ],
                     [
                         'label' => 'Materi',
-                        'value' => ($flowState['requirements']['materials'] ?? true)
-                            ? ($flowState['material_completed'] ? 'Selesai' : ($flowState['material_open'] ? 'Terbuka' : 'Terkunci'))
-                            : 'Dilewati',
-                        'badge' => ($flowState['requirements']['materials'] ?? true)
-                            ? ($flowState['material_completed'] ? 'bg-emerald-300 text-slate-950' : ($flowState['material_open'] ? 'bg-sky-300 text-slate-950' : 'bg-slate-200 text-slate-700'))
-                            : 'bg-slate-200 text-slate-700',
+                        'value' => ! ($flowState['requirements']['materials'] ?? true)
+                            ? 'Dilewati'
+                            : ($materiPembelajaran->isEmpty() && ! ($progressSummary['material_done'] ?? false)
+                                ? 'Tidak Ada'
+                                : (($progressSummary['material_done'] ?? false)
+                                    ? 'Selesai'
+                                    : ($flowState['material_open'] ? 'Terbuka' : 'Terkunci'))),
+                        'badge' => ! ($flowState['requirements']['materials'] ?? true) || ($materiPembelajaran->isEmpty() && ! ($progressSummary['material_done'] ?? false))
+                            ? 'bg-slate-200 text-slate-700'
+                            : (($progressSummary['material_done'] ?? false)
+                                ? 'bg-emerald-300 text-slate-950'
+                                : ($flowState['material_open'] ? 'bg-sky-300 text-slate-950' : 'bg-slate-200 text-slate-700')),
                     ],
                     [
                         'label' => 'Diskusi',
-                        'value' => ($flowState['requirements']['discussion'] ?? true)
-                            ? ($flowState['discussion_completed'] ? 'Selesai' : ($flowState['discussion_open'] ? 'Terbuka' : 'Terkunci'))
-                            : 'Dilewati',
-                        'badge' => ($flowState['requirements']['discussion'] ?? true)
-                            ? ($flowState['discussion_completed'] ? 'bg-emerald-300 text-slate-950' : ($flowState['discussion_open'] ? 'bg-sky-300 text-slate-950' : 'bg-slate-200 text-slate-700'))
-                            : 'bg-slate-200 text-slate-700',
+                        'value' => ! ($flowState['requirements']['discussion'] ?? true)
+                            ? 'Dilewati'
+                            : ($diskusiKelas->isEmpty() && ! ($progressSummary['discussion_done'] ?? false)
+                                ? 'Tidak Ada'
+                                : (($progressSummary['discussion_done'] ?? false)
+                                    ? 'Selesai'
+                                    : ($flowState['discussion_open'] ? 'Terbuka' : 'Terkunci'))),
+                        'badge' => ! ($flowState['requirements']['discussion'] ?? true) || ($diskusiKelas->isEmpty() && ! ($progressSummary['discussion_done'] ?? false))
+                            ? 'bg-slate-200 text-slate-700'
+                            : (($progressSummary['discussion_done'] ?? false)
+                                ? 'bg-emerald-300 text-slate-950'
+                                : ($flowState['discussion_open'] ? 'bg-sky-300 text-slate-950' : 'bg-slate-200 text-slate-700')),
                     ],
                     [
                         'label' => 'Post Test',
-                        'value' => ($flowState['requirements']['posttest'] ?? true)
-                            ? ($flowState['posttest_completed'] ? 'Selesai' : ($flowState['posttest_open'] ? 'Terbuka' : 'Terkunci'))
-                            : 'Dilewati',
-                        'badge' => ($flowState['requirements']['posttest'] ?? true)
-                            ? ($flowState['posttest_completed'] ? 'bg-emerald-300 text-slate-950' : ($flowState['posttest_open'] ? 'bg-purple-300 text-slate-950' : 'bg-slate-200 text-slate-700'))
-                            : 'bg-slate-200 text-slate-700',
+                        'value' => ! ($flowState['requirements']['posttest'] ?? true)
+                            ? 'Dilewati'
+                            : ($posttests->isEmpty() && ! ($progressSummary['posttest_done'] ?? false)
+                                ? 'Tidak Ada'
+                                : (($progressSummary['posttest_done'] ?? false)
+                                    ? 'Selesai'
+                                    : ($flowState['posttest_open'] ? 'Terbuka' : 'Terkunci'))),
+                        'badge' => ! ($flowState['requirements']['posttest'] ?? true) || ($posttests->isEmpty() && ! ($progressSummary['posttest_done'] ?? false))
+                            ? 'bg-slate-200 text-slate-700'
+                            : (($progressSummary['posttest_done'] ?? false)
+                                ? 'bg-emerald-300 text-slate-950'
+                                : ($flowState['posttest_open'] ? 'bg-purple-300 text-slate-950' : 'bg-slate-200 text-slate-700')),
                     ],
                     [
                         'label' => 'Evaluasi',
                         'value' => ($flowState['requirements']['evaluation'] ?? true)
-                            ? ($flowState['evaluation_submitted'] ? 'Terkirim' : ($flowState['evaluation_open'] ? 'Terbuka' : 'Terkunci'))
+                            ? (($progressSummary['evaluation_done'] ?? false) ? 'Terkirim' : ($flowState['evaluation_open'] ? 'Terbuka' : 'Terkunci'))
                             : 'Dilewati',
                         'badge' => ($flowState['requirements']['evaluation'] ?? true)
-                            ? ($flowState['evaluation_submitted'] ? 'bg-emerald-300 text-slate-950' : ($flowState['evaluation_open'] ? 'bg-amber-300 text-slate-950' : 'bg-slate-200 text-slate-700'))
+                            ? (($progressSummary['evaluation_done'] ?? false) ? 'bg-emerald-300 text-slate-950' : ($flowState['evaluation_open'] ? 'bg-amber-300 text-slate-950' : 'bg-slate-200 text-slate-700'))
                             : 'bg-slate-200 text-slate-700',
                     ],
                     [
                         'label' => 'Tugas',
-                        'value' => $flowState['assignment_open'] ? 'Terbuka' : 'Terkunci',
-                        'badge' => $flowState['assignment_open'] ? 'bg-sky-300 text-slate-950' : 'bg-slate-200 text-slate-700',
+                        'value' => $kelas->tugas->isEmpty() && ! ($progressSummary['assignment_done'] ?? false)
+                            ? 'Tidak Ada'
+                            : (($progressSummary['assignment_done'] ?? false)
+                                ? 'Selesai'
+                                : ($flowState['assignment_open'] ? 'Terbuka' : 'Terkunci')),
+                        'badge' => $kelas->tugas->isEmpty() && ! ($progressSummary['assignment_done'] ?? false)
+                            ? 'bg-slate-200 text-slate-700'
+                            : (($progressSummary['assignment_done'] ?? false)
+                                ? 'bg-emerald-300 text-slate-950'
+                                : ($flowState['assignment_open'] ? 'bg-sky-300 text-slate-950' : 'bg-slate-200 text-slate-700')),
                     ],
                 ];
             @endphp
+
+            <!-- Overall Class Progress Bar -->
+            <div class="rounded-2xl border-2 border-slate-900 bg-white p-4 sm:p-5 shadow-[3px_3px_0px_0px_#0f172a]">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-black text-slate-900 mb-2">
+                    <span>Progres Pembelajaran Kelas</span>
+                    <span class="{{ $progressPct >= 100 ? 'text-emerald-700' : 'text-blue-700' }}">
+                        {{ $progressPct }}% Selesai
+                        @if ($totalStagesCount > 0)
+                            <span class="text-slate-500 font-bold">({{ $completedStagesCount }}/{{ $totalStagesCount }} tahap aktif)</span>
+                        @endif
+                    </span>
+                </div>
+                <div
+                    class="h-4 w-full rounded-full border-2 border-slate-900 bg-slate-100 p-0.5 overflow-hidden"
+                    role="progressbar"
+                    aria-valuenow="{{ $progressPct }}"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-label="Progres pembelajaran kelas {{ $kelas->nama }}"
+                >
+                    <div class="h-full rounded-full {{ $progressPct >= 100 ? 'bg-emerald-500' : 'bg-blue-600' }} transition-all duration-500" style="width: {{ $progressPct }}%"></div>
+                </div>
+            </div>
 
             <!-- Stage Progress Indicator Claymorphic -->
             <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
@@ -151,8 +213,8 @@
                             </span>
                             <span class="text-base sm:text-lg">Presensi Kelas</span>
                         </div>
-                        <span class="rounded-full border-2 border-slate-900 {{ $flowState['attendance_completed'] ? 'bg-emerald-300 text-slate-950' : 'bg-amber-300 text-slate-950' }} px-3 py-0.5 text-xs font-black shadow-[1.5px_1.5px_0px_0px_#0f172a]">
-                            {{ $flowState['attendance_completed'] ? 'Selesai' : 'Belum Selesai' }}
+                        <span class="rounded-full border-2 border-slate-900 {{ ! ($flowState['requirements']['attendance'] ?? true) ? 'bg-slate-200 text-slate-700' : (($progressSummary['attendance_done'] ?? false) ? 'bg-emerald-300 text-slate-950' : ($attendanceSessions->isEmpty() ? 'bg-slate-200 text-slate-700' : 'bg-amber-300 text-slate-950')) }} px-3 py-0.5 text-xs font-black shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                            {{ ! ($flowState['requirements']['attendance'] ?? true) ? 'Dilewati' : (($progressSummary['attendance_done'] ?? false) ? 'Selesai' : ($attendanceSessions->isEmpty() ? 'Tidak Ada' : 'Belum Selesai')) }}
                         </span>
                     </summary>
                     
@@ -166,14 +228,17 @@
                                 @endphp
                                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border-2 border-slate-900 bg-slate-50 p-4 shadow-[2px_2px_0px_0px_#0f172a]">
                                     @php
-                                        $isSubmitted = (bool) ($record && $record->submitted_at);
+                                        $isRejected = (bool) ($record && $record->status === 'rejected');
+                                        $isSubmitted = (bool) ($record && $record->submitted_at && ! $isRejected);
                                         $canAttend = $session->isOpen() || (bool) ($record?->is_unlocked);
                                     @endphp
                                     <div>
                                         <h3 class="text-sm font-black text-slate-900">Pertemuan {{ $session->pertemuan }} &middot; Daftar Hadir</h3>
                                         <p class="mt-1 text-xs font-bold text-slate-700">
                                             Status:
-                                            @if ($isSubmitted)
+                                            @if ($isRejected)
+                                                <span class="text-rose-800 font-black">Presensi ditolak oleh admin atau mentor</span>
+                                            @elseif ($isSubmitted)
                                                 <span class="text-emerald-800 font-black">Sudah Hadir (Tercatat {{ $record->submitted_at->format('d M Y, H:i') }})</span>
                                             @elseif ($canAttend)
                                                 <span class="text-amber-800 font-black">Belum melakukan presensi pada sesi ini</span>
@@ -192,7 +257,12 @@
                                         </p>
                                     </div>
 
-                                    @if ($isSubmitted)
+                                    @if ($isRejected)
+                                        <span class="inline-flex items-center gap-1.5 rounded-full border-2 border-slate-900 bg-rose-200 px-3.5 py-1 text-xs font-black text-slate-950 shadow-[2px_2px_0px_0px_#0f172a] shrink-0">
+                                            <flux:icon name="x-circle" class="size-3.5" aria-hidden="true" />
+                                            <span>Presensi Ditolak</span>
+                                        </span>
+                                    @elseif ($isSubmitted)
                                         <span class="inline-flex items-center gap-1.5 rounded-full border-2 border-slate-900 bg-emerald-300 px-3.5 py-1 text-xs font-black text-slate-950 shadow-[2px_2px_0px_0px_#0f172a] shrink-0">
                                             <flux:icon name="check" class="size-3.5" />
                                             <span>Sudah Presensi</span>
@@ -227,8 +297,8 @@
                             </span>
                             <span class="text-base sm:text-lg">Pretest</span>
                         </div>
-                        <span class="rounded-full border-2 border-slate-900 {{ ($flowState['pretest_completed'] ?? false) && ($flowState['requirements']['pretest'] ?? true) ? 'bg-emerald-300 text-slate-950' : (($flowState['pretest_open'] ?? false) ? 'bg-amber-300 text-slate-950' : 'bg-slate-200 text-slate-700') }} px-3 py-0.5 text-xs font-black shadow-[1.5px_1.5px_0px_0px_#0f172a]">
-                            {{ ! ($flowState['requirements']['pretest'] ?? true) ? 'Dilewati' : (($flowState['pretest_completed'] ?? false) ? 'Selesai' : (($flowState['pretest_open'] ?? false) ? 'Terbuka' : 'Terkunci')) }}
+                        <span class="rounded-full border-2 border-slate-900 {{ ! ($flowState['requirements']['pretest'] ?? true) || ($pretests->isEmpty() && ! ($progressSummary['pretest_done'] ?? false)) ? 'bg-slate-200 text-slate-700' : (($progressSummary['pretest_done'] ?? false) ? 'bg-emerald-300 text-slate-950' : (($flowState['pretest_open'] ?? false) ? 'bg-amber-300 text-slate-950' : 'bg-slate-200 text-slate-700')) }} px-3 py-0.5 text-xs font-black shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                            {{ ! ($flowState['requirements']['pretest'] ?? true) ? 'Dilewati' : ($pretests->isEmpty() && ! ($progressSummary['pretest_done'] ?? false) ? 'Tidak Ada' : (($progressSummary['pretest_done'] ?? false) ? 'Selesai' : (($flowState['pretest_open'] ?? false) ? 'Terbuka' : 'Terkunci'))) }}
                         </span>
                     </summary>
                     <div class="border-t-2 border-slate-900 p-5 sm:p-6 space-y-4">
@@ -264,8 +334,8 @@
                             </span>
                             <span class="text-base sm:text-lg">Materi Pembelajaran Mandiri</span>
                         </div>
-                        <span class="rounded-full border-2 border-slate-900 {{ ($flowState['material_open'] ?? false) ? 'bg-sky-300 text-slate-950' : 'bg-slate-200 text-slate-700' }} px-3 py-0.5 text-xs font-black shadow-[1.5px_1.5px_0px_0px_#0f172a]">
-                            {{ ($flowState['material_open'] ?? false) ? 'Terbuka' : 'Terkunci' }}
+                        <span class="rounded-full border-2 border-slate-900 {{ ! ($flowState['requirements']['materials'] ?? true) || ($materiPembelajaran->isEmpty() && ! ($progressSummary['material_done'] ?? false)) ? 'bg-slate-200 text-slate-700' : (($progressSummary['material_done'] ?? false) ? 'bg-emerald-300 text-slate-950' : (($flowState['material_open'] ?? false) ? 'bg-sky-300 text-slate-950' : 'bg-slate-200 text-slate-700')) }} px-3 py-0.5 text-xs font-black shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                            {{ ! ($flowState['requirements']['materials'] ?? true) ? 'Dilewati' : ($materiPembelajaran->isEmpty() && ! ($progressSummary['material_done'] ?? false) ? 'Tidak Ada' : (($progressSummary['material_done'] ?? false) ? 'Selesai' : (($flowState['material_open'] ?? false) ? 'Terbuka' : 'Terkunci'))) }}
                         </span>
                     </summary>
 
@@ -352,8 +422,8 @@
                             </span>
                             <span class="text-base sm:text-lg">Forum Diskusi</span>
                         </div>
-                        <span class="rounded-full border-2 border-slate-900 {{ ($flowState['discussion_open'] ?? false) ? 'bg-sky-300 text-slate-950' : 'bg-slate-200 text-slate-700' }} px-3 py-0.5 text-xs font-black shadow-[1.5px_1.5px_0px_0px_#0f172a]">
-                            {{ ($flowState['discussion_open'] ?? false) ? 'Terbuka' : 'Terkunci' }}
+                        <span class="rounded-full border-2 border-slate-900 {{ ! ($flowState['requirements']['discussion'] ?? true) || ($diskusiKelas->isEmpty() && ! ($progressSummary['discussion_done'] ?? false)) ? 'bg-slate-200 text-slate-700' : (($progressSummary['discussion_done'] ?? false) ? 'bg-emerald-300 text-slate-950' : (($flowState['discussion_open'] ?? false) ? 'bg-sky-300 text-slate-950' : 'bg-slate-200 text-slate-700')) }} px-3 py-0.5 text-xs font-black shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                            {{ ! ($flowState['requirements']['discussion'] ?? true) ? 'Dilewati' : ($diskusiKelas->isEmpty() && ! ($progressSummary['discussion_done'] ?? false) ? 'Tidak Ada' : (($progressSummary['discussion_done'] ?? false) ? 'Selesai' : (($flowState['discussion_open'] ?? false) ? 'Terbuka' : 'Terkunci'))) }}
                         </span>
                     </summary>
                     <div class="border-t-2 border-slate-900">
@@ -398,8 +468,8 @@
                             </span>
                             <span class="text-base sm:text-lg">Post Test</span>
                         </div>
-                        <span class="rounded-full border-2 border-slate-900 {{ ($flowState['posttest_completed'] ?? false) && ($flowState['requirements']['posttest'] ?? true) ? 'bg-emerald-300 text-slate-950' : (($flowState['posttest_open'] ?? false) ? 'bg-purple-300 text-slate-950' : 'bg-slate-200 text-slate-700') }} px-3 py-0.5 text-xs font-black shadow-[1.5px_1.5px_0px_0px_#0f172a]">
-                            {{ ! ($flowState['requirements']['posttest'] ?? true) ? 'Dilewati' : (($flowState['posttest_completed'] ?? false) ? 'Selesai' : (($flowState['posttest_open'] ?? false) ? 'Terbuka' : 'Terkunci')) }}
+                        <span class="rounded-full border-2 border-slate-900 {{ ! ($flowState['requirements']['posttest'] ?? true) || ($posttests->isEmpty() && ! ($progressSummary['posttest_done'] ?? false)) ? 'bg-slate-200 text-slate-700' : (($progressSummary['posttest_done'] ?? false) ? 'bg-emerald-300 text-slate-950' : (($flowState['posttest_open'] ?? false) ? 'bg-purple-300 text-slate-950' : 'bg-slate-200 text-slate-700')) }} px-3 py-0.5 text-xs font-black shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                            {{ ! ($flowState['requirements']['posttest'] ?? true) ? 'Dilewati' : ($posttests->isEmpty() && ! ($progressSummary['posttest_done'] ?? false) ? 'Tidak Ada' : (($progressSummary['posttest_done'] ?? false) ? 'Selesai' : (($flowState['posttest_open'] ?? false) ? 'Terbuka' : 'Terkunci'))) }}
                         </span>
                     </summary>
                     <div class="border-t-2 border-slate-900 p-5 sm:p-6 space-y-4">
@@ -435,8 +505,8 @@
                             </span>
                             <span class="text-base sm:text-lg">Evaluasi Pelatihan</span>
                         </div>
-                        <span class="rounded-full border-2 border-slate-900 {{ ($flowState['evaluation_submitted'] ?? false) ? 'bg-emerald-300 text-slate-950' : (($flowState['evaluation_open'] ?? false) ? 'bg-amber-300 text-slate-950' : 'bg-slate-200 text-slate-700') }} px-3 py-0.5 text-xs font-black shadow-[1.5px_1.5px_0px_0px_#0f172a]">
-                            {{ ($flowState['evaluation_submitted'] ?? false) ? 'Terkirim' : (($flowState['evaluation_open'] ?? false) ? 'Terbuka' : 'Terkunci') }}
+                        <span class="rounded-full border-2 border-slate-900 {{ ! ($flowState['requirements']['evaluation'] ?? true) ? 'bg-slate-200 text-slate-700' : (($progressSummary['evaluation_done'] ?? false) ? 'bg-emerald-300 text-slate-950' : (($flowState['evaluation_open'] ?? false) ? 'bg-amber-300 text-slate-950' : 'bg-slate-200 text-slate-700')) }} px-3 py-0.5 text-xs font-black shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                            {{ ! ($flowState['requirements']['evaluation'] ?? true) ? 'Dilewati' : (($progressSummary['evaluation_done'] ?? false) ? 'Terkirim' : (($flowState['evaluation_open'] ?? false) ? 'Terbuka' : 'Terkunci')) }}
                         </span>
                     </summary>
                     <div class="border-t-2 border-slate-900 p-5 sm:p-6 space-y-4">
@@ -466,12 +536,14 @@
                                     @endif
                                 </div>
                             @endforeach
+                        @endif
 
+                        @if (($flowState['requirements']['evaluation'] ?? true) && ($flowState['evaluation_open'] ?? false))
                             @if (! ($flowState['evaluation_submitted'] ?? false))
                                 <form method="POST" action="{{ route('peserta.kelas.evaluasi.submit', $kelas) }}" class="mt-3">
                                     @csrf
-                                    <button type="submit" class="inline-flex items-center gap-1.5 rounded-2xl border-2 border-slate-900 bg-amber-400 hover:bg-amber-300 px-5 py-2.5 text-xs font-black text-slate-950 shadow-[2px_2px_0px_0px_#0f172a]">
-                                        <flux:icon name="check" class="size-3.5" />
+                                    <button type="submit" class="inline-flex items-center gap-1.5 rounded-2xl border-2 border-slate-900 bg-amber-400 hover:bg-amber-300 px-5 py-2.5 text-xs font-black text-slate-950 shadow-[2px_2px_0px_0px_#0f172a] cursor-pointer">
+                                        <flux:icon name="check" class="size-3.5" aria-hidden="true" />
                                         <span>Konfirmasi Selesai Isi Evaluasi</span>
                                     </button>
                                 </form>
@@ -491,8 +563,8 @@
                             </span>
                             <span class="text-base sm:text-lg">Penugasan Akhir</span>
                         </div>
-                        <span class="rounded-full border-2 border-slate-900 {{ ($flowState['assignment_open'] ?? false) ? 'bg-sky-300 text-slate-950' : 'bg-slate-200 text-slate-700' }} px-3 py-0.5 text-xs font-black shadow-[1.5px_1.5px_0px_0px_#0f172a]">
-                            {{ ($flowState['assignment_open'] ?? false) ? 'Terbuka' : 'Terkunci' }}
+                        <span class="rounded-full border-2 border-slate-900 {{ $kelas->tugas->isEmpty() && ! ($progressSummary['assignment_done'] ?? false) ? 'bg-slate-200 text-slate-700' : (($progressSummary['assignment_done'] ?? false) ? 'bg-emerald-300 text-slate-950' : (($flowState['assignment_open'] ?? false) ? 'bg-sky-300 text-slate-950' : 'bg-slate-200 text-slate-700')) }} px-3 py-0.5 text-xs font-black shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                            {{ $kelas->tugas->isEmpty() && ! ($progressSummary['assignment_done'] ?? false) ? 'Tidak Ada' : (($progressSummary['assignment_done'] ?? false) ? 'Selesai' : (($flowState['assignment_open'] ?? false) ? 'Terbuka' : 'Terkunci')) }}
                         </span>
                     </summary>
 

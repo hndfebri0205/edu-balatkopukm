@@ -279,4 +279,284 @@ class MonitoringStagesTest extends TestCase
         $responseMentor->assertOk();
         $responseMentor->assertSee('colspan="9"', false);
     }
+
+    public function test_peserta_kelas_index_progress_show_sync_with_admin_and_mentor_monitoring(): void
+    {
+        $pesertaBaru = User::factory()->create(['role' => 'peserta', 'name' => 'Peserta Baru', 'email_verified_at' => now()]);
+        KelasEnrollment::create([
+            'peserta_id' => $pesertaBaru->id,
+            'kelas_id' => $this->kelas->id,
+            'terdaftar_pada' => now(),
+            'status' => 'aktif',
+        ]);
+
+        // Second class with customized flow (skips attendance, pretest, posttest)
+        $kelasRingkas = Kelas::create([
+            'program_id' => $this->kelas->program_id,
+            'nama' => 'Kelas Ringkas',
+            'deskripsi' => 'Tanpa pretest & posttest',
+            'mentor_id' => $this->mentor->id,
+            'kapasitas' => 20,
+            'peserta_terdaftar' => 1,
+            'status' => 'aktif',
+            'learning_flow' => [
+                'attendance' => false,
+                'pretest' => false,
+                'materials' => true,
+                'discussion' => true,
+                'posttest' => false,
+                'evaluation' => true,
+            ],
+        ]);
+        KelasEnrollment::create([
+            'peserta_id' => $pesertaBaru->id,
+            'kelas_id' => $kelasRingkas->id,
+            'terdaftar_pada' => now(),
+            'status' => 'aktif',
+        ]);
+        $materiRingkas = Materi::create([
+            'kelas_id' => $kelasRingkas->id,
+            'judul' => 'Materi Ringkas 1',
+            'pertemuan' => 1,
+            'tipe' => 'artikel',
+            'urutan' => 1,
+        ]);
+
+        // Brand-new participant sees 0% (NOT hardcoded 65%/100%/40%/45%)
+        $this->actingAs($pesertaBaru)
+            ->get(route('peserta.kelas.index'))
+            ->assertOk()
+            ->assertSee('0% Selesai')
+            ->assertDontSee('65% Selesai')
+            ->assertDontSee('100% Selesai');
+
+        $this->actingAs($pesertaBaru)
+            ->get(route('peserta.progress'))
+            ->assertOk()
+            ->assertSee('0% Selesai')
+            ->assertDontSee('65% Selesai')
+            ->assertDontSee('45% Selesai');
+
+        // Complete materi in Kelas Ringkas (1 of 2 applicable stages: Materi + Evaluasi => 50%)
+        $this->actingAs($pesertaBaru)
+            ->get(route('peserta.kelas.materi.view', [$kelasRingkas, $materiRingkas]))
+            ->assertRedirect();
+
+        $this->actingAs($pesertaBaru)
+            ->get(route('peserta.kelas.show', $kelasRingkas))
+            ->assertOk()
+            ->assertSee('50% Selesai');
+
+        $this->actingAs($pesertaBaru)
+            ->get(route('peserta.kelas.index'))
+            ->assertOk()
+            ->assertSee('50% Selesai');
+
+        $adminResp = $this->actingAs($this->admin)
+            ->get(route('admin.laporan.index', ['kelas_id' => $kelasRingkas->id]))
+            ->assertOk();
+        $this->assertEquals(50, $adminResp->viewData('participantsProgress')->firstWhere('peserta.id', $pesertaBaru->id)['percentage']);
+
+        $mentorResp = $this->actingAs($this->mentor)
+            ->get(route('mentor.monitoring.show', $kelasRingkas))
+            ->assertOk();
+        $this->assertEquals(50, $mentorResp->viewData('studentsProgress')->firstWhere('peserta.id', $pesertaBaru->id)['percentage']);
+
+        // Complete Evaluasi in Kelas Ringkas => 2/2 => 100% across all 3 roles
+        $this->actingAs($pesertaBaru)
+            ->post(route('peserta.kelas.evaluasi.submit', $kelasRingkas))
+            ->assertRedirect();
+
+        $this->actingAs($pesertaBaru)
+            ->get(route('peserta.kelas.show', $kelasRingkas))
+            ->assertOk()
+            ->assertSee('100% Selesai');
+
+        $adminAfter = $this->actingAs($this->admin)
+            ->get(route('admin.laporan.index', ['kelas_id' => $kelasRingkas->id]))
+            ->assertOk();
+        $this->assertEquals(100, $adminAfter->viewData('participantsProgress')->firstWhere('peserta.id', $pesertaBaru->id)['percentage']);
+
+        $mentorAfter = $this->actingAs($this->mentor)
+            ->get(route('mentor.monitoring.show', $kelasRingkas))
+            ->assertOk();
+        $this->assertEquals(100, $mentorAfter->viewData('studentsProgress')->firstWhere('peserta.id', $pesertaBaru->id)['percentage']);
+
+        // Adding a new material resets material completion back to 50% across peserta, admin, and mentor
+        $this->actingAs($this->mentor)
+            ->post(route('mentor.kelas.materi.store', $kelasRingkas), [
+                'judul' => 'Materi Ringkas 2',
+                'isi' => 'Materi tambahan',
+                'pertemuan' => 2,
+                'tipe' => 'artikel',
+            ])
+            ->assertRedirect();
+
+        $this->actingAs($pesertaBaru)
+            ->get(route('peserta.kelas.show', $kelasRingkas))
+            ->assertOk()
+            ->assertSee('50% Selesai');
+
+        $adminReset = $this->actingAs($this->admin)
+            ->get(route('admin.laporan.index', ['kelas_id' => $kelasRingkas->id]))
+            ->assertOk();
+        $this->assertEquals(50, $adminReset->viewData('participantsProgress')->firstWhere('peserta.id', $pesertaBaru->id)['percentage']);
+    }
+
+    public function test_material_delete_move_discussion_skip_and_attendance_sync_edge_cases(): void
+    {
+        $pesertaBaru = User::factory()->create(['role' => 'peserta', 'name' => 'Peserta Edge', 'email_verified_at' => now()]);
+        $kelasEdge = Kelas::create([
+            'program_id' => $this->kelas->program_id,
+            'nama' => 'Kelas Edge Cases',
+            'deskripsi' => 'Uji edge cases',
+            'mentor_id' => $this->mentor->id,
+            'kapasitas' => 20,
+            'peserta_terdaftar' => 1,
+            'status' => 'aktif',
+            'learning_flow' => [
+                'attendance' => true,
+                'pretest' => true,
+                'materials' => true,
+                'discussion' => true,
+                'posttest' => true,
+                'evaluation' => false,
+            ],
+        ]);
+        KelasEnrollment::create([
+            'peserta_id' => $pesertaBaru->id,
+            'kelas_id' => $kelasEdge->id,
+            'terdaftar_pada' => now(),
+            'status' => 'aktif',
+        ]);
+
+        // Empty optional stages & skipped evaluation must not show "Selesai" or "Terkirim" in accordions
+        $this->actingAs($pesertaBaru)
+            ->get(route('peserta.kelas.show', $kelasEdge))
+            ->assertOk()
+            ->assertSee('Dilewati')
+            ->assertDontSee('Terkirim')
+            ->assertDontSee('65% Selesai');
+
+        // Approving a pending attendance record sets submitted_at and marks attendance done
+        $absensi = Absensi::create([
+            'kelas_id' => $kelasEdge->id,
+            'pertemuan' => 1,
+            'mulai' => now()->subHour(),
+            'selesai' => now()->addHour(),
+            'status' => 'aktif',
+        ]);
+        $detail = AbsensiDetail::create([
+            'absensi_id' => $absensi->id,
+            'peserta_id' => $pesertaBaru->id,
+            'status' => 'pending',
+        ]);
+        $this->actingAs($this->mentor)
+            ->post(route('mentor.absensi.approve', [$absensi, $detail]))
+            ->assertRedirect();
+
+        $adminAfterApprove = $this->actingAs($this->admin)
+            ->get(route('admin.laporan.index', ['kelas_id' => $kelasEdge->id]))
+            ->assertOk();
+        $this->assertTrue($adminAfterApprove->viewData('participantsProgress')->firstWhere('peserta.id', $pesertaBaru->id)['attendance_done']);
+
+        // Rejecting attendance clears attendance_done and updates peserta UI
+        $this->actingAs($this->mentor)
+            ->post(route('mentor.absensi.reject', [$absensi, $detail]))
+            ->assertRedirect();
+
+        $this->actingAs($pesertaBaru)
+            ->get(route('peserta.kelas.show', $kelasEdge))
+            ->assertOk()
+            ->assertSee('Presensi Ditolak')
+            ->assertDontSee('Sudah Hadir');
+
+        // Discussion view works even when materials stage is disabled
+        $kelasDiskusiOnly = Kelas::create([
+            'program_id' => $this->kelas->program_id,
+            'nama' => 'Kelas Diskusi Saja',
+            'deskripsi' => 'Tanpa materi wajib',
+            'mentor_id' => $this->mentor->id,
+            'kapasitas' => 10,
+            'peserta_terdaftar' => 1,
+            'status' => 'aktif',
+            'learning_flow' => [
+                'attendance' => false,
+                'pretest' => false,
+                'materials' => false,
+                'discussion' => true,
+                'posttest' => false,
+                'evaluation' => false,
+            ],
+        ]);
+        KelasEnrollment::create([
+            'peserta_id' => $pesertaBaru->id,
+            'kelas_id' => $kelasDiskusiOnly->id,
+            'terdaftar_pada' => now(),
+            'status' => 'aktif',
+        ]);
+        $diskusi = Materi::create([
+            'kelas_id' => $kelasDiskusiOnly->id,
+            'judul' => 'Diskusi: Mandiri',
+            'pertemuan' => 1,
+            'tipe' => 'artikel',
+            'urutan' => 1,
+        ]);
+
+        $this->actingAs($pesertaBaru)
+            ->get(route('peserta.kelas.materi.view', [$kelasDiskusiOnly, $diskusi]))
+            ->assertRedirect();
+
+        $this->actingAs($pesertaBaru)
+            ->get(route('peserta.kelas.show', $kelasDiskusiOnly))
+            ->assertOk()
+            ->assertSee('100% Selesai');
+
+        // Deleting the only material resets material_done & material_applicable
+        $kelasHapus = Kelas::create([
+            'program_id' => $this->kelas->program_id,
+            'nama' => 'Kelas Hapus Materi',
+            'deskripsi' => 'Uji hapus materi',
+            'mentor_id' => $this->mentor->id,
+            'kapasitas' => 10,
+            'peserta_terdaftar' => 1,
+            'status' => 'aktif',
+            'learning_flow' => [
+                'attendance' => false,
+                'pretest' => false,
+                'materials' => true,
+                'discussion' => false,
+                'posttest' => false,
+                'evaluation' => true,
+            ],
+        ]);
+        KelasEnrollment::create([
+            'peserta_id' => $pesertaBaru->id,
+            'kelas_id' => $kelasHapus->id,
+            'terdaftar_pada' => now(),
+            'status' => 'aktif',
+        ]);
+        $materiSatu = Materi::create([
+            'kelas_id' => $kelasHapus->id,
+            'judul' => 'Materi Satu',
+            'pertemuan' => 1,
+            'tipe' => 'artikel',
+            'urutan' => 1,
+        ]);
+        $this->actingAs($pesertaBaru)
+            ->get(route('peserta.kelas.materi.view', [$kelasHapus, $materiSatu]))
+            ->assertRedirect();
+
+        $this->actingAs($this->mentor)
+            ->delete(route('mentor.kelas.materi.destroy', [$kelasHapus, $materiSatu]))
+            ->assertRedirect();
+
+        $mentorAfterDelete = $this->actingAs($this->mentor)
+            ->get(route('mentor.monitoring.show', $kelasHapus))
+            ->assertOk();
+        $edgeRow = $mentorAfterDelete->viewData('studentsProgress')->firstWhere('peserta.id', $pesertaBaru->id);
+        $this->assertFalse($edgeRow['material_done']);
+        $this->assertFalse($edgeRow['material_applicable']);
+        $this->assertEquals(0, $edgeRow['percentage']);
+    }
 }

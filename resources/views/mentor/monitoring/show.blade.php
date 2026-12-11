@@ -88,6 +88,15 @@
                             @php
                                 $peserta = $item['peserta'];
                                 $pct = $item['percentage'];
+                                $stageCells = [
+                                    ['done' => $item['attendance_done'], 'applicable' => $item['attendance_applicable'] ?? true, 'doneTitle' => 'Presensi selesai', 'todoTitle' => 'Belum presensi'],
+                                    ['done' => $item['pretest_done'], 'applicable' => $item['pretest_applicable'] ?? true, 'doneTitle' => 'Pretest selesai', 'todoTitle' => 'Belum pretest'],
+                                    ['done' => $item['material_done'], 'applicable' => $item['material_applicable'] ?? true, 'doneTitle' => 'Materi selesai dibuka', 'todoTitle' => 'Belum tuntas materi'],
+                                    ['done' => $item['discussion_done'], 'applicable' => $item['discussion_applicable'] ?? true, 'doneTitle' => 'Diskusi selesai', 'todoTitle' => 'Belum diskusi'],
+                                    ['done' => $item['posttest_done'], 'applicable' => $item['posttest_applicable'] ?? true, 'doneTitle' => 'Post test selesai', 'todoTitle' => 'Belum post test'],
+                                    ['done' => $item['evaluation_done'], 'applicable' => $item['evaluation_applicable'] ?? true, 'doneTitle' => 'Evaluasi terkirim', 'todoTitle' => 'Belum evaluasi'],
+                                    ['done' => $item['assignment_done'], 'applicable' => $item['assignment_applicable'] ?? true, 'doneTitle' => 'Tugas selesai dikumpulkan', 'todoTitle' => 'Belum tugas'],
+                                ];
                             @endphp
                             <tr class="hover:bg-blue-50/50 transition">
                                 <td class="px-5 py-4">
@@ -102,101 +111,28 @@
                                     </div>
                                 </td>
 
-                                {{-- Presensi --}}
-                                <td class="px-3 py-4 text-center">
-                                    @if ($item['attendance_done'])
-                                        <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-900 bg-emerald-300 text-slate-950 shadow-[1px_1px_0px_0px_#0f172a]" title="Presensi selesai">
-                                            ✓
-                                        </span>
-                                    @else
-                                        <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-300 bg-slate-100 text-slate-400" title="Belum presensi">
-                                            -
-                                        </span>
-                                    @endif
-                                </td>
-
-                                {{-- Pretest --}}
-                                <td class="px-3 py-4 text-center">
-                                    @if ($item['pretest_done'])
-                                        <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-900 bg-emerald-300 text-slate-950 shadow-[1px_1px_0px_0px_#0f172a]" title="Pretest selesai">
-                                            ✓
-                                        </span>
-                                    @else
-                                        <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-300 bg-slate-100 text-slate-400" title="Belum pretest">
-                                            -
-                                        </span>
-                                    @endif
-                                </td>
-
-                                {{-- Materi --}}
-                                <td class="px-3 py-4 text-center">
-                                    @if ($item['material_done'])
-                                        <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-900 bg-emerald-300 text-slate-950 shadow-[1px_1px_0px_0px_#0f172a]" title="Materi selesai dibuka">
-                                            ✓
-                                        </span>
-                                    @else
-                                        <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-300 bg-slate-100 text-slate-400" title="Belum tuntas materi">
-                                            -
-                                        </span>
-                                    @endif
-                                </td>
-
-                                {{-- Diskusi --}}
-                                <td class="px-3 py-4 text-center">
-                                    @if ($item['discussion_done'])
-                                        <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-900 bg-emerald-300 text-slate-950 shadow-[1px_1px_0px_0px_#0f172a]" title="Diskusi selesai">
-                                            ✓
-                                        </span>
-                                    @else
-                                        <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-300 bg-slate-100 text-slate-400" title="Belum diskusi">
-                                            -
-                                        </span>
-                                    @endif
-                                </td>
-
-                                {{-- Post Test --}}
-                                <td class="px-3 py-4 text-center">
-                                    @if ($item['posttest_done'])
-                                        <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-900 bg-emerald-300 text-slate-950 shadow-[1px_1px_0px_0px_#0f172a]" title="Post test selesai">
-                                            ✓
-                                        </span>
-                                    @else
-                                        <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-300 bg-slate-100 text-slate-400" title="Belum post test">
-                                            -
-                                        </span>
-                                    @endif
-                                </td>
-
-                                {{-- Evaluasi --}}
-                                <td class="px-3 py-4 text-center">
-                                    @if ($item['evaluation_done'])
-                                        <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-900 bg-emerald-300 text-slate-950 shadow-[1px_1px_0px_0px_#0f172a]" title="Evaluasi terkirim">
-                                            ✓
-                                        </span>
-                                    @else
-                                        <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-300 bg-slate-100 text-slate-400" title="Belum evaluasi">
-                                            -
-                                        </span>
-                                    @endif
-                                </td>
-
-                                {{-- Tugas --}}
-                                <td class="px-3 py-4 text-center">
-                                    @if ($item['assignment_done'])
-                                        <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-900 bg-emerald-300 text-slate-950 shadow-[1px_1px_0px_0px_#0f172a]" title="Tugas selesai dikumpulkan">
-                                            ✓
-                                        </span>
-                                    @else
-                                        <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-300 bg-slate-100 text-slate-400" title="Belum tugas">
-                                            -
-                                        </span>
-                                    @endif
-                                </td>
+                                @foreach ($stageCells as $cell)
+                                    <td class="px-3 py-4 text-center">
+                                        @if ($cell['done'])
+                                            <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-900 bg-emerald-300 text-slate-950 font-black shadow-[1px_1px_0px_0px_#0f172a]" title="{{ $cell['doneTitle'] }}">
+                                                ✓
+                                            </span>
+                                        @elseif (! $cell['applicable'])
+                                            <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-300 bg-slate-50 text-slate-600 font-bold" title="Tahap dilewati atau tidak ada di kelas">
+                                                /
+                                            </span>
+                                        @else
+                                            <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-300 bg-slate-100 text-slate-600" title="{{ $cell['todoTitle'] }}">
+                                                -
+                                            </span>
+                                        @endif
+                                    </td>
+                                @endforeach
 
                                 {{-- Progres % --}}
                                 <td class="px-5 py-4 text-right">
                                     <div class="flex items-center justify-end gap-2.5">
-                                        <div class="h-2.5 w-20 overflow-hidden rounded-full border border-slate-900 bg-slate-100">
+                                        <div class="h-2.5 w-20 overflow-hidden rounded-full border border-slate-900 bg-slate-100" role="progressbar" aria-valuenow="{{ $pct }}" aria-valuemin="0" aria-valuemax="100" aria-label="Progres {{ $peserta->name ?? 'Peserta' }}">
                                             <div class="h-full rounded-full {{ $pct >= 100 ? 'bg-emerald-500' : 'bg-blue-600' }}" style="width: {{ $pct }}%"></div>
                                         </div>
                                         <span class="font-black text-xs {{ $pct >= 100 ? 'text-emerald-700' : 'text-slate-900' }}">

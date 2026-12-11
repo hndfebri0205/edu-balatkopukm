@@ -524,7 +524,7 @@
                                 <span>Lihat Program</span>
                             </a>
                         @else
-                            <a href="{{ route('register') }}" class="min-h-[48px] rounded-full bg-[#FFCA00] hover:bg-[#F4BA00] text-slate-900 px-6 sm:px-7 py-3 text-sm sm:text-base font-extrabold shadow-lg hover:scale-105 transition-all inline-flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                            <a href="https://sipentol.dinkop-umkm.jatengprov.go.id/pendaftaran-publik" target="_blank" rel="noopener noreferrer" class="min-h-[48px] rounded-full bg-[#FFCA00] hover:bg-[#F4BA00] text-slate-900 px-6 sm:px-7 py-3 text-sm sm:text-base font-extrabold shadow-lg hover:scale-105 transition-all inline-flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
                                 <span class="flex h-6 w-6 items-center justify-center rounded-full bg-slate-900 text-[#FFCA00] text-[10px]">
                                     <i class="fas fa-play ml-0.5" aria-hidden="true"></i>
                                 </span>

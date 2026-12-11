@@ -9,6 +9,7 @@ use App\Models\Absensi;
 use App\Models\AbsensiDetail;
 use App\Models\Kelas;
 use App\Models\KelasEnrollment;
+use App\Services\MaterialAccessService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -133,7 +134,7 @@ class AbsensiController extends Controller
     /**
      * Approve attendance submission
      */
-    public function approveAttendance(Absensi $absensi, AbsensiDetail $detail): RedirectResponse
+    public function approveAttendance(Absensi $absensi, AbsensiDetail $detail, MaterialAccessService $materialAccessService): RedirectResponse
     {
         $this->authorize('update', $absensi);
 
@@ -143,8 +144,13 @@ class AbsensiController extends Controller
 
         $detail->update([
             'status' => 'approved',
+            'submitted_at' => $detail->submitted_at ?? now(),
             'submitted_by' => auth()->id(),
         ]);
+
+        if ($detail->peserta) {
+            $materialAccessService->markAttendanceCompleted($detail->peserta, $absensi->kelas);
+        }
 
         return redirect()->back()->with('success', 'Presensi disetujui!');
     }
@@ -152,7 +158,7 @@ class AbsensiController extends Controller
     /**
      * Reject attendance submission
      */
-    public function rejectAttendance(Absensi $absensi, AbsensiDetail $detail): RedirectResponse
+    public function rejectAttendance(Absensi $absensi, AbsensiDetail $detail, MaterialAccessService $materialAccessService): RedirectResponse
     {
         $this->authorize('update', $absensi);
 
@@ -165,13 +171,17 @@ class AbsensiController extends Controller
             'submitted_by' => auth()->id(),
         ]);
 
+        if ($detail->peserta) {
+            $materialAccessService->syncAttendanceProgress($detail->peserta, $absensi->kelas);
+        }
+
         return redirect()->back()->with('success', 'Presensi ditolak!');
     }
 
     /**
      * Manually mark a student as present (only after deadline)
      */
-    public function markPresent(Absensi $absensi, AbsensiDetail $detail): RedirectResponse
+    public function markPresent(Absensi $absensi, AbsensiDetail $detail, MaterialAccessService $materialAccessService): RedirectResponse
     {
         $this->authorize('update', $absensi);
 
@@ -191,6 +201,10 @@ class AbsensiController extends Controller
             'image_proof' => false,
             'notes' => 'Diinput manual oleh mentor setelah deadline',
         ]);
+
+        if ($detail->peserta) {
+            $materialAccessService->markAttendanceCompleted($detail->peserta, $absensi->kelas);
+        }
 
         return redirect()->back()->with('success', 'Peserta berhasil diinput sebagai hadir!');
     }
@@ -216,7 +230,7 @@ class AbsensiController extends Controller
     /**
      * Reset a single student's attendance record (back to unsubmitted state)
      */
-    public function destroyDetail(Absensi $absensi, AbsensiDetail $detail): RedirectResponse
+    public function destroyDetail(Absensi $absensi, AbsensiDetail $detail, MaterialAccessService $materialAccessService): RedirectResponse
     {
         $this->authorize('update', $absensi);
 
@@ -228,10 +242,14 @@ class AbsensiController extends Controller
             'submitted_at' => null,
             'status'       => 'pending',
             'submitted_by' => null,
-            'image_proof'  => null,
+            'image_proof'  => false,
             'notes'        => null,
             'is_unlocked'  => false,
         ]);
+
+        if ($detail->peserta) {
+            $materialAccessService->syncAttendanceProgress($detail->peserta, $absensi->kelas);
+        }
 
         return redirect()->back()->with('success', 'Record presensi peserta berhasil direset!');
     }
@@ -239,11 +257,16 @@ class AbsensiController extends Controller
     /**
      * Delete the specified attendance session
      */
-    public function destroy(Absensi $absensi): RedirectResponse
+    public function destroy(Absensi $absensi, MaterialAccessService $materialAccessService): RedirectResponse
     {
         $this->authorize('delete', $absensi);
 
+        $kelas = $absensi->kelas;
         $absensi->delete();
+
+        if ($kelas) {
+            $materialAccessService->syncAttendanceProgressForClass($kelas);
+        }
 
         return redirect()->route('mentor.absensi.index')
             ->with('success', 'Sesi presensi berhasil dihapus!');

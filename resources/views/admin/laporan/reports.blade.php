@@ -119,9 +119,10 @@
                             <h3 class="text-lg font-black text-slate-900 mt-1">{{ $selectedKelas->nama }}</h3>
                             <p class="text-xs font-bold text-slate-600">Mentor: {{ $selectedKelas->mentor?->name ?? 'Belum ada mentor' }} · {{ $participantsProgress->count() }} Peserta Terdaftar</p>
                         </div>
-                        <div class="flex items-center gap-2 text-xs font-bold text-slate-700">
+                        <div class="flex flex-wrap items-center gap-3 text-xs font-bold text-slate-700">
                             <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-emerald-500"></span> Hijau = Tuntas</span>
                             <span class="inline-flex items-center gap-1"><span class="h-2 w-2 rounded-full bg-slate-300"></span> Abu-abu = Belum</span>
+                            <span class="inline-flex items-center gap-1"><span class="inline-flex h-4 w-4 items-center justify-center rounded border border-slate-300 bg-slate-50 text-[9px] text-slate-600">/</span> Dilewati / Tidak Ada</span>
                         </div>
                     </div>
 
@@ -145,50 +146,41 @@
                                     @php
                                         $user = $pItem['peserta'];
                                         $pct = $pItem['percentage'];
+                                        $stageCells = [
+                                            ['done' => $pItem['attendance_done'], 'applicable' => $pItem['attendance_applicable'] ?? true],
+                                            ['done' => $pItem['pretest_done'], 'applicable' => $pItem['pretest_applicable'] ?? true],
+                                            ['done' => $pItem['material_done'], 'applicable' => $pItem['material_applicable'] ?? true],
+                                            ['done' => $pItem['discussion_done'], 'applicable' => $pItem['discussion_applicable'] ?? true],
+                                            ['done' => $pItem['posttest_done'], 'applicable' => $pItem['posttest_applicable'] ?? true],
+                                            ['done' => $pItem['evaluation_done'], 'applicable' => $pItem['evaluation_applicable'] ?? true],
+                                            ['done' => $pItem['assignment_done'], 'applicable' => $pItem['assignment_applicable'] ?? true],
+                                        ];
                                     @endphp
                                     <tr class="hover:bg-blue-50/40">
                                         <td class="px-4 py-3">
                                             <p class="font-black text-sm text-slate-900">{{ $user->name ?? 'Peserta' }}</p>
                                             <p class="text-xs text-slate-500">{{ $user->email ?? '-' }}</p>
                                         </td>
-                                        <td class="px-2 py-3 text-center">
-                                            <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg border {{ $pItem['attendance_done'] ? 'border-slate-900 bg-emerald-300 text-slate-950 font-black' : 'border-slate-300 bg-slate-100 text-slate-400' }} text-xs">
-                                                {{ $pItem['attendance_done'] ? '✓' : '-' }}
-                                            </span>
-                                        </td>
-                                        <td class="px-2 py-3 text-center">
-                                            <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg border {{ $pItem['pretest_done'] ? 'border-slate-900 bg-emerald-300 text-slate-950 font-black' : 'border-slate-300 bg-slate-100 text-slate-400' }} text-xs">
-                                                {{ $pItem['pretest_done'] ? '✓' : '-' }}
-                                            </span>
-                                        </td>
-                                        <td class="px-2 py-3 text-center">
-                                            <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg border {{ $pItem['material_done'] ? 'border-slate-900 bg-emerald-300 text-slate-950 font-black' : 'border-slate-300 bg-slate-100 text-slate-400' }} text-xs">
-                                                {{ $pItem['material_done'] ? '✓' : '-' }}
-                                            </span>
-                                        </td>
-                                        <td class="px-2 py-3 text-center">
-                                            <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg border {{ $pItem['discussion_done'] ? 'border-slate-900 bg-emerald-300 text-slate-950 font-black' : 'border-slate-300 bg-slate-100 text-slate-400' }} text-xs">
-                                                {{ $pItem['discussion_done'] ? '✓' : '-' }}
-                                            </span>
-                                        </td>
-                                        <td class="px-2 py-3 text-center">
-                                            <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg border {{ $pItem['posttest_done'] ? 'border-slate-900 bg-emerald-300 text-slate-950 font-black' : 'border-slate-300 bg-slate-100 text-slate-400' }} text-xs">
-                                                {{ $pItem['posttest_done'] ? '✓' : '-' }}
-                                            </span>
-                                        </td>
-                                        <td class="px-2 py-3 text-center">
-                                            <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg border {{ $pItem['evaluation_done'] ? 'border-slate-900 bg-emerald-300 text-slate-950 font-black' : 'border-slate-300 bg-slate-100 text-slate-400' }} text-xs">
-                                                {{ $pItem['evaluation_done'] ? '✓' : '-' }}
-                                            </span>
-                                        </td>
-                                        <td class="px-2 py-3 text-center">
-                                            <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg border {{ $pItem['assignment_done'] ? 'border-slate-900 bg-emerald-300 text-slate-950 font-black' : 'border-slate-300 bg-slate-100 text-slate-400' }} text-xs">
-                                                {{ $pItem['assignment_done'] ? '✓' : '-' }}
-                                            </span>
-                                        </td>
+                                        @foreach ($stageCells as $cell)
+                                            <td class="px-2 py-3 text-center">
+                                                @if ($cell['done'])
+                                                    <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg border border-slate-900 bg-emerald-300 text-slate-950 font-black text-xs" title="Tuntas">
+                                                        ✓
+                                                    </span>
+                                                @elseif (! $cell['applicable'])
+                                                    <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg border border-slate-300 bg-slate-50 text-slate-600 font-bold text-xs" title="Tahap dilewati atau tidak ada di kelas">
+                                                        /
+                                                    </span>
+                                                @else
+                                                    <span class="inline-flex h-6 w-6 items-center justify-center rounded-lg border border-slate-300 bg-slate-100 text-slate-600 text-xs" title="Belum tuntas">
+                                                        -
+                                                    </span>
+                                                @endif
+                                            </td>
+                                        @endforeach
                                         <td class="px-4 py-3 text-right">
                                             <div class="flex items-center justify-end gap-2">
-                                                <div class="h-2 w-16 rounded-full border border-slate-900 bg-slate-100 overflow-hidden">
+                                                <div class="h-2 w-16 rounded-full border border-slate-900 bg-slate-100 overflow-hidden" role="progressbar" aria-valuenow="{{ $pct }}" aria-valuemin="0" aria-valuemax="100" aria-label="Ketuntasan {{ $user->name ?? 'Peserta' }}">
                                                     <div class="h-full {{ $pct >= 100 ? 'bg-emerald-500' : 'bg-blue-600' }}" style="width: {{ $pct }}%"></div>
                                                 </div>
                                                 <span class="text-xs font-black {{ $pct >= 100 ? 'text-emerald-700' : 'text-slate-900' }}">{{ $pct }}%</span>

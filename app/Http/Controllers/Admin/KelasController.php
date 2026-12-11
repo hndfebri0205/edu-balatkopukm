@@ -18,6 +18,7 @@ use App\Models\Quiz;
 use App\Models\Tugas;
 use App\Models\TugasSubmission;
 use App\Models\User;
+use App\Services\MaterialAccessService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -140,11 +141,11 @@ class KelasController extends Controller
         return back()->with('status', 'Nilai tugas peserta berhasil disimpan.');
     }
 
-    public function storeMateri(StoreMateriRequest $request, Kelas $kelas): RedirectResponse
+    public function storeMateri(StoreMateriRequest $request, Kelas $kelas, MaterialAccessService $materialAccessService): RedirectResponse
     {
         $filePath = $request->file('file')?->store('materi-files', 'public');
 
-        Materi::create([
+        $materi = Materi::create([
             'kelas_id' => $kelas->id,
             'created_by' => Auth::id(),
             'judul' => $request->validated('judul'),
@@ -155,6 +156,11 @@ class KelasController extends Controller
             'url' => $request->validated('url'),
             'urutan' => (int) Materi::where('kelas_id', $kelas->id)->max('urutan') + 1,
         ]);
+
+        $judulLower = strtolower((string) $materi->judul);
+        if (! str_starts_with($judulLower, 'diskusi:') && ! str_starts_with($judulLower, 'evaluasi:')) {
+            $materialAccessService->resetStageCompletionForClass($kelas, 'material_completed_at');
+        }
 
         return back()->with('status', 'Materi baru berhasil ditambahkan.');
     }
@@ -178,9 +184,9 @@ class KelasController extends Controller
         return back()->with('status', 'Tugas baru berhasil ditambahkan.');
     }
 
-    public function storeQuiz(StoreQuizRequest $request, Kelas $kelas): RedirectResponse
+    public function storeQuiz(StoreQuizRequest $request, Kelas $kelas, MaterialAccessService $materialAccessService): RedirectResponse
     {
-        Quiz::create([
+        $quiz = Quiz::create([
             'kelas_id' => $kelas->id,
             'created_by' => Auth::id(),
             'judul' => $request->validated('judul'),
@@ -196,19 +202,38 @@ class KelasController extends Controller
             'auto_grade' => true,
         ]);
 
+        if (in_array($quiz->tipe, ['pretest', 'posttest'], true)) {
+            $materialAccessService->resetStageCompletionForClass(
+                $kelas,
+                $quiz->tipe === 'pretest' ? 'pretest_completed_at' : 'posttest_completed_at'
+            );
+        }
+
         return back()->with('status', 'Quiz baru berhasil ditambahkan.');
     }
 
-    public function updateQuiz(StoreQuizRequest $request, Kelas $kelas, Quiz $quiz): RedirectResponse
+    public function updateQuiz(StoreQuizRequest $request, Kelas $kelas, Quiz $quiz, MaterialAccessService $materialAccessService): RedirectResponse
     {
         abort_unless($quiz->kelas_id === $kelas->id, 403);
 
+        $oldTipe = $quiz->tipe;
         $quiz->update($request->validated());
+
+        if ($oldTipe !== $quiz->tipe) {
+            foreach ([$oldTipe, $quiz->tipe] as $affectedTipe) {
+                if (in_array($affectedTipe, ['pretest', 'posttest'], true)) {
+                    $materialAccessService->resetStageCompletionForClass(
+                        $kelas,
+                        $affectedTipe === 'pretest' ? 'pretest_completed_at' : 'posttest_completed_at'
+                    );
+                }
+            }
+        }
 
         return back()->with('status', 'Quiz berhasil diperbarui.');
     }
 
-    public function destroyQuiz(Kelas $kelas, Quiz $quiz): RedirectResponse
+    public function destroyQuiz(Kelas $kelas, Quiz $quiz, MaterialAccessService $materialAccessService): RedirectResponse
     {
         abort_unless($quiz->kelas_id === $kelas->id, 403);
 
@@ -218,18 +243,21 @@ class KelasController extends Controller
             }
         }
 
+        $deletedTipe = $quiz->tipe;
         $quiz->delete();
+
+        if (in_array($deletedTipe, ['pretest', 'posttest'], true)) {
+            $materialAccessService->resetStageCompletionForClass(
+                $kelas,
+                $deletedTipe === 'pretest' ? 'pretest_completed_at' : 'posttest_completed_at'
+            );
+        }
 
         return back()->with('status', 'Quiz berhasil dihapus.');
     }
 
     public function storeDiskusi(StoreDiskusiRequest $request, Kelas $kelas): RedirectResponse
     {
-        $file = $request->file('file');
-        $filePath = null;
-        if ($file) {
-            $filePath = $file->storeAs('materi-files', $file->getClientOriginalName(), 'public');
-        }
         $filePath = $request->file('file')?->store('materi-files', 'public');
 
         Materi::create([
@@ -271,7 +299,7 @@ class KelasController extends Controller
         return back()->with('status', 'Evaluasi baru berhasil ditambahkan.');
     }
 
-    public function updateMateri(UpdateMateriRequest $request, Kelas $kelas, Materi $materi): RedirectResponse
+    public function updateMateri(UpdateMateriRequest $request, Kelas $kelas, Materi $materi, MaterialAccessService $materialAccessService): RedirectResponse
     {
         abort_unless($materi->kelas_id === $kelas->id, 403);
 
@@ -292,21 +320,39 @@ class KelasController extends Controller
             $validated['file'] = $request->file('file')->store('materi-files', 'public');
         }
 
+        $wasRegular = $this->isRegularLearningMaterial($materi->judul);
         $materi->update($validated);
+        $isRegular = $this->isRegularLearningMaterial($materi->judul);
+
+        if ($wasRegular !== $isRegular) {
+            $materialAccessService->resetStageCompletionForClass($kelas, 'material_completed_at');
+        }
 
         return back()->with('status', 'Materi/Topik diskusi berhasil diperbarui.');
     }
 
-    public function destroyMateri(Kelas $kelas, Materi $materi): RedirectResponse
+    public function destroyMateri(Kelas $kelas, Materi $materi, MaterialAccessService $materialAccessService): RedirectResponse
     {
         abort_unless($materi->kelas_id === $kelas->id, 403);
 
         if ($materi->file) {
             Storage::disk('public')->delete($materi->file);
         }
+        $wasRegular = $this->isRegularLearningMaterial($materi->judul);
         $materi->delete();
 
+        if ($wasRegular) {
+            $materialAccessService->resetStageCompletionForClass($kelas, 'material_completed_at');
+        }
+
         return back()->with('status', 'Materi/Topik diskusi berhasil dihapus.');
+    }
+
+    private function isRegularLearningMaterial(?string $judul): bool
+    {
+        $judulLower = strtolower((string) $judul);
+
+        return ! str_starts_with($judulLower, 'diskusi:') && ! str_starts_with($judulLower, 'evaluasi:');
     }
 
     public function updateTugas(StoreTugasRequest $request, Kelas $kelas, Tugas $tugas): RedirectResponse

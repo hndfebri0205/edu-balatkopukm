@@ -49,10 +49,11 @@
                     @forelse ($attendanceSessions as $session)
                         @php
                             $record = $session->details->first();
-                            $isSubmitted = (bool) ($record && $record->submitted_at);
+                            $isRejected = (bool) ($record && $record->status === 'rejected');
+                            $isSubmitted = (bool) ($record && $record->submitted_at && ! $isRejected);
                             $canAttend = $session->isOpen() || (bool) ($record?->is_unlocked);
                         @endphp
-                        <article class="rounded-2xl border-2 border-slate-900 {{ $isSubmitted ? 'bg-emerald-50/70' : 'bg-slate-50 hover:bg-sky-50/60' }} p-4 shadow-[3px_3px_0px_0px_#0f172a] transition-all">
+                        <article class="rounded-2xl border-2 border-slate-900 {{ $isSubmitted ? 'bg-emerald-50/70' : ($isRejected ? 'bg-rose-50/70' : 'bg-slate-50 hover:bg-sky-50/60') }} p-4 shadow-[3px_3px_0px_0px_#0f172a] transition-all">
                             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                 <div>
                                     <h3 class="text-base font-black text-slate-900">{{ $session->kelas->nama ?? '-' }}</h3>
@@ -66,7 +67,11 @@
                                             &bull; Batas {{ substr($session->deadline, 0, 5) }}
                                         @endif
                                     </p>
-                                    @if ($isSubmitted)
+                                    @if ($isRejected)
+                                        <p class="mt-1.5 text-xs font-black text-rose-800">
+                                            Presensi Anda ditolak oleh admin atau mentor.
+                                        </p>
+                                    @elseif ($isSubmitted)
                                         <p class="mt-1.5 text-xs font-black text-emerald-900">
                                             Notifikasi: Kehadiran Anda sudah tercatat pada {{ $record->submitted_at->format('d M Y, H:i') }}.
                                         </p>
@@ -77,7 +82,12 @@
                                     @endif
                                 </div>
 
-                                @if ($isSubmitted)
+                                @if ($isRejected)
+                                    <span class="inline-flex items-center gap-1.5 rounded-full border-2 border-slate-900 bg-rose-200 px-3.5 py-1 text-xs font-black text-slate-950 shadow-[2px_2px_0px_0px_#0f172a] shrink-0">
+                                        <flux:icon name="x-circle" class="size-3.5" aria-hidden="true" />
+                                        <span>Presensi Ditolak</span>
+                                    </span>
+                                @elseif ($isSubmitted)
                                     <span class="inline-flex items-center gap-1.5 rounded-full border-2 border-slate-900 bg-emerald-300 px-3.5 py-1 text-xs font-black text-slate-950 shadow-[2px_2px_0px_0px_#0f172a] shrink-0">
                                         <flux:icon name="check" class="size-3.5" />
                                         <span>Sudah Presensi</span>

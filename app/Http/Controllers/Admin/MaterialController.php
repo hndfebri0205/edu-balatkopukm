@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\StoreMaterialRequest;
 use App\Http\Requests\Admin\UpdateMaterialRequest;
 use App\Models\Materi;
 use App\Models\Kelas;
+use App\Services\MaterialAccessService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\RedirectResponse;
@@ -32,7 +33,7 @@ class MaterialController extends Controller
         return view('admin.materi.create', compact('kelas'));
     }
 
-    public function store(StoreMaterialRequest $request): RedirectResponse
+    public function store(StoreMaterialRequest $request, MaterialAccessService $materialAccessService): RedirectResponse
     {
         $data = $request->validated();
         $data['created_by'] = Auth::id();
@@ -43,7 +44,12 @@ class MaterialController extends Controller
             $data['file'] = $request->file('file')->store('materi_files', 'public');
         }
 
-        Materi::create($data);
+        $materi = Materi::create($data);
+
+        $judulLower = strtolower((string) $materi->judul);
+        if ($materi->kelas && ! str_starts_with($judulLower, 'diskusi:') && ! str_starts_with($judulLower, 'evaluasi:')) {
+            $materialAccessService->resetStageCompletionForClass($materi->kelas, 'material_completed_at');
+        }
 
         return redirect()->route('admin.materi.index')->with('status', 'Materi berhasil dibuat.');
     }
@@ -55,7 +61,7 @@ class MaterialController extends Controller
         return view('admin.materi.edit', ['material' => $material, 'kelas' => $kelas]);
     }
 
-    public function update(UpdateMaterialRequest $request, Materi $material): RedirectResponse
+    public function update(UpdateMaterialRequest $request, Materi $material, MaterialAccessService $materialAccessService): RedirectResponse
     {
         $data = $request->validated();
         $data['pertemuan'] = $data['pertemuan'] ?? $material->pertemuan ?? 1;
@@ -70,34 +76,73 @@ class MaterialController extends Controller
             unset($data['file']);
         }
 
+        $oldKelas = $material->kelas;
+        $oldKelasId = (int) $material->kelas_id;
+        $wasRegular = $this->isRegularLearningMaterial($material->judul);
+
         $material->update($data);
+        $material->load('kelas');
+
+        $newKelas = $material->kelas;
+        $newKelasId = (int) $material->kelas_id;
+        $isRegular = $this->isRegularLearningMaterial($material->judul);
+
+        if ($oldKelas && $wasRegular && ($oldKelasId !== $newKelasId || ! $isRegular)) {
+            $materialAccessService->resetStageCompletionForClass($oldKelas, 'material_completed_at');
+        }
+
+        if ($newKelas && $isRegular && ($oldKelasId !== $newKelasId || ! $wasRegular)) {
+            $materialAccessService->resetStageCompletionForClass($newKelas, 'material_completed_at');
+        }
 
         return redirect()->route('admin.materi.index')->with('status', 'Materi berhasil diperbarui.');
     }
 
-    public function destroy(Materi $material): RedirectResponse
+    public function destroy(Materi $material, MaterialAccessService $materialAccessService): RedirectResponse
     {
         if ($material->file) {
             Storage::disk('public')->delete($material->file);
         }
 
+        $kelas = $material->kelas;
+        $wasRegular = $this->isRegularLearningMaterial($material->judul);
         $material->delete();
+
+        if ($kelas && $wasRegular) {
+            $materialAccessService->resetStageCompletionForClass($kelas, 'material_completed_at');
+        }
 
         return redirect()->route('admin.materi.index')->with('status', 'Materi berhasil dihapus.');
     }
 
-    public function bulkDestroy(Request $request): RedirectResponse
+    public function bulkDestroy(Request $request, MaterialAccessService $materialAccessService): RedirectResponse
     {
         $ids = (array) $request->input('ids', []);
 
-        $materials = Materi::whereIn('id', $ids)->get();
+        $materials = Materi::with('kelas')->whereIn('id', $ids)->get();
+        $affectedClasses = collect();
+
         foreach ($materials as $m) {
             if ($m->file) {
                 Storage::disk('public')->delete($m->file);
             }
+            if ($m->kelas && $this->isRegularLearningMaterial($m->judul)) {
+                $affectedClasses->put((int) $m->kelas_id, $m->kelas);
+            }
             $m->delete();
         }
 
+        foreach ($affectedClasses as $kelas) {
+            $materialAccessService->resetStageCompletionForClass($kelas, 'material_completed_at');
+        }
+
         return redirect()->route('admin.materi.index')->with('status', 'Materi terpilih berhasil dihapus.');
+    }
+
+    private function isRegularLearningMaterial(?string $judul): bool
+    {
+        $judulLower = strtolower((string) $judul);
+
+        return ! str_starts_with($judulLower, 'diskusi:') && ! str_starts_with($judulLower, 'evaluasi:');
     }
 }

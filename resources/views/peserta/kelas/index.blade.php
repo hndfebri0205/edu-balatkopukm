@@ -110,17 +110,31 @@
 
                             <div class="mt-auto space-y-3 pt-3 border-t-2 border-slate-100">
                                 @php
-                                    $status = strtolower($enrollment->status ?? '');
-                                    $isGained = ($status === 'selesai' || $status === 'lulus');
-                                    $percent = $isGained ? 100 : (($loop->index === 0) ? 65 : (($loop->index === 1) ? 100 : 40));
+                                    $progressSummary = ($progressByKelasId ?? collect())->get($enrollment->kelas_id);
+                                    $percent = $progressSummary['percentage'] ?? 0;
+                                    $completedStages = $progressSummary['completed_stages'] ?? 0;
+                                    $totalStages = $progressSummary['total_stages'] ?? 0;
+                                    $barColor = $percent >= 100 ? 'bg-emerald-500' : 'bg-blue-600';
                                 @endphp
                                 <div>
                                     <div class="flex items-center justify-between text-xs font-bold text-slate-800 mb-1">
                                         <span>Progres Materi</span>
-                                        <span class="text-blue-700">{{ $percent }}% Selesai</span>
+                                        <span class="text-blue-700">
+                                            {{ $percent }}% Selesai
+                                            @if ($totalStages > 0)
+                                                <span class="text-slate-500 font-semibold">({{ $completedStages }}/{{ $totalStages }} tahap)</span>
+                                            @endif
+                                        </span>
                                     </div>
-                                    <div class="h-3.5 w-full rounded-full border-2 border-slate-900 bg-slate-100 p-0.5 overflow-hidden">
-                                        <div class="h-full rounded-full bg-emerald-500 transition-all duration-500" style="width: {{ $percent }}%"></div>
+                                    <div
+                                        class="h-3.5 w-full rounded-full border-2 border-slate-900 bg-slate-100 p-0.5 overflow-hidden"
+                                        role="progressbar"
+                                        aria-valuenow="{{ $percent }}"
+                                        aria-valuemin="0"
+                                        aria-valuemax="100"
+                                        aria-label="Progres kelas {{ $enrollment->kelas->nama }}"
+                                    >
+                                        <div class="h-full rounded-full {{ $barColor }} transition-all duration-500" style="width: {{ $percent }}%"></div>
                                     </div>
                                 </div>
 

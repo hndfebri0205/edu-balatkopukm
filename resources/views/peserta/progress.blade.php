@@ -27,23 +27,70 @@
                     <div class="space-y-4">
                         @foreach($enrollments as $enrollment)
                             @php
-                                $status = strtolower($enrollment->status ?? '');
-                                $isGained = ($status === 'selesai' || $status === 'lulus');
-                                $pct = $isGained ? 100 : (($loop->index === 0) ? 65 : 45);
+                                $progressSummary = ($progressByKelasId ?? collect())->get($enrollment->kelas_id);
+                                $pct = $progressSummary['percentage'] ?? 0;
+                                $completedStages = $progressSummary['completed_stages'] ?? 0;
+                                $totalStages = $progressSummary['total_stages'] ?? 0;
+                                $isDone = $pct >= 100;
+                                $stageItems = [
+                                    ['label' => 'Presensi', 'done' => $progressSummary['attendance_done'] ?? false, 'applicable' => $progressSummary['attendance_applicable'] ?? false],
+                                    ['label' => 'Pretest', 'done' => $progressSummary['pretest_done'] ?? false, 'applicable' => $progressSummary['pretest_applicable'] ?? false],
+                                    ['label' => 'Materi', 'done' => $progressSummary['material_done'] ?? false, 'applicable' => $progressSummary['material_applicable'] ?? false],
+                                    ['label' => 'Diskusi', 'done' => $progressSummary['discussion_done'] ?? false, 'applicable' => $progressSummary['discussion_applicable'] ?? false],
+                                    ['label' => 'Post Test', 'done' => $progressSummary['posttest_done'] ?? false, 'applicable' => $progressSummary['posttest_applicable'] ?? false],
+                                    ['label' => 'Evaluasi', 'done' => $progressSummary['evaluation_done'] ?? false, 'applicable' => $progressSummary['evaluation_applicable'] ?? false],
+                                    ['label' => 'Tugas', 'done' => $progressSummary['assignment_done'] ?? false, 'applicable' => $progressSummary['assignment_applicable'] ?? false],
+                                ];
                             @endphp
                             <div class="rounded-2xl border-2 border-slate-900 bg-slate-50 p-5 shadow-[3px_3px_0px_0px_#0f172a]">
                                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
-                                    <h4 class="font-black text-base text-slate-900">{{ $enrollment->kelas->nama }}</h4>
-                                    <span class="inline-flex w-fit rounded-full border-2 border-slate-900 {{ $isGained ? 'bg-emerald-300' : 'bg-sky-200' }} px-3 py-0.5 text-xs font-black text-slate-950 uppercase shadow-[1.5px_1.5px_0px_0px_#0f172a]">
-                                        {{ ucfirst($enrollment->status) }}
+                                    <div>
+                                        <a href="{{ route('peserta.kelas.show', $enrollment->kelas) }}" class="font-black text-base text-slate-900 hover:text-blue-700 hover:underline">
+                                            {{ $enrollment->kelas->nama }}
+                                        </a>
+                                        @if ($enrollment->kelas->program)
+                                            <p class="text-xs font-bold text-slate-600">{{ $enrollment->kelas->program->nama }}</p>
+                                        @endif
+                                    </div>
+                                    <span class="inline-flex w-fit rounded-full border-2 border-slate-900 {{ $isDone ? 'bg-emerald-300' : 'bg-sky-200' }} px-3 py-0.5 text-xs font-black text-slate-950 uppercase shadow-[1.5px_1.5px_0px_0px_#0f172a]">
+                                        {{ $isDone ? 'Selesai' : ucfirst($enrollment->status ?? 'Aktif') }}
                                     </span>
                                 </div>
-                                <div class="w-full rounded-full border-2 border-slate-900 bg-slate-200 h-4 p-0.5 overflow-hidden">
-                                    <div class="bg-blue-600 h-full rounded-full transition-all duration-500" style="width: {{ $pct }}%"></div>
+                                <div
+                                    class="w-full rounded-full border-2 border-slate-900 bg-slate-200 h-4 p-0.5 overflow-hidden"
+                                    role="progressbar"
+                                    aria-valuenow="{{ $pct }}"
+                                    aria-valuemin="0"
+                                    aria-valuemax="100"
+                                    aria-label="Progres kelas {{ $enrollment->kelas->nama }}"
+                                >
+                                    <div class="{{ $isDone ? 'bg-emerald-500' : 'bg-blue-600' }} h-full rounded-full transition-all duration-500" style="width: {{ $pct }}%"></div>
                                 </div>
-                                <div class="mt-2 flex items-center justify-between text-xs font-bold text-slate-600">
-                                    <span>Ketuntasan Modul</span>
-                                    <span class="text-blue-700 font-black">{{ $pct }}% Selesai</span>
+                                <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-700">
+                                    <span>
+                                        Ketuntasan Tahapan
+                                        @if ($totalStages > 0)
+                                            ({{ $completedStages }}/{{ $totalStages }} tahap aktif)
+                                        @endif
+                                    </span>
+                                    <span class="{{ $isDone ? 'text-emerald-700' : 'text-blue-700' }} font-black">{{ $pct }}% Selesai</span>
+                                </div>
+                                <div class="mt-3 flex flex-wrap gap-1.5">
+                                    @foreach ($stageItems as $stage)
+                                        @if (! $stage['applicable'])
+                                            <span class="rounded-full border border-slate-300 bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600">
+                                                {{ $stage['label'] }}: Dilewati
+                                            </span>
+                                        @elseif ($stage['done'])
+                                            <span class="rounded-full border border-slate-900 bg-emerald-300 px-2.5 py-0.5 text-[11px] font-black text-slate-950">
+                                                ✓ {{ $stage['label'] }}
+                                            </span>
+                                        @else
+                                            <span class="rounded-full border border-slate-300 bg-white px-2.5 py-0.5 text-[11px] font-bold text-slate-700">
+                                                Belum: {{ $stage['label'] }}
+                                            </span>
+                                        @endif
+                                    @endforeach
                                 </div>
                             </div>
                         @endforeach
